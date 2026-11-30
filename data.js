@@ -319,3 +319,38 @@ const REVIEW_ITEMS = [
   { type: '岗位', title: '安吉某生态文旅企业 · 绿色文旅运营助理', from: '企业采集', state: '待审核' },
   { type: '资讯', title: '电池护照记录了什么？', from: '宁德时代', state: '已发布' }
 ];
+
+/* ---------- v4 · 学习工作台：资源 / 工具 / 本周方案 ---------- */
+/* 资源入口为公网真实地址；馆藏量与学习时长为演示口径，页面已注明 */
+const RESOURCES = [
+  { id: 'r-lib', name: '超星汇雅电子书', kind: '图书资源', provider: '超星 · 汇雅', icon: 'library', url: 'https://www.sslibrary.com', desc: '128 万种电子图书全文检索与在线阅读，专业参考书不用抢馆藏复本。', courses: ['机械基础', '电工与电子技术'], use: '查参考书 / 报告引文' },
+  { id: 'r-find', name: '超星发现系统', kind: '图书资源', provider: '超星 · 发现', icon: 'search', url: 'https://www.zhizhen.com', desc: '跨库一站式检索期刊、论文与图书，写课程报告先在这里找可引用的依据。', courses: ['思想道德与法治'], use: '文献检索 / 报告依据' },
+  { id: 'r-fanya', name: '泛雅课程平台', kind: '课程资源', provider: '超星 · 泛雅', icon: 'play', url: 'https://fanya.chaoxing.com', desc: '本校在线课程主阵地：课件、作业、测验与平时成绩都在对应课程里。', courses: ['电工与电子技术', '机械基础'], use: '课件 / 作业 / 测验' },
+  { id: 'r-erya', name: '尔雅通识课', kind: '课程资源', provider: '超星 · 尔雅', icon: 'play', url: 'https://erya.mooc.chaoxing.com', desc: '通识选修在线课，美育与生态观类第二课堂学分可在这里修读。', courses: ['思想道德与法治'], use: '通识选修 / 第二课堂' },
+  { id: 'r-mooc', name: '中国大学 MOOC', kind: '课程资源', provider: '网易 · 高教社', icon: 'play', url: 'https://www.icourse163.org', desc: '国家级精品课补强：电工电子、机械制图都有对照课程可课后自学。', courses: ['电工与电子技术', '工程制图与计算机绘图'], use: '课后补强 / 自学' },
+  { id: 'r-smart', name: '国家智慧教育平台', kind: '课程资源', provider: '教育部', icon: 'grid', url: 'https://www.smartedu.cn', desc: '职业教育智慧教育平台：专业教学资源库与在线精品课免费开放。', courses: ['新能源汽车构造'], use: '资源库 / 精品课' },
+  { id: 'r-ilab', name: '虚拟仿真实验共享平台', kind: '课程资源', provider: '教育部 · ilab-x', icon: 'cpu', url: 'https://www.ilab-x.com', desc: '高压电、电池拆装等高危实验先在线上走一遍流程，再进实训室动手。', courses: ['电工与电子技术', '新能源汽车构造'], use: '高危实验预练' },
+  { id: 'r-xxt', name: '学习通 APP / 小程序', kind: '小程序', provider: '超星 · 学习通', icon: 'phone', url: 'https://www.chaoxing.com', desc: '扫码签到、课堂互动与消息提醒；微信搜「学习通」小程序同账号登录。', courses: [], use: '签到 / 互动 / 提醒' },
+  { id: 'r-ai-note', name: 'AI 笔记与错题本', kind: 'AI工具', provider: '学习通 · AI', icon: 'edit', url: 'https://www.chaoxing.com', desc: '课堂录音转笔记、错题自动归集到知识点；在学习通对应课程内开启。', courses: ['电工与电子技术'], use: '笔记 / 错题归集' },
+  { id: 'r-kimi', name: 'Kimi 智能助手', kind: 'AI工具', provider: '月之暗面', icon: 'spark', url: 'https://kimi.moonshot.cn', desc: '长文档阅读与整理：把实验指导书丢进去，先问清步骤与单位再动手。', courses: [], use: '长文档 / 步骤梳理' },
+  { id: 'r-doubao', name: '豆包 AI', kind: 'AI工具', provider: '字节跳动', icon: 'chat', url: 'https://www.doubao.com', desc: '口语化问答与思路草稿；制度性问题仍以教务与培养方案口径为准。', courses: [], use: '思路草稿 / 口语问答' },
+  { id: 'r-ncss', name: '国家大学生就业服务平台', kind: '校园服务', provider: '教育部', icon: 'briefcase', url: 'https://www.ncss.cn', desc: '官方岗位与政策源：环太湖岗位地图的采集口径之一，可对照核验。', courses: ['产业与岗位认知'], use: '岗位核验 / 政策' },
+  { id: 'r-seat', name: '图书馆座位与借阅', kind: '校园服务', provider: '校图书馆', icon: 'idcard', url: 'https://www.hzvtc.net.cn', desc: '馆藏借阅、自习座位预约与讲座报名；讲座听讲记录进绿色素养。', courses: [], use: '借阅 / 座位 / 讲座' },
+  { id: 'r-green', name: '绿色素养实践地图', kind: '校园服务', provider: '学工办 · 环保协会', icon: 'leaf', url: 'https://www.hzvtc.net.cn', desc: '回收点、志愿行动与讲座日历；参与后由主办部门认定进成长档案。', courses: ['岗位综合实践'], use: '实践报名 / 认定' }
+];
+const RES_KINDS = ['图书资源', '课程资源', 'AI工具', '小程序', '校园服务'];
+/* 本周学习方案：照着走的五步，每步挂真实资源入口 */
+const WEEK_PLAN = [
+  { id: 'w1', t: '交掉电工实验报告第 2 次', detail: '按指导书模板补齐读数与单位两栏，课上交给李工。', mins: 25, res: ['r-fanya'], course: '电工与电子技术', tag: '今天' },
+  { id: 'w2', t: '看一节电池检测对照课', detail: '中国大学 MOOC 动力电池检测第 3 讲，对照课堂笔记看差异。', mins: 30, res: ['r-mooc'], course: '电工与电子技术', tag: '周二' },
+  { id: 'w3', t: '虚拟仿真预练：高压断电流程', detail: '在 ilab-x 把断电与验电顺序走一遍，再进实训室动手。', mins: 20, res: ['r-ilab'], course: '新能源汽车构造', tag: '周三' },
+  { id: 'w4', t: '检验记录练习第 2 步', detail: '先抄范围与单位再读数，写完对照上次记录改一处。', mins: 15, res: ['r-ai-note'], course: '目标岗位补齐', tag: '周四' },
+  { id: 'w5', t: '听讲座并写一条绿色观察', detail: '14:00 电池的一生；听完在成长档案写一条观察记录。', mins: 40, res: ['r-green'], course: '绿色素养', tag: '今天 14:00' }
+];
+/* 薄弱知识点：演示口径，按练习与测验归集 */
+const WEAK = [
+  { name: '实验报告读数与单位规范', course: '电工与电子技术', rate: 51 },
+  { name: '检验记录的范围界定', course: '目标岗位 · 质量检验', rate: 56 },
+  { name: '高压断电与验电顺序', course: '新能源汽车构造', rate: 62 }
+];
+const STUDY_WEEK = { hours: 4.5, sessions: 6 };

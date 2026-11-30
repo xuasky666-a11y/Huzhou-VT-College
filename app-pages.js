@@ -128,7 +128,11 @@ function buildArchive() {
   const records = '<div class="panel"><div class="phead">' + IC('edit') + '<h3>成长记录</h3><span class="rule"></span><span class="more">' + S.records.length + ' 条 · 写下来才算数</span></div>' +
     '<div class="rec-form"><div class="row"><input id="recTitle" placeholder="标题，如：做了一份检验记录"><select id="recType" style="width:130px;flex:none"><option>练习</option><option>绿色观察</option><option>实习</option><option>竞赛</option><option>证书</option></select></div><textarea id="recText" placeholder="具体做了什么、卡在哪、下次怎么改"></textarea><div><button class="btn btn-p btn-sm" data-addrec>' + IC('plus') + '写进档案</button></div></div>' +
     (recs || '<div class="empty">' + IC('edit') + '还没有记录，写下第一条</div>') + '</div>';
-  return '<div class="arch-grid"><div>' + passport + records + '</div><div>' + credits + green + '</div></div>';
+  const footprint = '<div class="panel"><div class="phead">' + IC('library') + '<h3>我的资源足迹</h3><span class="rule"></span><span class="more">' + S.resUse.length + ' 次 · 自己点开的入口</span></div>' +
+    '<div id="archRecent">' + useRows(6, false) + '</div>' +
+    '<button class="btn btn-o btn-sm" data-gores style="margin-top:12px">' + IC('library') + '去资源中心找工具</button>' +
+    '<p class="muted" style="margin-top:10px">足迹只记录你打开过哪个资源、什么时候；学习时长与完成率待与超星平台对接后补充，不填 0。</p></div>';
+  return '<div class="arch-grid"><div>' + passport + records + '</div><div>' + credits + green + footprint + '</div></div>';
 }
 function condDrawer() {
   openDrawer({ icon: 'clipboard', title: '毕业核对清单', sub: '2026 级新能源汽车技术（SGAVE）· 系统核对 · 教务复核',
@@ -140,34 +144,140 @@ function condDrawer() {
 }
 function semDetail(id) {
   const s = SEMESTERS.find(x => x.id === id), p = jp();
+  const names = s.courses.map(c => c.name);
+  const rel = RESOURCES.filter(r => r.courses.some(c => names.indexOf(c) >= 0));
   openDrawer({ icon: 'book', title: '第' + id + '学期 · ' + s.title, sub: s.summary,
     body: (s.fork ? '<div class="wz-note" style="margin-bottom:14px">' + IC('swap') + s.fork + '。按当前方向建议：' + (id === 3 ? p.fork3.join(' ＋ ') : p.route) + '。</div>' : '') +
       '<table class="sem-table"><thead><tr><th>课程</th><th>类别</th><th>学分 / 学时</th><th>状态</th></tr></thead><tbody>' +
       s.courses.map(c => '<tr><td><b>' + c.name + '</b></td><td>' + c.cat + '</td><td>' + c.credits + ' / ' + c.hours + '</td><td><span class="chip ' + (c.state === '在修' ? 'chip-g' : 'chip-mist') + '">' + c.state + '</span></td></tr>').join('') + '</tbody></table>' +
-      '<div class="wz-note" style="margin-top:14px">' + IC('target') + '本学期重点（' + p.route + '）：' + p.focus[id] + '</div>' });
+      '<div class="wz-note" style="margin-top:14px">' + IC('target') + '本学期重点（' + p.route + '）：' + p.focus[id] + '</div>' +
+      '<h4 class="jd-h">这学期能用的资源</h4>' +
+      (rel.length ? '<div class="jd-sup">' + rel.map(r => '<button class="chip ' + kindChip(r.kind) + '" data-res="' + r.id + '">' + IC(r.icon) + r.name + '</button>').join('') + '</div>' : '<p class="muted">本学期课程暂未挂接资源，可在资源中心按课程名检索。</p>') +
+      '<button class="btn btn-o btn-sm" data-gores style="margin-top:12px">' + IC('library') + '去资源中心</button>' });
+}
+
+/* ---------- 资源中心 ---------- */
+function kindChip(k) { return k === '图书资源' ? 'chip-gold' : k === '课程资源' ? 'chip-g' : k === 'AI工具' ? 'chip-lake' : k === '小程序' ? 'chip-mist' : 'chip-serv'; }
+function resMatch(r) {
+  if (S.resKind !== 'all' && r.kind !== S.resKind) return false;
+  const q = (S.resQ || '').trim();
+  if (!q) return true;
+  return (r.name + r.provider + r.desc + r.use).indexOf(q) >= 0 || r.courses.some(c => c.indexOf(q) >= 0);
+}
+function recentChips() {
+  return '<span>' + IC('clock') + '最近使用</span>' + (S.resUse.length ? S.resUse.slice(0, 4).map(u => { const r = resById(u.id); return r ? '<button class="chip" data-res="' + r.id + '">' + IC(r.icon) + r.name + '</button>' : ''; }).join('') : '<span class="muted">还没有记录，点「去使用」开始</span>');
+}
+function favChips() {
+  return S.favRes.length ? S.favRes.map(id => { const r = resById(id); return r ? '<button class="chip chip-gold" data-res="' + id + '">' + IC('star') + r.name + '</button>' : ''; }).join('') : '<span class="muted">点卡片右上角星标，收藏常用资源</span>';
+}
+function useRows(n, withGo) {
+  if (!S.resUse.length) return '<div class="empty">' + IC('library') + '还没有使用记录，点任意资源的「去使用」开始</div>';
+  return S.resUse.slice(0, n).map(u => {
+    const r = resById(u.id); if (!r) return '';
+    return '<div class="use-row"><span class="at-ic ' + kindCls(r.kind) + '">' + IC(r.icon) + '</span><div class="ur-b"><b>' + r.name + '</b><span>' + r.provider + ' · ' + r.use + '</span></div>' +
+      (withGo ? '<button class="btn btn-o btn-sm" data-resuse="' + r.id + '">' + IC('ext') + '再用一次</button>' : '<time>' + u.t + '</time>') + '</div>';
+  }).join('');
+}
+function resCard(r) {
+  const fav = S.favRes.indexOf(r.id) >= 0;
+  return '<div class="res-card" data-res="' + r.id + '"><div class="rc-top"><span class="at-ic ' + kindCls(r.kind) + '">' + IC(r.icon) + '</span>' +
+    '<div class="rc-t"><b>' + r.name + '</b><span>' + r.provider + '</span></div>' +
+    '<button class="fav' + (fav ? ' on' : '') + '" data-favres="' + r.id + '" title="' + (fav ? '取消收藏' : '收藏') + '">' + IC('star') + '</button></div>' +
+    '<p>' + r.desc + '</p>' +
+    '<div class="rc-m"><span class="chip ' + kindChip(r.kind) + '">' + r.kind + '</span><span class="chip">' + IC('target') + r.use + '</span></div>' +
+    (r.courses.length ? '<div class="rc-c">' + r.courses.map(c => '<span class="chip chip-mist">' + IC('book') + c + '</span>').join('') + '</div>' : '') +
+    '<div class="rc-f"><span class="url">' + r.url.replace('https://', '') + '</span><button class="btn btn-p btn-sm" data-resuse="' + r.id + '">' + IC('ext') + '去使用</button></div></div>';
+}
+function buildRes() {
+  const counts = {}; RESOURCES.forEach(r => { counts[r.kind] = (counts[r.kind] || 0) + 1; });
+  const kinds = [['all', '全部', RESOURCES.length]].concat(RES_KINDS.map(k => [k, k, counts[k] || 0]));
+  const filters = kinds.map(k => '<button data-reskind="' + k[0] + '" class="' + (S.resKind === k[0] ? 'on' : '') + '">' + k[1] + '<i>' + k[2] + '</i></button>').join('');
+  const curSem = SEMESTERS.find(s => s.cur) || SEMESTERS[0];
+  const courseChips = curSem.courses.map(c => '<button class="chip chip-g' + (S.resQ === c.name ? ' on' : '') + '" data-rescourse="' + c.name + '">' + IC('book') + c.name + '</button>').join('');
+  const stats = '<div class="map-stats"><div><b>' + RESOURCES.length + '</b><span>资源入口</span></div><div><b>' + RES_KINDS.length + '</b><span>资源类别</span></div><div><b>128 万</b><span>汇雅电子书 · 种</span></div><div><b id="resUseStat">' + S.resUse.length + '</b><span>我的使用记录</span></div></div>';
+  const head = '<div class="panel res-head"><div class="phead">' + IC('library') + '<h3>超星资源与学习工具</h3><span class="rule"></span><span class="more" id="resCount"></span></div>' +
+    '<p class="res-lead">学校已购的图书与课程资源、能直接上手的 AI 工具、学习通小程序与校园服务，都收在这一页。点「去使用」直达对应平台，使用记录写进成长档案的「资源足迹」——在这里学，也在这里看自己学得怎么样。</p>' + stats +
+    '<div class="res-tools"><div class="res-search">' + IC('search') + '<input id="resSearch" placeholder="搜资源、课程或用途，如：电工 / 报告 / 实验" value="' + esc(S.resQ) + '"><button class="rc-x" id="resClear" data-resclear title="清空筛选">' + IC('x') + '</button></div><div class="filters res-kinds">' + filters + '</div></div>' +
+    '<div class="res-courses"><span>按本学期课程找：</span>' + courseChips + '</div>' +
+    '<p class="muted" style="margin-top:10px">入口为各平台公网地址，账号与权限以学校统一身份认证为准；馆藏量与使用次数为演示口径，平台内学习行为数据待对接。</p></div>';
+  const mine = '<div class="panel"><div class="phead">' + IC('star') + '<h3>我的收藏与足迹</h3><span class="rule"></span><span class="more">' + S.favRes.length + ' 收藏 · ' + S.resUse.length + ' 次使用</span></div>' +
+    '<div class="fav-row" id="favRow">' + favChips() + '</div><h4 class="jd-h">最近使用</h4><div id="resRecent">' + useRows(5, true) + '</div>' +
+    '<p class="muted" style="margin-top:10px">只记录你自己点开的入口，不采集平台内的学习行为；行为数据接通后再补学习时长与完成率。</p></div>';
+  const tabs = '<div class="tabs"><button data-feed="news" class="' + (S.feed === 'news' ? 'on' : '') + '">产业资讯</button><button data-feed="acts" class="' + (S.feed === 'acts' ? 'on' : '') + '">校园活动</button></div>';
+  const items = (S.feed === 'news' ? NEWS : ACTIVITIES).map(f =>
+    '<div class="feed-item"><b>' + f.title + '</b><div class="fm"><span class="chip ' + (S.feed === 'news' ? 'chip-lake' : 'chip-g') + '">' + f.tag + '</span><span>' + IC('info') + f.source + '</span><span>' + IC('clock') + f.date + '</span>' + (f.place ? '<span>' + IC('pin') + f.place + '</span>' : '') + '</div></div>').join('');
+  const feed = '<div class="panel"><div class="phead">' + IC('bell') + '<h3>产业资讯与校园活动</h3><span class="rule"></span><span class="more">教务审核后发布</span></div>' + tabs + items +
+    '<p class="muted" style="margin-top:10px">资讯注明来源与日期，活动经主办部门确认；岗位与薪资类内容一律先审后发。</p></div>';
+  setTimeout(renderResGrid, 0);
+  return head + '<div class="res-grid" id="resGrid"></div><div class="grid res-bottom">' + mine + feed + '</div>';
+}
+function renderResGrid() {
+  const grid = $('#resGrid'); if (!grid) return;
+  const list = RESOURCES.filter(resMatch);
+  grid.innerHTML = list.length ? list.map(resCard).join('') : '<div class="empty" style="grid-column:1/-1">' + IC('search') + '没有匹配的资源，换个关键词或类别试试</div>';
+  const c = $('#resCount'); if (c) c.textContent = list.length + ' / ' + RESOURCES.length + ' 个入口';
+  const inp = $('#resSearch'); if (inp && inp.value !== S.resQ) inp.value = S.resQ;
+  const x = $('#resClear'); if (x) x.style.display = S.resQ ? 'grid' : 'none';
+  $$('[data-reskind]').forEach(b => b.classList.toggle('on', b.dataset.reskind === S.resKind));
+  $$('[data-rescourse]').forEach(b => b.classList.toggle('on', b.dataset.rescourse === S.resQ));
+}
+function resDrawer(id) {
+  const r = resById(id); if (!r) return;
+  const fav = S.favRes.indexOf(id) >= 0;
+  const kin = RESOURCES.filter(x => x.kind === r.kind && x.id !== id).slice(0, 3);
+  openDrawer({ icon: r.icon, tone: r.kind === '图书资源' ? 'gold' : r.kind === 'AI工具' ? 'lake' : '', title: r.name, sub: r.provider + ' · ' + r.kind,
+    body: '<div class="jd-meta"><span class="chip ' + kindChip(r.kind) + '">' + r.kind + '</span><span class="chip">' + IC('target') + r.use + '</span></div>' +
+      '<h4 class="jd-h">这个入口能做什么</h4><p class="jd-duty">' + r.desc + '</p>' +
+      (r.courses.length ? '<h4 class="jd-h">挂接课程</h4><div class="jd-sup">' + r.courses.map(c => '<span class="chip chip-g">' + IC('book') + c + '</span>').join('') + '</div>' : '<p class="muted" style="margin-top:12px">通用工具，不限课程。</p>') +
+      '<h4 class="jd-h">官方地址</h4><p class="res-url">' + r.url + '</p>' +
+      (kin.length ? '<h4 class="jd-h">同类入口</h4><div class="jd-sup">' + kin.map(x => '<button class="chip ' + kindChip(x.kind) + '" data-res="' + x.id + '">' + IC(x.icon) + x.name + '</button>').join('') + '</div>' : '') +
+      '<div class="wz-note" style="margin-top:14px">' + IC('info') + '<span>「去使用」在新标签打开该平台，并把这次使用记入你的资源足迹。制度性问题（成绩、学分、认定）仍以教务与培养方案口径为准，AI 工具只帮你整理思路。</span></div>',
+    foot: '<button class="btn btn-o" data-dclose>关闭</button><button class="btn btn-o" data-favres="' + id + '">' + IC('star') + (fav ? '已收藏' : '收藏') + '</button><button class="btn btn-p" data-resuse="' + id + '">' + IC('ext') + '去使用</button>' });
+}
+function recordUse(id) {
+  const r = resById(id); if (!r) return;
+  S.resUse = [{ id: id, t: '11-30' }].concat(S.resUse.filter(u => u.id !== id)).slice(0, 12);
+  save(); refreshResBits();
+  window.open(r.url, '_blank', 'noopener');
+  toast('已打开 ' + r.name + ' · 使用记入资源足迹', 'ext');
+}
+function refreshResBits() {
+  const rc = $('#recentRow'); if (rc) rc.innerHTML = recentChips();
+  const uc = $('#useCount'); if (uc) uc.textContent = S.resUse.length;
+  const rr = $('#resRecent'); if (rr) rr.innerHTML = useRows(5, true);
+  const fr = $('#favRow'); if (fr) fr.innerHTML = favChips();
+  const ar = $('#archRecent'); if (ar) ar.innerHTML = useRows(6, false);
+  const st = $('#resUseStat'); if (st) st.textContent = S.resUse.length;
 }
 
 /* ---------- 小鹭学伴 ---------- */
-function renderMsgs() {
-  const box = $('#msgs'); if (!box) return;
-  let html = '<div class="msg"><div class="mava">' + IC('spark') + '</div><div class="bub">你好，我是小鹭。我现在还没接真实模型，回答以培养方案和你的档案为限。我会<b>说正在发生的事、说具体卡点、说 15 分钟能做的步骤</b>；不说空泛鼓励、不说模糊承诺、不说无法核实的事。<span class="src">示意对话 · 未接真实模型 · 试试下面的问题</span></div></div>';
-  html += S.chat.map(m => {
+function renderMsgs(sel, limit) {
+  const box = $(sel || '#msgs'); if (!box) return;
+  const compact = !!limit;
+  let html = compact ? '' : '<div class="msg"><div class="mava">' + IC('spark') + '</div><div class="bub">你好，我是小鹭。我现在还没接真实模型，回答以培养方案和你的档案为限。我会<b>说正在发生的事、说具体卡点、说 15 分钟能做的步骤</b>；不说空泛鼓励、不说模糊承诺、不说无法核实的事。<span class="src">示意对话 · 未接真实模型 · 试试下面的问题</span></div></div>';
+  let list = S.chat;
+  if (compact) {
+    const rev = S.chat.slice().reverse();
+    const me = rev.find(m => m.who === 'me'), ai = rev.find(m => m.who === 'ai');
+    list = [me, ai].filter(Boolean);
+  }
+  html += list.map(m => {
     if (m.who === 'me') return '<div class="msg me"><div class="mava">' + esc(S.nick[0]) + '</div><div class="bub">' + esc(m.t) + '</div></div>';
     return '<div class="msg"><div class="mava">' + IC('spark') + '</div><div class="bub">' + esc(m.t) + (m.src ? '<span class="src">' + m.src + '</span>' : '') + (m.act ? '<button class="btn btn-o btn-sm" data-page="' + m.act.page + '">' + m.act.label + IC('arrow') + '</button>' : '') + '</div></div>';
   }).join('');
   box.innerHTML = html; box.scrollTop = box.scrollHeight;
 }
-function chatSend(text) {
+function chatSend(text, sel, limit) {
   if (!text) return;
-  S.chat.push({ who: 'me', t: text }); save(); renderMsgs();
-  const box = $('#msgs');
+  const box = $(sel || '#msgs'); if (!box) return;
+  S.chat.push({ who: 'me', t: text }); save(); renderMsgs(sel, limit);
   box.insertAdjacentHTML('beforeend', '<div class="msg" id="typing"><div class="mava">' + IC('spark') + '</div><div class="bub"><span class="typing"><i></i><i></i><i></i></span></div></div>');
   box.scrollTop = box.scrollHeight;
   setTimeout(() => {
     const intent = CHAT_INTENTS.find(it => it.kw.some(k => text.includes(k)));
     if (intent) intent.reply.forEach(r => S.chat.push({ who: 'ai', t: r.t, src: r.src, act: r.act }));
     else S.chat.push({ who: 'ai', t: CHAT_FALLBACK.t, src: CHAT_FALLBACK.src });
-    save(); renderMsgs();
+    save(); renderMsgs(sel, limit);
   }, 480);
 }
 function buildChat() {
@@ -286,14 +396,14 @@ function previewLetter(n) {
 }
 function buildAreview() {
   const rows = S.reviews.map((r, i) => '<tr><td><span class="chip ' + (r.type === '岗位' ? 'chip-gold' : r.type === '活动' ? 'chip-g' : 'chip-lake') + '">' + r.type + '</span></td><td><b>' + r.title + '</b></td><td>' + r.from + '</td><td><span class="chip ' + (r.state === '已发布' ? 'chip-g' : 'chip-gold') + '">' + r.state + '</span></td><td>' + (r.state === '待审核' ? '<button class="btn btn-p btn-sm" data-review="' + i + '">' + IC('check') + '发布</button>' : '<span class="muted">—</span>') + '</td></tr>').join('');
-  const rules = '<div class="panel"><div class="phead">' + IC('shield') + '<h3>审核口径</h3><span class="rule"></span></div><div class="boundary"><ul><li>岗位：企业采集 ＋ 人工审核，薪资与规模注明口径后方可入库</li><li>资讯：注明来源与日期，不改编原文结论</li><li>活动：主办部门确认时间地点后方可发布</li><li>发布后进入学生端「今日 · 推荐」；下架需教务复核</li></ul></div></div>';
+  const rules = '<div class="panel"><div class="phead">' + IC('shield') + '<h3>审核口径</h3><span class="rule"></span></div><div class="boundary"><ul><li>岗位：企业采集 ＋ 人工审核，薪资与规模注明口径后方可入库</li><li>资讯：注明来源与日期，不改编原文结论</li><li>活动：主办部门确认时间地点后方可发布</li><li>发布后进入学生端「资源中心 · 产业资讯与校园活动」；下架需教务复核</li></ul></div></div>';
   const cat = r => r.from === '企业采集' ? '企业采集' : /团委|学院|学工/.test(r.from) ? '校内部门' : '官方 / 媒体';
   const groups = [['企业采集', '#b07a34'], ['校内部门', '#166349'], ['官方 / 媒体', '#3d6b75']].map(g => ({ name: g[0], color: g[1], n: S.reviews.filter(r => cat(r) === g[0]).length }));
   const gmax = Math.max.apply(null, groups.map(g => g.n));
   const srcPanel = '<div class="panel"><div class="phead">' + IC('grid') + '<h3>来源分布</h3><span class="rule"></span><span class="more">在审 ＋ 已发布 ' + S.reviews.length + ' 条</span></div>' +
     groups.map(g => '<div class="dist-row"><span class="dn">' + g.name + '</span><span class="db"><i style="width:' + (g.n / gmax * 100) + '%;background:' + g.color + '"></i></span><span class="dv">' + g.n + '</span></div>').join('') +
     '<p class="muted" style="margin-top:12px">企业采集条目一律先审后发；官方与媒体资讯保留原文链接备查。</p></div>';
-  return '<div class="panel"><div class="phead">' + IC('shield') + '<h3>内容审核</h3><span class="rule"></span><span class="more">' + S.reviews.filter(r => r.state === '待审核').length + ' 条待审核</span></div><table class="stu-table"><thead><tr><th>类型</th><th>标题</th><th>来源</th><th>状态</th><th>操作</th></tr></thead><tbody>' + rows + '</tbody></table><p class="muted" style="margin-top:12px">岗位入库需企业采集 ＋ 人工审核；资讯与活动注明来源后方可发布。发布后进入学生端「推荐」。</p></div>' +
+  return '<div class="panel"><div class="phead">' + IC('shield') + '<h3>内容审核</h3><span class="rule"></span><span class="more">' + S.reviews.filter(r => r.state === '待审核').length + ' 条待审核</span></div><table class="stu-table"><thead><tr><th>类型</th><th>标题</th><th>来源</th><th>状态</th><th>操作</th></tr></thead><tbody>' + rows + '</tbody></table><p class="muted" style="margin-top:12px">岗位入库需企业采集 ＋ 人工审核；资讯与活动注明来源后方可发布。发布后进入学生端「资源中心 · 产业资讯与校园活动」。</p></div>' +
     '<div class="grid" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);margin-top:18px">' + rules + srcPanel + '</div>';
 }
 
@@ -301,6 +411,31 @@ function buildAreview() {
 window.pageClick = function (e) {
   const t = e.target; let el;
   const hit = sel => t.closest(sel);
+  /* 学习工作台 · 本周方案 / 课程 / 资源 */
+  if (el = hit('[data-plan]')) {
+    const id = el.dataset.plan, w = WEEK_PLAN.find(x => x.id === id);
+    S.planDone[id] = !S.planDone[id]; save();
+    if (S.planDone[id]) toast('方案已完成：' + w.t, 'check');
+    return go('today');
+  }
+  if (el = hit('[data-course]')) return courseDrawer(+el.dataset.course);
+  if (hit('[data-gores]')) { closeDrawer(); return go('res'); }
+  if (el = hit('[data-resuse]')) return recordUse(el.dataset.resuse);
+  if (el = hit('[data-favres]')) {
+    const id = el.dataset.favres, on = S.favRes.indexOf(id) >= 0;
+    S.favRes = on ? S.favRes.filter(x => x !== id) : S.favRes.concat(id); save();
+    toast(on ? '已取消收藏' : '已收藏：' + resById(id).name, 'star');
+    const fb = document.querySelector('.drawer [data-favres="' + id + '"]');
+    if (fb) fb.innerHTML = IC('star') + (on ? '收藏' : '已收藏');
+    if (cur === 'res') { renderResGrid(); refreshResBits(); }
+    return;
+  }
+  if (el = hit('[data-reskind]')) { S.resKind = el.dataset.reskind; save(); return renderResGrid(); }
+  if (el = hit('[data-rescourse]')) { S.resQ = S.resQ === el.dataset.rescourse ? '' : el.dataset.rescourse; S.resKind = 'all'; save(); return renderResGrid(); }
+  if (hit('[data-resclear]')) { S.resQ = ''; S.resKind = 'all'; save(); return renderResGrid(); }
+  if (hit('[data-wbsend]')) { const inp = $('#wbChatInput'); if (!inp) return; const v = inp.value.trim(); inp.value = ''; return chatSend(v, '#wbMsgs', 6); }
+  if (el = hit('[data-wbchip]')) return chatSend(el.dataset.wbchip, '#wbMsgs', 6);
+  if (el = hit('[data-res]')) { if (el.classList.contains('res-card') && t.closest('button')) return; return resDrawer(el.dataset.res); }
   if (el = hit('[data-jobdetail]')) { if (!t.closest('button')) return jobDrawer(el.dataset.jobdetail); }
   if (el = hit('[data-filter]')) { S.filter = el.dataset.filter; save(); return go('career'); }
   if (el = hit('[data-city]')) { S.city = S.city === el.dataset.city ? null : el.dataset.city; save(); return go('career'); }
@@ -317,7 +452,7 @@ window.pageClick = function (e) {
   }
   if (el = hit('[data-node]')) return nodeDrawer(el.dataset.node);
   if (el = hit('[data-nodepreview]')) return previewLetter(NODES.find(n => n.id === el.dataset.nodepreview));
-  if (el = hit('[data-review]')) { S.reviews[+el.dataset.review].state = '已发布'; save(); toast('已发布，进入学生端推荐', 'check'); return go('areview'); }
+  if (el = hit('[data-review]')) { S.reviews[+el.dataset.review].state = '已发布'; save(); toast('已发布，进入学生端资源中心', 'check'); return go('areview'); }
   if (el = hit('[data-act-toast]')) return toast(el.dataset.actToast, 'check');
   if (el = hit('[data-chip]')) return chatSend(el.dataset.chip);
   if (hit('[data-send]')) { const inp = $('#chatInput'); const v = inp.value.trim(); inp.value = ''; return chatSend(v); }
@@ -330,5 +465,10 @@ window.pageClick = function (e) {
     save(); toast('已写进成长档案', 'edit'); return go('archive');
   }
 };
+
+/* 资源检索：只重绘卡片栅格，保留输入焦点与滚动位置 */
+document.addEventListener('input', e => {
+  if (e.target.id === 'resSearch') { S.resQ = e.target.value; save(); renderResGrid(); }
+});
 
 init();
