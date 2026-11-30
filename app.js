@@ -28,7 +28,7 @@ const ICONS = {
   logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
   swap: '<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
   spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
-  book: '<path d="M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h14"/>',
+  book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   map: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
   award: '<circle cx="12" cy="9" r="5"/><path d="M8.5 13L7 21l5-3 5 3-1.5-8"/>',
@@ -85,7 +85,9 @@ const KEY = 'huzhi_pc_v2';
 function defaultState() {
   return { nick: '林知远', ava: 'lake', job: CURRENT_JOB_DEFAULT, wizard: false, loggedIn: false, role: 'student',
     done: {}, memory: MEMORY_DEFAULT.map(m => Object.assign({}, m)), records: RECORDS_DEFAULT.map(r => Object.assign({}, r)),
-    feedback: [], letterSeen: false, city: null, filter: 'all', feed: 'news', chat: [], reviews: REVIEW_ITEMS.map(r => Object.assign({}, r)) };
+    feedback: [], letterSeen: false, city: null, filter: 'all', feed: 'news',
+    chat: [{ who: 'me', t: '这些课学来干嘛' }].concat(CHAT_INTENTS[0].reply.map(r => ({ who: 'ai', t: r.t, src: r.src, act: r.act }))),
+    reviews: REVIEW_ITEMS.map(r => Object.assign({}, r)) };
 }
 function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.role) return Object.assign(defaultState(), s); } catch (e) {} return defaultState(); }
 let S = load();
@@ -119,7 +121,7 @@ function enterRole(role) {
     renderSide(); syncTop(); go(NAVS[role][0].id);
     if (role === 'student') {
       if (!S.wizard) setTimeout(openWizard, 350);
-      else if (!S.letterSeen) setTimeout(() => openLetter(NODES.find(n => n.id === 'n7')), 700);
+      else if (!S.letterSeen) setTimeout(() => { if (S.role === 'student' && !S.letterSeen) openLetter(NODES.find(n => n.id === 'n7')); }, 700);
     }
   }, 620);
 }
@@ -128,8 +130,8 @@ function logout() { S.loggedIn = false; save(); closeDrop(); closeModal(); close
 /* ---------- 侧栏 / 顶栏 ---------- */
 function renderSide() {
   const r = ROLES[S.role];
-  $('#navs').innerHTML = '<div class="nav-label">' + r.label + '</div>' + NAVS[S.role].map(n =>
-    '<button class="nav" data-page="' + n.id + '">' + IC(n.icon) + '<span><b>' + n.t + '</b><span>' + n.d + '</span></span></button>').join('');
+  $('#navs').innerHTML = NAVS[S.role].map(n =>
+    '<button class="nav" data-page="' + n.id + '">' + IC(n.icon) + '<span><b>' + n.t + '</b></span></button>').join('');
   const terms = {
     student: '<b>' + IC('calendar') + '2026–2027 学年 第一学期</b>第 12 教学周 · 11 月 30 日',
     mentor: '<b>' + IC('users') + '跟进 6 名学生</b>新能源 2601 · 试点班',
@@ -142,8 +144,6 @@ function syncTop() {
   const r = ROLES[S.role];
   $('#topAva').textContent = r.ava; $('#topAva').style.background = r.color;
   $('#topName').textContent = r.name; $('#topSub').textContent = r.sub;
-  const quick = { student: [['path', 'route', '三年路径'], ['career', 'pin', '岗位地图']], mentor: [['mstu', 'users', '我的学生']], admin: [['anode', 'flag', '服务节点'], ['areview', 'shield', '内容审核']] };
-  $('#topQuick').innerHTML = quick[S.role].map(q => '<button class="qbtn" data-page="' + q[0] + '">' + IC(q[1]) + q[2] + '</button>').join('');
   $$('.nav').forEach(n => n.classList.toggle('on', n.dataset.page === cur));
 }
 function toggleDrop() {
@@ -214,8 +214,8 @@ function buildToday() {
 }
 
 /* ---------- 三年路径 ---------- */
-const STATIONS = [{ x: 120, y: 430 }, { x: 300, y: 472 }, { x: 480, y: 420 }, { x: 660, y: 466 }, { x: 840, y: 414 }, { x: 1020, y: 456 }];
-const START = { x: 28, y: 472 }, END = { x: 1092, y: 428 };
+const STATIONS = [{ x: 120, y: 268 }, { x: 300, y: 300 }, { x: 480, y: 256 }, { x: 660, y: 296 }, { x: 840, y: 250 }, { x: 1020, y: 290 }];
+const START = { x: 28, y: 300 }, END = { x: 1092, y: 258 };
 function catmull(pts) {
   let d = 'M' + pts[0].x + ' ' + pts[0].y;
   for (let i = 0; i < pts.length - 1; i++) {
@@ -225,48 +225,51 @@ function catmull(pts) {
   return d;
 }
 function pill(x, y, text, gold) {
-  const w = text.length * 11 + 16;
-  return '<g><rect x="' + (x - w / 2) + '" y="' + (y - 10) + '" width="' + w + '" height="20" rx="10" fill="' + (gold ? '#f6eeda' : '#fffdf6') + '" stroke="' + (gold ? '#c19a3d' : '#5d8a6a') + '" stroke-width="1.2"/><text x="' + x + '" y="' + (y + 3.5) + '" text-anchor="middle" font-size="10.5" fill="' + (gold ? '#a8842e' : '#166349') + '">' + text + '</text></g>';
+  const w = text.length * 10 + 14;
+  return '<g><rect x="' + (x - w / 2) + '" y="' + (y - 9) + '" width="' + w + '" height="18" rx="9" fill="' + (gold ? '#f6eeda' : '#fffdf6') + '" stroke="' + (gold ? '#c19a3d' : '#5d8a6a') + '" stroke-width="1.1"/><text x="' + x + '" y="' + (y + 3.5) + '" text-anchor="middle" font-size="10" fill="' + (gold ? '#a8842e' : '#166349') + '">' + text + '</text></g>';
 }
 function buildTrail() {
   const p = jp();
   const full = catmull([START].concat(STATIONS, [END]));
   const walked = catmull([START, STATIONS[0]]);
-  let svg = '<svg viewBox="0 0 1160 640" xmlns="http://www.w3.org/2000/svg">';
+  let svg = '<svg viewBox="0 60 1160 440" xmlns="http://www.w3.org/2000/svg">';
   svg += '<defs><linearGradient id="walk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#166349"/><stop offset="1" stop-color="#5d8a6a"/></linearGradient></defs>';
-  svg += '<circle cx="1080" cy="80" r="26" fill="#c19a3d" opacity=".22"/><circle cx="1080" cy="80" r="38" fill="none" stroke="#c19a3d" opacity=".18"/>';
-  svg += '<g fill="none" stroke="#9dc0a4" stroke-width="1.4" opacity=".55"><path d="M60 150c40-46 90-46 130 0"/><path d="M80 150c30-32 70-32 100 0"/><path d="M100 150c20-18 50-18 70 0"/><path d="M880 130c40-46 90-46 130 0"/><path d="M900 130c30-32 70-32 100 0"/><path d="M920 130c20-18 50-18 70 0"/></g>';
-  svg += '<g fill="#fffdf6" opacity=".8"><ellipse cx="320" cy="90" rx="46" ry="14"/><ellipse cx="352" cy="80" rx="30" ry="11"/><ellipse cx="700" cy="70" rx="40" ry="12"/></g>';
-  svg += '<g opacity=".6"><path d="M390 600v-12M760 585v-12M60 560v-12" stroke="#7d9c86" stroke-width="2"/><path d="M379 590l11-18 11 18zM749 575l11-18 11 18zM49 550l11-18 11 18z" fill="#8fb79c"/></g>';
-  svg += '<ellipse cx="1010" cy="592" rx="150" ry="40" fill="#e3edee" stroke="#2f6f7e" stroke-opacity=".3"/><ellipse cx="1010" cy="592" rx="112" ry="28" fill="none" stroke="#2f6f7e" stroke-opacity=".22"/><ellipse cx="1010" cy="592" rx="74" ry="17" fill="none" stroke="#2f6f7e" stroke-opacity=".18"/><path d="M950 590c8-5 16-5 24 0s16 5 24 0M1010 600c8-5 16-5 24 0s16 5 24 0" stroke="#2f6f7e" stroke-opacity=".4" fill="none"/><text x="1010" y="596" text-anchor="middle" font-size="12" fill="#2f6f7e" opacity=".7" font-family="Songti SC,serif">太 湖</text>';
+  svg += '<circle cx="1080" cy="96" r="22" fill="#c19a3d" opacity=".22"/><circle cx="1080" cy="96" r="32" fill="none" stroke="#c19a3d" opacity=".18"/>';
+  svg += '<g fill="none" stroke="#9dc0a4" stroke-width="1.4" opacity=".5"><path d="M60 140c40-46 90-46 130 0"/><path d="M80 140c30-32 70-32 100 0"/><path d="M100 140c20-18 50-18 70 0"/><path d="M880 140c40-46 90-46 130 0"/><path d="M900 140c30-32 70-32 100 0"/><path d="M920 140c20-18 50-18 70 0"/><path d="M430 120c30-34 70-34 100 0"/><path d="M450 120c20-22 50-22 70 0"/></g>';
+  svg += '<g fill="#fffdf6" opacity=".85"><ellipse cx="320" cy="86" rx="46" ry="13"/><ellipse cx="352" cy="77" rx="30" ry="10"/><ellipse cx="700" cy="80" rx="40" ry="11"/></g>';
+  svg += '<g opacity=".6"><path d="M390 470v-12M760 462v-12M60 452v-12" stroke="#7d9c86" stroke-width="2"/><path d="M379 460l11-18 11 18zM749 452l11-18 11 18zM49 442l11-18 11 18z" fill="#8fb79c"/></g>';
+  svg += '<ellipse cx="1010" cy="452" rx="150" ry="34" fill="#e3edee" stroke="#2f6f7e" stroke-opacity=".3"/><ellipse cx="1010" cy="452" rx="112" ry="24" fill="none" stroke="#2f6f7e" stroke-opacity=".22"/><ellipse cx="1010" cy="452" rx="74" ry="14" fill="none" stroke="#2f6f7e" stroke-opacity=".18"/><path d="M950 450c8-5 16-5 24 0s16 5 24 0M1010 460c8-5 16-5 24 0s16 5 24 0" stroke="#2f6f7e" stroke-opacity=".4" fill="none"/><text x="1010" y="456" text-anchor="middle" font-size="12" fill="#2f6f7e" opacity=".7" font-family="Songti SC,serif">太 湖</text>';
   svg += '<path d="' + full + '" fill="none" stroke="#166349" stroke-opacity=".4" stroke-width="3" stroke-dasharray="7 7" stroke-linecap="round"/>';
   svg += '<path d="' + walked + '" fill="none" stroke="url(#walk)" stroke-width="6" stroke-linecap="round"/>';
   svg += '<path d="' + walked + '" fill="none" stroke="#c19a3d" stroke-width="2" stroke-dasharray="1 13" stroke-linecap="round" style="animation:dashmove 1.2s linear infinite"/>';
-  svg += '<circle cx="28" cy="472" r="5" fill="#166349"/><text x="28" y="452" text-anchor="middle" font-size="11" fill="#166349">入学</text>';
-  svg += '<path d="M1092 428v-34" stroke="#a8842e" stroke-width="2.5"/><path d="M1092 394c10-5 18 4 30 0v14c-12 4-20-5-30 0z" fill="#c19a3d"/><text x="1092" y="446" text-anchor="middle" font-size="11" fill="#a8842e">毕业</text>';
+  svg += '<circle cx="28" cy="300" r="5" fill="#166349"/><text x="28" y="282" text-anchor="middle" font-size="11" fill="#166349">入学</text>';
+  svg += '<path d="M1092 258v-32" stroke="#a8842e" stroke-width="2.5"/><path d="M1092 226c10-5 18 4 30 0v14c-12 4-20-5-30 0z" fill="#c19a3d"/><text x="1092" y="276" text-anchor="middle" font-size="11" fill="#a8842e">毕业</text>';
   STATIONS.forEach((st, i) => {
     const sem = SEMESTERS[i], n = i + 1;
     const golds = n === 3 ? p.fork3 : n === 4 ? p.s4add.map(c => c.name) : n === 5 ? p.s5set.map(c => c.name) : [];
-    golds.forEach((g, k) => { svg += pill(st.x, st.y - 64 - k * 24, g, true); });
-    if (n === 3 || n === 5) svg += '<rect x="' + (st.x - 5) + '" y="' + (st.y - 27) + '" width="10" height="10" transform="rotate(45 ' + st.x + ' ' + (st.y - 22) + ')" fill="#c19a3d"/>';
+    golds.forEach((g, k) => { svg += pill(st.x, st.y - 56 - k * 21, g, true); });
+    if (n === 3 || n === 5) svg += '<rect x="' + (st.x - 5) + '" y="' + (st.y - 26) + '" width="10" height="10" transform="rotate(45 ' + st.x + ' ' + (st.y - 21) + ')" fill="#c19a3d"/>';
     if (n === 1) {
-      svg += '<image href="assets/egret.png" x="' + (st.x - 26) + '" y="' + (st.y - 150) + '" width="52" height="52"/>';
-      svg += '<rect x="' + (st.x - 32) + '" y="' + (st.y - 96) + '" width="64" height="18" rx="9" fill="#c19a3d"/><text x="' + st.x + '" y="' + (st.y - 83) + '" text-anchor="middle" font-size="10" fill="#fffdf6">你在这里</text>';
+      svg += '<image href="assets/egret.png" x="' + (st.x - 26) + '" y="' + (st.y - 118) + '" width="52" height="52"/>';
+      svg += '<rect x="' + (st.x - 32) + '" y="' + (st.y - 64) + '" width="64" height="18" rx="9" fill="#c19a3d"/><text x="' + st.x + '" y="' + (st.y - 51) + '" text-anchor="middle" font-size="10" fill="#fffdf6">你在这里</text>';
       svg += '<circle cx="' + st.x + '" cy="' + st.y + '" r="21" fill="none" stroke="#c19a3d" stroke-width="1.5" opacity=".6"><animate attributeName="r" values="18;24;18" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;.1;.6" dur="2.4s" repeatCount="indefinite"/></circle>';
     }
     svg += '<circle cx="' + st.x + '" cy="' + st.y + '" r="15" fill="' + (n === 1 ? '#166349' : '#fffdf6') + '" stroke="#166349" stroke-width="2.5"/><text x="' + st.x + '" y="' + (st.y + 5) + '" text-anchor="middle" font-size="14" font-family="Songti SC,serif" fill="' + (n === 1 ? '#f5f1e2' : '#166349') + '">' + n + '</text>';
-    svg += '<text x="' + st.x + '" y="' + (st.y + 36) + '" text-anchor="middle" font-size="11.5" font-weight="600" fill="#22312b">第' + n + '学期 · ' + sem.title + '</text>';
-    sem.courses.forEach((c, k) => { svg += pill(st.x, st.y + 58 + k * 24, c.name, false); });
-    const cred = sem.courses.reduce((s, c) => s + c.credits, 0), bw = 64;
-    svg += '<rect x="' + (st.x - bw / 2) + '" y="' + (st.y + 58 + sem.courses.length * 24 + 2) + '" width="' + bw + '" height="4" rx="2" fill="#e3ddcb"/><rect x="' + (st.x - bw / 2) + '" y="' + (st.y + 58 + sem.courses.length * 24 + 2) + '" width="' + Math.min(bw, cred / 20 * bw) + '" height="4" rx="2" fill="#5d8a6a"/>';
+    svg += '<text x="' + st.x + '" y="' + (st.y + 30) + '" text-anchor="middle" font-size="11" font-weight="600" fill="#22312b">第' + n + '学期 · ' + sem.title + '</text>';
+    sem.courses.forEach((c, k) => { svg += pill(st.x, st.y + 44 + k * 21, c.name, false); });
+    const cred = sem.courses.reduce((s, c) => s + c.credits, 0), bw = 52, by = st.y + 44 + sem.courses.length * 21 + 2;
+    svg += '<g><title>第' + n + '学期共 ' + cred + ' 学分</title><rect x="' + (st.x - 50) + '" y="' + by + '" width="' + bw + '" height="4" rx="2" fill="#e3ddcb"/><rect x="' + (st.x - 50) + '" y="' + by + '" width="' + Math.min(bw, cred / 20 * bw) + '" height="4" rx="2" fill="#5d8a6a"/><text x="' + (st.x + 8) + '" y="' + (by + 4.5) + '" font-size="9.5" fill="#93a198">' + cred + ' 学分</text></g>';
   });
   svg += '</svg>';
   return svg;
 }
 function buildPath() {
   const j = job(), p = jp();
-  const head = '<div class="panel"><div class="path-head"><div class="target">' + IC('briefcase') + '<div><b>' + j.name + '</b><span>' + p.route + ' · ' + j.area + '</span></div></div><button class="btn btn-o" data-jobmodal>' + IC('swap') + '换岗位</button><div class="legend"><span><i></i>学校规定课程</span><span><i class="dash"></i>自主发展（按岗位）</span><span><i class="stone"></i>学期站点</span></div></div></div>';
-  const map = '<div class="panel"><div class="phead">' + IC('route') + '<h3>三年课程地图</h3><span class="rule"></span><span class="more">第 3 / 5 学期有岔口 · 换岗位只重排金色</span></div><div class="map-wrap">' + buildTrail() + '</div></div>';
+  const map = '<div class="panel map-panel"><div class="phead map-head">' + IC('route') + '<h3>三年课程地图</h3>' +
+    '<span class="target-mini">' + IC('briefcase') + '<b>' + j.name + '</b></span>' +
+    '<button class="btn btn-o btn-sm" data-jobmodal>' + IC('swap') + '换岗位</button>' +
+    '<span class="rule"></span><div class="legend"><span><i></i>学校规定</span><span><i class="dash"></i>自主发展</span><span><i class="stone"></i>学期站点</span></div></div>' +
+    '<div class="map-wrap">' + buildTrail() + '</div><div class="map-hint">' + IC('swap') + '窄屏可横向滑动看完整六学期</div></div>';
   const rows = SEMESTERS.map(s => {
     const cred = s.courses.reduce((a, c) => a + c.credits, 0);
     const st = s.cur ? '<span class="chip chip-g">在修</span>' : s.fork ? '<span class="chip chip-gold">岔口</span>' : '<span class="chip chip-mist">未开始</span>';
@@ -275,17 +278,24 @@ function buildPath() {
   const table = '<div class="panel"><div class="phead">' + IC('book') + '<h3>学期明细</h3><span class="rule"></span><span class="more">本学期重点按「' + p.route + '」给出</span></div><table class="sem-table"><thead><tr><th>学期</th><th>主题</th><th>课程 / 学分</th><th>本学期重点</th><th>状态</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   const bar = PROGRAM.parts.map(pt => '<i style="width:' + (pt.value / PROGRAM.credits * 100) + '%;background:' + pt.color + '" title="' + pt.name + ' ' + pt.value + '"></i>').join('');
   const legend = PROGRAM.parts.map(pt => '<span><i style="background:' + pt.color + '"></i>' + pt.name + ' ' + pt.value + '</span>').join('');
-  const extra = PROGRAM.extra.map(e => '<div class="condrow"><b>' + e.name + '</b><span class="chip ' + (e.state === '进行中' ? 'chip-g' : e.state === '待对接' ? 'chip-lake' : 'chip-mist') + '">' + e.state + '</span><span class="need">' + e.need + ' · ' + e.owner + '</span></div>').join('');
+  const extra = PROGRAM.extra.map(e => '<div class="condrow"><b>' + e.name + '</b><span class="chip ' + (e.state === '进行中' ? 'chip-g' : e.state === '待对接' ? 'chip-lake' : 'chip-mist') + '">' + e.state + '</span><span class="need">' + e.need + '</span></div>').join('');
   const credits = '<div class="panel"><div class="phead">' + IC('award') + '<h3>学分与毕业条件</h3><span class="rule"></span></div><div style="display:flex;align-items:baseline;gap:10px"><span class="cred-big">148</span><span class="muted">毕业要求学分 · 已修 6 · 在修 11</span></div><div class="cred-bar">' + bar + '</div><div class="cred-legend">' + legend + '</div><div style="margin-top:12px">' + extra + '</div><button class="btn btn-o btn-sm" data-cond style="margin-top:12px">' + IC('clipboard') + '毕业核对清单</button></div>';
   const plan = JOB_PLANS[S.job];
   const branch = (icon, title, list) => '<div class="branch"><h4>' + IC(icon) + title + '</h4>' + list.map(b => '<div class="bitem"><b>' + b.name + '</b><span>' + b.evidence + '</span><span class="tag ' + (b.state === '进行中' ? 'ok' : b.state === '待对接' ? 'info' : '') + '" style="margin-top:4px"><i></i>' + b.state + '</span></div>').join('') + '</div>';
   const branches = '<div class="panel"><div class="phead">' + IC('target') + '<h3>三条支线 · 按当前岗位</h3><span class="rule"></span><span class="more">认定以学院 / 企业为准</span></div><div class="branch-grid">' + branch('award', '证书', plan.cert) + branch('target', '竞赛', plan.race) + branch('briefcase', '实践', plan.practice) + '</div></div>';
-  return head + map + table + '<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)">' + credits + branches + '</div>';
+  return map + table + '<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)">' + credits + branches + '</div>';
 }
 
-/* ---------- 首次引导（统一 L 弹窗 · 三步） ---------- */
-let wz = { step: 1, ava: 'lake', job: null };
-function openWizard() { wz = { step: 1, ava: S.ava, job: null }; renderWizard(); }
+/* ---------- 首次引导（固定 L 弹窗 · 三步内容显隐 · 底色不消失） ---------- */
+let wz = { step: 1, job: null };
+function openWizard() {
+  wz = { step: 1, job: null };
+  openModal({ size: 'L', icon: 'spark', tone: 'gold', title: '欢迎来到一鹭同行', sub: '学生端 · 首次引导（三步，约 1 分钟）',
+    headExtra: '<div class="steps" id="wzSteps"></div>',
+    body: '<div class="wz-body" id="wzBody"></div>',
+    foot: '<span id="wzFoot" style="display:contents"></span>' });
+  renderWizard();
+}
 function renderWizard() {
   const steps = ['认识小鹭', '选个方向', '看看路径'].map((t, i) => {
     const n = i + 1, cls = n === wz.step ? 'on' : n < wz.step ? 'done' : '';
@@ -293,9 +303,9 @@ function renderWizard() {
   }).join('');
   let body = '', foot = '';
   if (wz.step === 1) {
-    body = '<div class="wz-hero"><img src="assets/egret.png" alt=""><div><h4>你好，我是小鹭</h4><p>接下来三年，我陪你把课上好、把方向找清楚、把做过的事记下来。先挑一个你喜欢的形象色。</p></div></div>' +
+    body = '<div class="wz-hero"><img src="assets/egret.png" alt=""><div><h4>你好，我是小鹭</h4><p>接下来三年，我陪你把课上好、把方向找清楚、把做过的事记下来。我只说能核实的事，不说空话。</p></div></div>' +
       '<div class="wz-feats"><div>' + IC('route') + '<span><b>看清三年怎么走</b><span>六个学期的课排成一条山径，哪些是学校规定的、哪些是你自己选的，一眼分清。</span></span></div><div>' + IC('pin') + '<span><b>找到环太湖的岗位</b><span>湖州及周边的真实岗位样例，匹配度怎么算的，摊开给你看。</span></span></div><div>' + IC('idcard') + '<span><b>记住你做过的事</b><span>练习、观察、实习都写进成长档案，毕业时核对的是事实，不是感觉。</span></span></div></div>' +
-      '<div class="ava-pick">' + AVATARS.map(a => '<button data-wava="' + a.id + '" class="' + (wz.ava === a.id ? 'on' : '') + '"><span class="sw" style="background:' + a.color + '">知</span><b>' + a.name + '</b><span>' + a.tag + '</span></button>').join('') + '</div>';
+      '<div class="wz-note">' + IC('shield') + '<span>成绩与认定以教务 / 学院为准；缺的数据我会标「待对接」，不填 0、不猜测。</span></div>';
     foot = '<button class="btn btn-p" data-wnext>下一步' + IC('arrow') + '</button>';
   } else if (wz.step === 2) {
     body = '<p style="font-size:13px;margin-bottom:6px">我们整理了湖州及周边 <b>10 个真实岗位样例</b>，按你专业已开的课算了匹配度。先挑一个感兴趣的方向——<b>不确定也没关系，入学后随时能换。</b></p><p class="muted" style="margin-bottom:14px">下面是匹配度最高的三个：</p>' +
@@ -309,7 +319,9 @@ function renderWizard() {
       '<div class="wz-note">' + IC('spark') + '<span><b>绿色</b>是学校规定的课，<b>金色</b>是你为「' + jn + '」多走的路。换方向时，规定的课和你已写下的记录都不动。第 3 学期限选四选二、第 5 学期路线分流，是两个岔口。</span></div>';
     foot = '<button class="btn btn-o" data-wback>上一步</button><button class="btn btn-g" data-wdone>进入我的三年' + IC('arrow') + '</button>';
   }
-  openModal({ size: 'L', icon: 'spark', tone: 'gold', title: '欢迎来到一鹭同行', sub: '学生端 · 首次引导（三步，约 1 分钟）', headExtra: '<div class="steps">' + steps + '</div>', body: body, foot: foot });
+  $('#wzSteps').innerHTML = steps;
+  $('#wzBody').innerHTML = '<div class="wz-swap">' + body + '</div>';
+  $('#wzFoot').innerHTML = foot;
 }
 
 /* ---------- 来信 / 换岗位 ---------- */
@@ -359,13 +371,12 @@ document.addEventListener('click', e => {
   if (el = hit('[data-setjob]')) return setJob(el.dataset.setjob);
   if (el = hit('[data-sem]')) return semDetail(+el.dataset.sem);
   if (hit('[data-cond]')) return condDrawer();
-  if (el = hit('[data-wava]')) { wz.ava = el.dataset.wava; return renderWizard(); }
   if (el = hit('[data-wjob]')) { wz.job = el.dataset.wjob; return renderWizard(); }
   if (hit('[data-wskip]')) { wz.job = null; wz.step = 3; return renderWizard(); }
   if (hit('[data-wnext]')) { wz.step = Math.min(3, wz.step + 1); return renderWizard(); }
   if (hit('[data-wback]')) { wz.step = Math.max(1, wz.step - 1); return renderWizard(); }
   if (hit('[data-wdone]')) {
-    S.wizard = true; S.ava = wz.ava; if (wz.job) S.job = wz.job; save(); closeModal(); syncTop(); go('path');
+    S.wizard = true; if (wz.job) S.job = wz.job; save(); closeModal(); syncTop(); go('path');
     toast('引导完成，这是你的三年路径', 'route');
     if (!S.letterSeen) setTimeout(() => openLetter(NODES.find(n => n.id === 'n7')), 700);
     return;
@@ -392,7 +403,7 @@ function init() {
     renderSide(); syncTop(); go(NAVS[S.role][0].id);
     if (S.role === 'student') {
       if (!S.wizard) setTimeout(openWizard, 400);
-      else if (!S.letterSeen) setTimeout(() => openLetter(NODES.find(n => n.id === 'n7')), 800);
+      else if (!S.letterSeen) setTimeout(() => { if (S.role === 'student' && !S.letterSeen) openLetter(NODES.find(n => n.id === 'n7')); }, 800);
     }
   } else renderLogin();
 }
