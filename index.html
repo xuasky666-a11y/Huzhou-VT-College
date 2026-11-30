@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>湖职·一鹭同行 AI 学伴 · PC 汇报优化版</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23166349'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle' fill='%23f2e8d2' font-family='serif'%3E鹭%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="brand"><img src="assets/product-logo.png" alt="湖职一鹭同行"><span>一鹭同行<small>AI 学伴 · 学生成长平台</small></span></div>
+    <div class="grp">学生端</div>
+    <nav id="navStu">
+      <button class="nav on" data-page="today"><span class="ic">◐</span>今日</button>
+      <button class="nav" data-page="path"><span class="ic">⛰</span>三年路径</button>
+      <button class="nav" data-page="career"><span class="ic">◎</span>岗位地图</button>
+      <button class="nav" data-page="archive"><span class="ic">✦</span>成长档案</button>
+      <button class="nav" data-page="chat"><span class="ic">❋</span>小鹭学伴</button>
+    </nav>
+    <div class="grp">学校端</div>
+    <nav id="navSch">
+      <button class="nav" data-page="mentor"><span class="ic">☰</span>就业指导教师</button>
+      <button class="nav" data-page="admin"><span class="ic">▦</span>教务管理概览</button>
+    </nav>
+    <div class="side-foot">
+      <div class="term">2026–2027 学年 第一学期<br>第 12 教学周 · 11 月 30 日</div>
+      <button class="replay" id="btnReplay">重走首次进入</button>
+      <div class="fine">演示数据 · 培养方案为真实材料<br>其余为样例口径</div>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <h1 id="pageTitle">今日</h1>
+      <span class="crumb" id="pageCrumb">学生端 · 每天的第一屏</span>
+      <span class="sp"></span>
+      <button class="btn-sm" id="topMap">三年路径</button>
+      <button class="btn-sm" id="topJob">岗位地图</button>
+      <div class="who"><div class="ava" id="topAva">远</div><div><b id="topName">林知远</b><span id="topMajor">新能源汽车技术 · 2026 级</span></div></div>
+    </header>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<div class="drawer-mask" id="drawerMask"></div>
+<aside class="drawer" id="drawer"><div class="drawer-head"><h3 id="drawerTitle"></h3><button class="x" id="drawerClose">✕</button></div><div class="drawer-body" id="drawerBody"></div></aside>
+
+<div class="modal-mask" id="letterMask">
+  <div class="letter">
+    <div class="letter-top"><span class="who" id="letterWho">小鹭 · 学伴来信</span><button class="x" id="letterClose">✕</button></div>
+    <h4 id="letterTitle"></h4>
+    <p id="letterBody"></p>
+    <div class="tip" id="letterTip"></div>
+    <div class="acts"><button class="btn" id="letterAct">去看看</button><button class="btn ghost" id="letterLater">今晚再说</button></div>
+  </div>
+</div>
+
+<div class="modal-mask" id="jobMask">
+  <div class="jobwin">
+    <div class="letter-top"><span class="who">换一个目标岗位</span><button class="x" id="jobClose">✕</button></div>
+    <p class="fine" style="margin:6px 0 12px">换岗位后：第 3 学期限选模块、第 4 学期方向课、第 5 学期路线课、证书/竞赛/实践支线与补齐项按新方向重排；公共基础课、毕业实践与已写下的记录不动。</p>
+    <div id="jobList"></div>
+  </div>
+</div>
+
+<div class="wizard" id="wizard"></div>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
