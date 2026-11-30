@@ -236,17 +236,39 @@ const JOB_PATHS = {
     gaps: ['短视频拍摄与图文编辑（第 4 学期开课）', '新媒体运营技能证书', '一条能发布的成品'] }
 };
 
-/* 岗位地图城市坐标（风格化太湖区域，非精确地理） */
+/* 岗位地图城市坐标（叠在太湖实景插画上，风格化示意，非精确地理） */
 const CITIES = [
-  { id: 'huzhou', name: '湖州市区', x: 495, y: 348, ring: '环湖州' },
-  { id: 'wuxing', name: '吴兴', x: 430, y: 300, ring: '环湖州' },
-  { id: 'nanxun', name: '南浔', x: 580, y: 330, ring: '环湖州' },
-  { id: 'changxing', name: '长兴', x: 380, y: 210, ring: '环湖州' },
-  { id: 'anji', name: '安吉', x: 250, y: 300, ring: '环湖州' },
-  { id: 'deqing', name: '德清', x: 430, y: 420, ring: '环湖州' },
-  { id: 'hangzhou', name: '杭州', x: 330, y: 520, ring: '浙江' },
-  { id: 'suzhou', name: '苏州', x: 680, y: 150, ring: '环太湖' },
-  { id: 'wuxi', name: '无锡', x: 560, y: 80, ring: '环太湖' }
+  { id: 'huzhou', name: '湖州市区', x: 456, y: 384, ring: '环湖州' },
+  { id: 'wuxing', name: '吴兴', x: 352, y: 412, ring: '环湖州' },
+  { id: 'nanxun', name: '南浔', x: 600, y: 368, ring: '环湖州' },
+  { id: 'changxing', name: '长兴', x: 250, y: 128, ring: '环湖州' },
+  { id: 'anji', name: '安吉', x: 140, y: 446, ring: '环湖州' },
+  { id: 'deqing', name: '德清', x: 398, y: 486, ring: '环湖州' },
+  { id: 'hangzhou', name: '杭州', x: 210, y: 540, ring: '浙江' },
+  { id: 'suzhou', name: '苏州', x: 700, y: 258, ring: '环太湖' },
+  { id: 'wuxi', name: '无锡', x: 471, y: 99, ring: '环太湖' }
+];
+/* 本校出发通勤示意（演示口径） */
+const CITY_COMMUTE = {
+  huzhou: '本校所在', wuxing: '约 15 分钟', nanxun: '约 35 分钟', changxing: '约 40 分钟',
+  anji: '约 50 分钟', deqing: '约 30 分钟', hangzhou: '约 40 分钟 · 高铁', suzhou: '约 1 小时 · 高铁', wuxi: '约 50 分钟 · 高铁'
+};
+/* 成长档案 · 六维考核（权重合计 100；班级 / 专业均分为演示口径） */
+const ARCH_DIMS = [
+  { id: 'study', icon: 'book', name: '课程学习', w: 30, cls: 68, maj: 74 },
+  { id: 'cert', icon: 'award', name: '证书技能', w: 15, cls: 45, maj: 50 },
+  { id: 'prac', icon: 'briefcase', name: '实践经历', w: 20, cls: 40, maj: 48 },
+  { id: 'green', icon: 'leaf', name: '绿色素养', w: 15, cls: 62, maj: 66 },
+  { id: 'res', icon: 'library', name: '资源使用', w: 10, cls: 50, maj: 55 },
+  { id: 'rec', icon: 'edit', name: '成长记录', w: 10, cls: 40, maj: 46 }
+];
+const ARCH_TABS = [
+  { id: 'profile', icon: 'idcard', t: '能力画像' },
+  { id: 'records', icon: 'edit', t: '成长记录' },
+  { id: 'credits', icon: 'award', t: '学分毕业' },
+  { id: 'green', icon: 'leaf', t: '绿色素养' },
+  { id: 'certs', icon: 'briefcase', t: '证书实践' },
+  { id: 'footprint', icon: 'library', t: '资源足迹' }
 ];
 
 /* 城市产业带标签（汇报示意口径，与在库岗位企业所在行业一致，待就业部门确认） */

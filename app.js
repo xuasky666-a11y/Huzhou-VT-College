@@ -69,7 +69,7 @@ const NAVS = {
     { id: 'path', icon: 'route', t: '三年路径', d: '课程地图 · 目标岗位' },
     { id: 'career', icon: 'pin', t: '岗位地图', d: '环太湖机会 · 匹配度' },
     { id: 'res', icon: 'library', t: '资源中心', d: '超星图书 · 课程 · AI工具' },
-    { id: 'archive', icon: 'idcard', t: '成长档案', d: '能力护照 · 毕业核对' },
+    { id: 'archive', icon: 'idcard', t: '成长档案', d: '六维画像 · 毕业核对' },
     { id: 'chat', icon: 'chat', t: '小鹭学伴', d: '问答 · 记忆 · 边界' }
   ],
   mentor: [
@@ -85,7 +85,7 @@ const NAVS = {
 const PAGES = {
   today: { t: '学习首页', c: '学生端 · 学习工作台' }, path: { t: '三年路径', c: '学生端 · 课程地图与目标岗位' },
   career: { t: '岗位地图', c: '学生端 · 环太湖机会' }, res: { t: '资源中心', c: '学生端 · 超星资源与学习工具' },
-  archive: { t: '成长档案', c: '学生端 · 能力护照与毕业核对' },
+  archive: { t: '成长档案', c: '学生端 · 六维档案袋与毕业核对' },
   chat: { t: '小鹭学伴', c: '学生端 · 问答与记忆' }, mwork: { t: '指导工作台', c: '学校端 · 就业指导教师' },
   mstu: { t: '我的学生', c: '学校端 · 就业指导教师' }, aover: { t: '年级概览', c: '学校端 · 教务管理' },
   anode: { t: '服务节点', c: '学校端 · 教务管理' }, areview: { t: '内容审核', c: '学校端 · 教务管理' }
@@ -99,6 +99,7 @@ function defaultState() {
     done: {}, memory: MEMORY_DEFAULT.map(m => Object.assign({}, m)), records: RECORDS_DEFAULT.map(r => Object.assign({}, r)),
     feedback: [], letterSeen: false, city: null, filter: 'all', feed: 'news',
     planDone: {}, favRes: [], resUse: [{ id: 'r-fanya', t: '11-28' }, { id: 'r-lib', t: '11-26' }], resKind: 'all', resQ: '', chatStarted: false,
+    archTab: 'profile', archDim: 0, archTerm: '2026-2027-1', mapLayers: { jobs: true, ind: true, route: true, label: true },
     chat: [{ who: 'me', t: '这些课学来干嘛' }].concat(CHAT_INTENTS[0].reply.map(r => ({ who: 'ai', t: r.t, src: r.src, act: r.act }))),
     reviews: REVIEW_ITEMS.map(r => Object.assign({}, r)) };
 }

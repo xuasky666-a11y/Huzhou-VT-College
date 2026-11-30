@@ -14,12 +14,13 @@ def b64(p):
 
 egret = b64('assets/egret.png')
 logo = b64('assets/product-logo.png')
+taihu = 'data:image/jpeg;base64,' + base64.b64encode((ROOT / 'assets/taihu.jpg').read_bytes()).decode()
 
 html = html.replace('<link rel="stylesheet" href="app.css">', '<style>\n' + css + '\n</style>')
 html = html.replace('<script src="data.js"></script>', '<script>\n' + data + '\n</script>')
 html = html.replace('<script src="app.js"></script>', '<script>\n' + app + '\n</script>')
 html = html.replace('<script src="app-pages.js"></script>', '<script>\n' + pages + '\n</script>')
-html = html.replace('assets/egret.png', egret).replace('assets/product-logo.png', logo)
+html = html.replace('assets/egret.png', egret).replace('assets/product-logo.png', logo).replace('assets/taihu.jpg', taihu)
 
 assert '</script>' not in data and '</script>' not in app and '</script>' not in pages, 'JS 内含 </script>，需转义'
 out = ROOT / '湖职一鹭同行_PC汇报优化版_单文件.html'

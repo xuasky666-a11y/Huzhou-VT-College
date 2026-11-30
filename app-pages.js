@@ -12,69 +12,80 @@ function buildCityMap() {
   const counts = {};
   allJobs().forEach(j => { counts[j.city] = (counts[j.city] || 0) + 1; });
   const hub = CITIES.find(c => c.id === 'huzhou');
-  let svg = '<svg viewBox="0 0 760 620" xmlns="http://www.w3.org/2000/svg">';
-  svg += '<defs><radialGradient id="lakeG" cx="50%" cy="42%" r="70%"><stop offset="0" stop-color="#eef4f4"/><stop offset="1" stop-color="#cfe0e2"/></radialGradient>' +
-    '<linearGradient id="landG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f5ec"/><stop offset="1" stop-color="#eef0e4"/></linearGradient></defs>';
-  svg += '<rect x="0" y="0" width="760" height="620" fill="url(#landG)"/>';
-  svg += '<g fill="none" stroke="#9dc0a4" stroke-opacity=".28" stroke-width="1.2"><path d="M-20 90c80-40 160 40 240 0s160-30 240 10 160-20 240 10"/><path d="M-20 150c80-40 160 40 240 0s160-30 240 10 160-20 240 10"/><path d="M-20 470c80-40 160 40 240 0s160-30 240 10 160-20 240 10"/><path d="M-20 530c80-40 160 40 240 0s160-30 240 10 160-20 240 10"/></g>';
-  svg += '<ellipse cx="540" cy="210" rx="185" ry="130" fill="url(#lakeG)" stroke="#2f6f7e" stroke-opacity=".35"/>';
-  svg += '<ellipse cx="540" cy="210" rx="140" ry="94" fill="none" stroke="#2f6f7e" stroke-opacity=".22"/><ellipse cx="540" cy="210" rx="96" ry="60" fill="none" stroke="#2f6f7e" stroke-opacity=".18"/><ellipse cx="540" cy="210" rx="54" ry="32" fill="none" stroke="#2f6f7e" stroke-opacity=".14"/>';
-  svg += '<path d="M470 190c10-6 20-6 30 0s20 6 30 0M540 232c10-6 20-6 30 0s20 6 30 0M500 262c10-6 20-6 30 0s20 6 30 0" stroke="#2f6f7e" stroke-opacity=".4" fill="none"/>';
-  svg += '<g opacity=".8"><path d="M560 150l14 0-3 6-8 0z" fill="#2f6f7e"/><path d="M567 150v-10l8 8z" fill="#c19a3d"/><animateTransform attributeName="transform" type="translate" values="0 0; 26 6; 0 0" dur="9s" repeatCount="indefinite"/></g>';
-  svg += '<g fill="none" stroke="#5f6f66" stroke-width="1.4" opacity=".6"><path d="M430 120c4-4 8-4 12 0M448 112c4-4 8-4 12 0"/></g>';
-  svg += '<text x="540" y="215" text-anchor="middle" font-size="16" fill="#2f6f7e" opacity=".65" font-family="Songti SC,serif">太 湖</text>';
-  svg += '<g fill="none" stroke="#9dc0a4" stroke-width="1.3" opacity=".5"><path d="M120 120c30-34 70-34 100 0"/><path d="M140 120c20-22 50-22 70 0"/><path d="M150 470c30-34 70-34 100 0"/><path d="M640 470c30-34 70-34 100 0"/></g>';
-  /* 西部山地与水系：天目山余脉 / 安吉竹海 / 西苕溪 */
-  svg += '<g opacity=".85"><path d="M28 336L84 262l34 44 40-58 46 88z" fill="#e2e9d8"/><path d="M28 336L84 262l34 44 40-58 46 88" fill="none" stroke="#9dc0a4" stroke-width="1.3"/><path d="M60 336l30-40 22 28 26-36 30 48z" fill="#d3e0c8"/><path d="M84 262l10 14-8 0z" fill="#fffdf6" opacity=".8"/><path d="M158 248l10 14-8 0z" fill="#fffdf6" opacity=".8"/></g>';
-  svg += '<text x="60" y="356" font-size="10" fill="#7d8f80" font-family="Songti SC,serif" letter-spacing="1">天目山余脉</text>';
-  svg += '<g stroke="#6aa07f" stroke-width="1.4" opacity=".55" fill="none"><path d="M150 412v-34M162 414v-40M174 412v-32M186 414v-38M198 412v-30"/><path d="M150 386l-7-5M162 382l7-5M174 388l-7-5M186 384l7-5M198 390l-7-5"/></g>';
-  svg += '<text x="150" y="430" font-size="10" fill="#7d8f80" font-family="Songti SC,serif" letter-spacing="1">安吉竹海</text>';
-  svg += '<path d="M118 316C190 336 250 268 352 240" fill="none" stroke="#7fa8b4" stroke-width="2" stroke-opacity=".5"/><text x="196" y="276" font-size="9.5" fill="#7fa8b4" opacity=".8">西苕溪</text>';
+  const L = S.mapLayers;
+  const cls = ['map-canvas', L.jobs ? '' : 'hide-jobs', L.ind ? '' : 'hide-ind', L.route ? '' : 'hide-route', L.label ? '' : 'hide-label'].filter(Boolean).join(' ');
+  let svg = '<svg class="map-overlay" viewBox="0 0 760 620" xmlns="http://www.w3.org/2000/svg">';
+  svg += '<defs><filter id="mBlur" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="14"/></filter>' +
+    '<radialGradient id="pinG" cx="50%" cy="42%" r="60%"><stop offset="0" stop-color="#fffdf6" stop-opacity=".9"/><stop offset="1" stop-color="#fffdf6" stop-opacity="0"/></radialGradient></defs>';
+  /* 漂移雾带：给插画加一层空气感 */
+  svg += '<g class="ly-mist" filter="url(#mBlur)" fill="#fffdf6"><ellipse cx="200" cy="120" rx="150" ry="34" opacity=".30"><animateTransform attributeName="transform" type="translate" values="0 0; 60 10; 0 0" dur="26s" repeatCount="indefinite"/></ellipse>' +
+    '<ellipse cx="560" cy="470" rx="180" ry="30" opacity=".22"><animateTransform attributeName="transform" type="translate" values="0 0; -70 -8; 0 0" dur="32s" repeatCount="indefinite"/></ellipse></g>';
+  /* 水面波光 */
+  svg += '<g class="ly-mist" fill="none" stroke="#fffdf6" stroke-width="1.6" stroke-linecap="round"><path d="M430 180c14-7 28-7 42 0s28 7 42 0" opacity=".5"><animate attributeName="opacity" values=".5;.15;.5" dur="5s" repeatCount="indefinite"/></path>' +
+    '<path d="M500 250c14-7 28-7 42 0s28 7 42 0" opacity=".35"><animate attributeName="opacity" values=".35;.1;.35" dur="7s" repeatCount="indefinite"/></path>' +
+    '<path d="M380 230c12-6 24-6 36 0s24 6 36 0" opacity=".3"><animate attributeName="opacity" values=".3;.08;.3" dur="6s" repeatCount="indefinite"/></path></g>';
   /* 省界（示意）与区域名 */
-  svg += '<path d="M760 268C660 300 600 360 520 430S420 560 372 620" fill="none" stroke="#b9ae93" stroke-width="1.4" stroke-dasharray="7 5" opacity=".65"/>';
-  svg += '<text x="704" y="308" font-size="12" fill="#a99c82" font-family="Songti SC,serif" letter-spacing="3">江 苏</text>';
-  svg += '<text x="52" y="446" font-size="12" fill="#a99c82" font-family="Songti SC,serif" letter-spacing="3">浙 江</text>';
-  /* 图例 */
-  svg += '<g transform="translate(24,462)"><rect width="196" height="106" rx="10" fill="#fffdf6" fill-opacity=".93" stroke="#d3ccb6"/>' +
-    '<circle cx="18" cy="22" r="6" fill="#166349"/><text x="34" y="26" font-size="10" fill="#5f6f66">在库岗位 · 点越大越多</text>' +
-    '<circle cx="18" cy="46" r="6" fill="#c19a3d"/><circle cx="18" cy="46" r="9" fill="none" stroke="#c19a3d" stroke-dasharray="3 3"/><text x="34" y="50" font-size="10" fill="#5f6f66">本校所在 · 湖州</text>' +
-    '<circle cx="18" cy="70" r="6" fill="#fffdf6" stroke="#9dc0a4" stroke-width="1.6"/><text x="34" y="74" font-size="10" fill="#5f6f66">待入库城市</text>' +
-    '<path d="M10 92h16" stroke="#c19a3d" stroke-width="1.6" stroke-dasharray="4 4"/><text x="34" y="96" font-size="10" fill="#5f6f66">本校辐射 · 点击城市筛选</text></g>';
-  /* 通勤示意卡：填补西北空域，强化「环太湖就业圈」卖点 */
-  svg += '<g transform="translate(150,36)"><rect width="192" height="98" rx="10" fill="#fffdf6" fill-opacity=".93" stroke="#d3ccb6"/>' +
-    '<text x="14" y="22" font-size="10.5" font-weight="600" fill="#2c4a33">本校出发 · 通勤示意</text>' +
-    '<path d="M14 30h164" stroke="#e4ddc8"/>' +
-    '<text x="14" y="48" font-size="10" fill="#5f6f66">长兴</text><text x="178" y="48" text-anchor="end" font-size="10" fill="#6b7d70">约 40 分钟</text>' +
-    '<text x="14" y="66" font-size="10" fill="#5f6f66">德清</text><text x="178" y="66" text-anchor="end" font-size="10" fill="#6b7d70">约 30 分钟</text>' +
-    '<text x="14" y="84" font-size="10" fill="#5f6f66">苏州</text><text x="178" y="84" text-anchor="end" font-size="10" fill="#6b7d70">约 1 小时 · 高铁</text></g>';
+  svg += '<g class="ly-label"><path d="M760 340C680 380 640 430 560 500S440 580 400 620" fill="none" stroke="#8a7d5f" stroke-width="1.4" stroke-dasharray="7 5" opacity=".55"/>' +
+    '<text x="716" y="366" font-size="12" fill="#6b6046" font-family="Songti SC,serif" letter-spacing="3" opacity=".8">江 苏</text>' +
+    '<text x="40" y="566" font-size="12" fill="#6b6046" font-family="Songti SC,serif" letter-spacing="3" opacity=".8">浙 江</text>' +
+    '<text x="470" y="208" text-anchor="middle" font-size="19" fill="#1f5b68" opacity=".72" font-family="Songti SC,serif" letter-spacing="6">太 湖</text>' +
+    '<text x="52" y="300" font-size="10" fill="#4c6b52" font-family="Songti SC,serif" letter-spacing="1" opacity=".85">天目山余脉</text>' +
+    '<text x="56" y="478" font-size="10" fill="#4c6b52" font-family="Songti SC,serif" letter-spacing="1" opacity=".85">安吉竹海</text>' +
+    '<path d="M118 316C180 330 230 290 285 262" fill="none" stroke="#3d6b75" stroke-width="1.8" stroke-opacity=".45"/><text x="176" y="300" font-size="9.5" fill="#3d6b75" opacity=".8">西苕溪</text></g>';
+  /* 本校辐射通勤线 */
+  svg += '<g class="ly-route" fill="none">';
   CITIES.forEach(c => {
     if (c.id === 'huzhou') return;
     const sel = S.city === c.id;
-    svg += '<path d="M' + hub.x + ' ' + hub.y + ' L' + c.x + ' ' + c.y + '" stroke="' + (sel ? '#c19a3d' : '#c19a3d') + '" stroke-opacity="' + (sel ? '.7' : '.28') + '" stroke-width="' + (sel ? 2 : 1.2) + '" stroke-dasharray="4 5" fill="none"/>';
+    svg += '<path d="M' + hub.x + ' ' + hub.y + ' L' + c.x + ' ' + c.y + '" stroke="#c19a3d" stroke-opacity="' + (sel ? '.85' : '.34') + '" stroke-width="' + (sel ? 2.2 : 1.3) + '" stroke-dasharray="5 6"><animate attributeName="stroke-dashoffset" values="0;-22" dur="' + (sel ? '1.2s' : '3.4s') + '" repeatCount="indefinite"/></path>';
   });
+  svg += '</g>';
+  /* 城市岗位点 */
+  svg += '<g class="ly-jobs">';
   CITIES.forEach(c => {
-    const n = counts[c.id] || 0, r = 6 + n * 2.4, sel = S.city === c.id, isHub = c.id === 'huzhou', empty = n === 0;
+    const n = counts[c.id] || 0, r = 6 + n * 2.2, sel = S.city === c.id, isHub = c.id === 'huzhou', empty = n === 0;
     svg += '<g data-city="' + c.id + '" class="citynode" style="cursor:pointer">';
-    svg += '<circle cx="' + c.x + '" cy="' + c.y + '" r="' + (r + 9) + '" fill="' + (sel || isHub ? '#c19a3d' : '#166349') + '" opacity="' + (sel ? '.26' : isHub ? '.16' : empty ? '.05' : '.10') + '"/>';
-    if (sel) svg += '<circle cx="' + c.x + '" cy="' + c.y + '" r="' + (r + 4) + '" fill="none" stroke="#c19a3d" stroke-width="1.5" opacity=".6"><animate attributeName="r" values="' + (r + 2) + ';' + (r + 10) + ';' + (r + 2) + '" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;.1;.6" dur="2s" repeatCount="indefinite"/></circle>';
-    if (isHub) svg += '<circle cx="' + c.x + '" cy="' + c.y + '" r="' + (r + 4) + '" fill="none" stroke="#c19a3d" stroke-width="1.6" stroke-dasharray="3 3"/>';
-    svg += '<circle class="core" cx="' + c.x + '" cy="' + c.y + '" r="' + r + '" fill="' + (empty ? '#fffdf6' : sel || isHub ? '#c19a3d' : '#166349') + '" stroke="' + (empty ? '#9dc0a4' : '#fffdf6') + '" stroke-width="2"/>';
-    svg += '<text x="' + c.x + '" y="' + (c.y + 4) + '" text-anchor="middle" font-size="10" font-weight="700" fill="' + (empty ? '#93a198' : '#fffdf6') + '">' + n + '</text>';
-    svg += '<text x="' + c.x + '" y="' + (c.y + r + 16) + '" text-anchor="middle" font-size="12" font-weight="600" fill="' + (empty ? '#93a198' : '#22312b') + '">' + c.name + (isHub ? ' · 本校' : '') + '</text>';
-    svg += '<text x="' + c.x + '" y="' + (c.y + r + 30) + '" text-anchor="middle" font-size="9.5" fill="#93a198">' + (empty ? '待入库' : c.ring) + '</text>';
-    const ind = CITY_IND[c.id];
-    if (ind) {
-      const w = ind.length * 9.4 + 14, iy = c.y + r + 38;
-      svg += '<g opacity=".92"><rect x="' + (c.x - w / 2) + '" y="' + iy + '" width="' + w + '" height="16" rx="8" fill="#fffdf6" fill-opacity=".9" stroke="#d3ccb6"/>' +
-        '<text x="' + c.x + '" y="' + (iy + 11.5) + '" text-anchor="middle" font-size="9" fill="#6b7d70">' + ind + '</text></g>';
-    }
+    svg += '<circle cx="' + c.x + '" cy="' + c.y + '" r="' + (r + 12) + '" fill="url(#pinG)" opacity="' + (sel ? '.9' : isHub ? '.7' : '.45') + '"/>';
+    svg += '<circle cx="' + c.x + '" cy="' + c.y + '" r="' + (r + 8) + '" fill="' + (sel || isHub ? '#c19a3d' : '#166349') + '" opacity="' + (sel ? '.30' : isHub ? '.20' : empty ? '.06' : '.13') + '"/>';
+    if (sel) svg += '<circle cx="' + c.x + '" cy="' + c.y + '" r="' + (r + 4) + '" fill="none" stroke="#c19a3d" stroke-width="1.6" opacity=".7"><animate attributeName="r" values="' + (r + 2) + ';' + (r + 12) + ';' + (r + 2) + '" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;.1;.7" dur="2s" repeatCount="indefinite"/></circle>';
+    if (isHub) svg += '<circle cx="' + c.x + '" cy="' + c.y + '" r="' + (r + 5) + '" fill="none" stroke="#c19a3d" stroke-width="1.6" stroke-dasharray="3 3"><animateTransform attributeName="transform" type="rotate" values="0 ' + c.x + ' ' + c.y + ';360 ' + c.x + ' ' + c.y + '" dur="24s" repeatCount="indefinite"/></circle>';
+    svg += '<circle class="core" cx="' + c.x + '" cy="' + c.y + '" r="' + r + '" fill="' + (empty ? '#fffdf6' : sel || isHub ? '#c19a3d' : '#166349') + '" stroke="#fffdf6" stroke-width="2.2"/>';
+    svg += '<text x="' + c.x + '" y="' + (c.y + 4) + '" text-anchor="middle" font-size="10" font-weight="700" fill="' + (empty ? '#7d8f80' : '#fffdf6') + '" style="pointer-events:none">' + n + '</text>';
     svg += '</g>';
   });
-  svg += '<g transform="translate(36,42)"><circle r="16" fill="#fffdf6" stroke="#d3ccb6"/><path d="M0 -10L4 4 0 1 -4 4z" fill="#a8402f"/><text y="26" text-anchor="middle" font-size="9" fill="#93a198">N</text></g>';
-  svg += '<text x="36" y="92" font-size="13" fill="#5f6f66" font-family="Songti SC,serif" letter-spacing="2">环太湖产业带</text>';
-  svg += '<g transform="translate(600,586)"><path d="M0 0h100" stroke="#5f6f66" stroke-width="2"/><path d="M0 -4v8M100 -4v8" stroke="#5f6f66" stroke-width="2"/><text x="50" y="-8" text-anchor="middle" font-size="9" fill="#93a198">示意比例 · 非精确地理</text></g>';
-  svg += '<text x="430" y="606" font-size="10.5" fill="#93a198">岗位与薪资为演示样例口径</text></svg>';
-  return svg;
+  svg += '</g>';
+  /* 地名与产业带 */
+  svg += '<g class="ly-label" style="pointer-events:none">';
+  CITIES.forEach(c => {
+    const n = counts[c.id] || 0, r = 6 + n * 2.2, isHub = c.id === 'huzhou', empty = n === 0;
+    svg += '<text x="' + c.x + '" y="' + (c.y + r + 16) + '" text-anchor="middle" font-size="12.5" font-weight="700" fill="#22312b" stroke="#fffdf6" stroke-width="3" paint-order="stroke" font-family="Songti SC,serif">' + c.name + (isHub ? ' · 本校' : '') + '</text>';
+    svg += '<text x="' + c.x + '" y="' + (c.y + r + 29) + '" text-anchor="middle" font-size="9.5" fill="#5f6f66" stroke="#fffdf6" stroke-width="2.5" paint-order="stroke">' + (empty ? '待入库' : c.ring) + '</text>';
+  });
+  svg += '</g><g class="ly-ind" style="pointer-events:none">';
+  CITIES.forEach(c => {
+    const ind = CITY_IND[c.id]; if (!ind) return;
+    const n = counts[c.id] || 0, r = 6 + n * 2.2, w = ind.length * 9.4 + 16, iy = c.y + r + 36;
+    svg += '<rect x="' + (c.x - w / 2) + '" y="' + iy + '" width="' + w + '" height="17" rx="8.5" fill="#fffdf6" fill-opacity=".92" stroke="#c9c0a6"/>' +
+      '<text x="' + c.x + '" y="' + (iy + 12) + '" text-anchor="middle" font-size="9" fill="#4c6b52">' + ind + '</text>';
+  });
+  svg += '</g>';
+  /* 指北针与比例尺 */
+  svg += '<g transform="translate(40,236)"><circle r="17" fill="#fffdf6" fill-opacity=".92" stroke="#c9c0a6"/><path d="M0 -11L4.5 4 0 1 -4.5 4z" fill="#a8402f"/><path d="M0 11L4.5 -4 0 -1 -4.5 -4z" fill="#9dc0a4" opacity=".7"/><text y="30" text-anchor="middle" font-size="9" fill="#5f6f66">N</text></g>';
+  svg += '<g transform="translate(36,592)"><path d="M0 0h96" stroke="#5f6f66" stroke-width="2"/><path d="M0 -4v8M96 -4v8" stroke="#5f6f66" stroke-width="2"/><text x="48" y="-8" text-anchor="middle" font-size="9" fill="#5f6f66">示意比例 · 非精确地理</text></g>';
+  svg += '</svg>';
+  const layerBtn = (k, t) => '<button data-maplayer="' + k + '" class="' + (L[k] ? 'on' : '') + '">' + t + '</button>';
+  const cards =
+    '<div class="map-commute"><b>' + IC('clock') + '本校出发 · 通勤示意</b>' +
+    ['changxing', 'deqing', 'suzhou'].map(id => '<div><span>' + CITIES.find(c => c.id === id).name + '</span><em>' + CITY_COMMUTE[id] + '</em></div>').join('') +
+    '<i>演示口径 · 接通后以实时通勤为准</i></div>' +
+    '<div class="map-layers"><span>图层</span>' + layerBtn('jobs', '岗位点') + layerBtn('ind', '产业带') + layerBtn('route', '通勤线') + layerBtn('label', '地名') + '<button data-mapreset class="rst">' + IC('swap') + '重置</button></div>' +
+    '<div class="map-legend"><b>图例</b>' +
+    '<div><i class="lg-dot" style="background:#166349"></i>在库岗位 · 点越大越多</div>' +
+    '<div><i class="lg-dot" style="background:#c19a3d"></i><i class="lg-ring"></i>本校所在 · 湖州</div>' +
+    '<div><i class="lg-dot" style="background:#fffdf6;border:1.6px solid #9dc0a4"></i>待入库城市</div>' +
+    '<div><i class="lg-line"></i>本校辐射 · 点击城市筛选</div></div>' +
+    '<div class="map-tip" id="mapTip"></div>';
+  return '<div class="' + cls + '" id="mapCanvas"><img class="map-art" src="assets/taihu.jpg" alt="环太湖实景插画"><div class="map-scrim"></div>' + svg + cards + '</div>';
 }
 function buildCareer() {
   const list = filteredJobs();
@@ -108,31 +119,152 @@ function jobDrawer(id) {
     foot: isCur ? '<button class="btn btn-o" data-dclose>关闭</button><span class="chip chip-gold" style="align-self:center">' + IC('check') + '当前目标</span>' : canSet ? '<button class="btn btn-o" data-dclose>关闭</button><button class="btn btn-p" data-setjob="' + id + '">' + IC('target') + '设为目标</button>' : '<button class="btn btn-o" data-dclose>关闭</button>' });
 }
 
-/* ---------- 成长档案 ---------- */
+/* ---------- 成长档案 · 学生档案袋（参考教师档案袋：身份栏 + 维度球 + 维度卡） ---------- */
+function archDims() {
+  const plan = JOB_PLANS[S.job] || JOB_PLANS.j1;
+  const certStarted = plan.cert.filter(c => c.state !== '未开始' && c.state !== '待对接').length;
+  const certPending = plan.cert.filter(c => c.state === '待对接').length;
+  const practActive = plan.practice.filter(c => c.state === '进行中').length;
+  const greenActive = GREEN.acts.filter(g => g.state === '进行中').length;
+  const greenRec = S.records.filter(r => r.type === '绿色观察').length;
+  const pracRec = S.records.filter(r => r.type === '实习' || r.type === '竞赛').length;
+  const cl = v => Math.max(0, Math.min(100, Math.round(v)));
+  const rk = v => Math.max(1, Math.min(42, Math.round(v)));
+  const raw = { study: 30 + STU.gpa * 10 + STU.creditsEarned * 1.2, cert: 24 + certStarted * 24 + certPending * 8, prac: 25 + practActive * 20 + pracRec * 6, green: 45 + greenActive * 20 + greenRec * 6, res: 25 + S.resUse.length * 7, rec: 20 + S.records.length * 12 };
+  const ev = {
+    study: 'GPA ' + STU.gpa + ' · 已修 ' + STU.creditsEarned + ' 学分 · 在修 11 学分',
+    cert: '证书 ' + plan.cert.length + ' 项 · 已启动 ' + certStarted + ' 项 · 待对接 ' + certPending + ' 项',
+    prac: '实践 ' + plan.practice.length + ' 项 · 进行中 ' + practActive + ' 项',
+    green: '绿色行动 ' + GREEN.acts.length + ' 项 · 进行中 ' + greenActive + ' 项 · 观察记录 ' + greenRec + ' 条',
+    res: '资源足迹 ' + S.resUse.length + ' 次 · 自己点开的入口',
+    rec: '成长记录 ' + S.records.length + ' 条 · 写下来才算数'
+  };
+  const adv = { study: ['课堂出勤稳', '制图预习在做'], cert: ['证书意识已建立'], prac: ['检验记录进行中'], green: ['用电与回收观察'], res: ['泛雅与图书馆已用'], rec: ['记录习惯养成中'] };
+  const gap = {
+    study: [WEAK[0].name], cert: plan.cert.filter(c => c.state === '未开始').slice(0, 2).map(c => c.name),
+    prac: plan.practice.filter(c => c.state === '未开始').slice(0, 1).map(c => c.name),
+    green: GREEN.acts.filter(g => g.state === '可报名').map(g => g.name),
+    res: S.resUse.length < 4 ? ['AI 工具使用偏少'] : [], rec: S.records.length < 3 ? ['记录条数偏少'] : []
+  };
+  const note = {
+    study: 'GPA 高于班级均值，但「' + WEAK[0].name + '」正确率只有 ' + WEAK[0].rate + '%，先把这一项补上最划算。',
+    cert: certStarted ? '已有证书在推进，按培训记录补齐编号即可认定。' : '证书都还没启动。低压电工操作证的报名通常在年初，先把时间问清楚，别等通知。',
+    prac: practActive ? '有一次进行中的实践，把它做完并留下记录，比再报一个新活动更有用。' : '实践还没开始。认识实习要等学院安排，但一次完整检验记录现在就能做。',
+    green: '绿色素养是湖职的育人特色，也是你现在的长板；把回收志愿行动报上，证据链就齐了。',
+    res: S.resUse.length < 4 ? '资源点开得偏少。学伴推荐的补强包与图书都在资源中心，点一次就会记一次足迹。' : '资源使用已经形成习惯，保持就好。',
+    rec: S.records.length < 3 ? '记录还少。写下来才算数——一条具体的记录比十句「我学了」有用。' : '记录习惯已经养成，继续把卡住的地方写清楚。'
+  };
+  return ARCH_DIMS.map((d, i) => {
+    const s = cl(raw[d.id]);
+    return Object.assign({}, d, { i: i, score: s, clsRank: rk(21 - (s - d.cls) * 1.6), ev: ev[d.id], adv: adv[d.id], gap: gap[d.id], note: note[d.id] });
+  });
+}
+function benchRow(score, avg, label) {
+  const d = score - avg, up = d >= 0;
+  return '<div class="bn ' + (up ? 'up' : 'dn') + '">' + IC(up ? 'trend' : 'info') + '<span>' + (up ? '优于' : '低于') + label + ' ' + avg + '</span><em>' + (up ? '+' : '') + d + '</em></div>';
+}
+function archRadar(dims) {
+  const cx = 132, cy = 118, R = 84;
+  const pt = (i, v) => { const a = (-90 + i * 60) * Math.PI / 180; return (cx + Math.cos(a) * R * v / 100).toFixed(1) + ' ' + (cy + Math.sin(a) * R * v / 100).toFixed(1); };
+  let svg = '<svg viewBox="0 0 264 236" xmlns="http://www.w3.org/2000/svg">';
+  [25, 50, 75, 100].forEach(v => { svg += '<polygon points="' + dims.map((d, i) => pt(i, v)).join(' ') + '" fill="none" stroke="#d3ccb6" stroke-width="1" opacity="' + (v === 100 ? '.9' : '.5') + '"/>'; });
+  dims.forEach((d, i) => { const a = (-90 + i * 60) * Math.PI / 180; svg += '<path d="M' + cx + ' ' + cy + 'L' + (cx + Math.cos(a) * R).toFixed(1) + ' ' + (cy + Math.sin(a) * R).toFixed(1) + '" stroke="#d3ccb6" stroke-width="1" opacity=".6"/>'; });
+  const series = [[dims.map(d => d.maj), '#c19a3d', '.14'], [dims.map(d => d.cls), '#3d6b75', '.16'], [dims.map(d => d.score), '#166349', '.30']];
+  series.forEach(s => { svg += '<polygon points="' + s[0].map((v, i) => pt(i, v)).join(' ') + '" fill="' + s[1] + '" fill-opacity="' + s[2] + '" stroke="' + s[1] + '" stroke-width="1.8" stroke-linejoin="round"/>'; });
+  dims.forEach((d, i) => { svg += '<circle cx="' + pt(i, d.score).split(' ')[0] + '" cy="' + pt(i, d.score).split(' ')[1] + '" r="3" fill="#166349" stroke="#fffdf6" stroke-width="1.4"/>'; });
+  dims.forEach((d, i) => {
+    const a = (-90 + i * 60) * Math.PI / 180, lx = cx + Math.cos(a) * (R + 20), ly = cy + Math.sin(a) * (R + 16);
+    svg += '<text x="' + lx.toFixed(1) + '" y="' + (ly + 3).toFixed(1) + '" text-anchor="middle" font-size="10" fill="#5f6f66">' + d.name + '</text>';
+  });
+  return svg + '</svg>';
+}
+function archOrbit(dims) {
+  let html = '<div class="orb"><svg class="orb-ring" viewBox="0 0 100 100" preserveAspectRatio="none"><ellipse cx="50" cy="46" rx="44" ry="38" fill="none" stroke="#9dc0a4" stroke-width=".5" stroke-dasharray="2 2.4" opacity=".8"/><ellipse cx="50" cy="46" rx="30" ry="26" fill="none" stroke="#c19a3d" stroke-width=".4" stroke-dasharray="1.4 2.6" opacity=".55"/></svg>';
+  html += '<div class="orb-core"><i class="halo"></i><img src="assets/egret.png" alt="小鹭"><b>' + esc(S.nick) + '</b><span>2026 级 · 成长维度球</span></div>';
+  dims.forEach((d, i) => {
+    const a = (-90 + i * 60) * Math.PI / 180, x = 50 + 44 * Math.cos(a), y = 46 + 38 * Math.sin(a);
+    html += '<button class="orb-b' + (S.archDim === i ? ' on' : '') + '" data-dim="' + i + '" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%;animation-delay:' + (i * .7) + 's"><small>维度' + (i + 1) + '</small><b>' + d.name + '</b><em>' + d.score + '分</em></button>';
+  });
+  html += '</div><div class="orb-nav"><button data-dimprev>' + IC('arrowl') + '上一维</button><button data-dimnext class="p">下一维' + IC('arrow') + '</button></div>';
+  return html;
+}
+function dimCard(d) {
+  const chips = (arr, cls) => arr.length ? arr.map(t => '<span class="chip ' + cls + '">' + t + '</span>').join('') : '<span class="muted">暂无</span>';
+  return '<div class="dimcard' + (S.archDim === d.i ? ' on' : '') + '" id="dimcard-' + d.id + '">' +
+    '<div class="dc-tab">' + IC(d.icon) + '<b>维度' + (d.i + 1) + ' · ' + d.name + '</b><span class="w">权重 ' + d.w + '</span><button data-dimdetail="' + d.id + '">详情' + IC('arrow') + '</button></div>' +
+    '<div class="dc-body"><div class="dc-line"><div class="dc-score"><b>' + d.score + '</b><span>分</span><i>百分制得分</i></div>' +
+    '<div class="dc-bench">' + benchRow(d.score, d.cls, '班级平均') + benchRow(d.score, d.maj, '专业平均') + '<div class="rk">班级排名 ' + d.clsRank + ' / 42 · 演示</div></div></div>' +
+    '<div class="dc-ind"><div><h6>' + IC('trend') + '优势指标</h6><div class="chips">' + chips(d.adv, 'chip-g') + '</div></div>' +
+    '<div><h6>' + IC('info') + '待提升指标</h6><div class="chips">' + chips(d.gap, 'chip-gold') + '</div></div></div>' +
+    '<div class="dc-ai"><span>小鹭分析</span><p>' + d.note + '</p></div>' +
+    '<div class="dc-src">' + IC('lock') + d.ev + '</div></div></div>';
+}
+function dimDrawer(id) {
+  const d = archDims().find(x => x.id === id);
+  openDrawer({ icon: d.icon, tone: S.archDim === d.i ? 'gold' : '', title: '维度' + (d.i + 1) + ' · ' + d.name, sub: '权重 ' + d.w + ' / 100 · 演示口径',
+    body: '<div class="jd-sal"><b>' + d.score + '</b><span>百分制得分 · 班级平均 ' + d.cls + ' · 专业平均 ' + d.maj + '</span></div>' +
+      '<h4 class="jd-h">分数怎么算</h4><p class="jd-duty">' + d.ev + '。得分由上述可核实证据加权换算，班级 / 专业均分与排名为演示口径，接通教务与学习平台后以实时数据替换。</p>' +
+      '<h4 class="jd-h">优势指标</h4><div class="jd-sup">' + d.adv.map(t => '<span class="chip chip-g">' + IC('check') + t + '</span>').join('') + '</div>' +
+      '<h4 class="jd-h">待提升指标</h4><div class="jd-sup">' + (d.gap.length ? d.gap.map(t => '<span class="chip chip-gold">' + IC('info') + t + '</span>').join('') : '<span class="muted">暂无</span>') + '</div>' +
+      '<h4 class="jd-h">小鹭分析</h4><p class="jd-duty">' + d.note + '</p>',
+    foot: '<button class="btn btn-o" data-dclose>关闭</button><button class="btn btn-p" data-archtab="' + ({ study: 'credits', cert: 'certs', prac: 'certs', green: 'green', res: 'footprint', rec: 'records' })[d.id] + '">' + IC('arrow') + '去看证据</button>' });
+}
 function buildArchive() {
-  const a = avatar(), j = job(), p = jp(), plan = JOB_PLANS[S.job];
-  const group = (icon, title, tags) => '<div class="pp-group"><h5>' + IC(icon) + title + '</h5><div class="tags">' + tags + '</div></div>';
-  const tag = (t, cls) => '<span class="tag ' + (cls || '') + '"><i></i>' + t + '</span>';
-  const passport = '<div class="passport"><div class="pp-head"><div class="pp-ava" style="background:' + a.color + '">知</div><div><b>' + esc(S.nick) + '</b><span>' + STU.major + ' · ' + STU.cls + '</span><span>学号 ' + STU.sid + '</span></div><div class="no">能力护照<b>NO.2026</b></div></div>' +
-    group('target', '方向', tag(j.name, 'ok') + tag(p.route, 'warn')) +
-    group('book', '课程', tag('已修 2 门', 'ok') + tag('在修 4 门', 'warn') + tag('GPA ' + STU.gpa, 'info')) +
-    group('award', '证书', plan.cert.map(c => tag(c.name, c.state === '待对接' ? 'info' : '')).join('')) +
-    group('briefcase', '实践', plan.practice.map(c => tag(c.name, c.state === '进行中' ? 'ok' : '')).join('')) +
-    group('leaf', '绿色素养', GREEN.acts.map(g => tag(g.name, g.state === '进行中' ? 'ok' : 'info')).join('')) + '</div>';
-  const credits = '<div class="panel"><div class="phead">' + IC('award') + '<h3>我的学分</h3><span class="rule"></span><span class="more">毕业要求 148</span></div><div class="stat-row"><div class="st"><b style="color:var(--pine)">6</b><span>已修</span></div><div class="st"><b style="color:var(--gold2)">11</b><span>在修</span></div><div class="st"><b>131</b><span>还差</span></div></div><div class="prog-cap"><span>毕业进度</span><b>' + Math.round(6 / 148 * 100) + '%</b></div><div class="progress"><i style="width:' + (6 / 148 * 100) + '%"></i></div><p class="muted" style="margin-top:8px">新生第一学期正常进度，不用焦虑。</p>' +
-    '<h4 class="jd-h">除了学分，你还需要</h4>' +
-    PROGRAM.extra.map(e => '<div class="condrow"><b>' + e.name + '</b><span class="chip ' + (e.state === '进行中' ? 'chip-g' : e.state === '待对接' ? 'chip-lake' : 'chip-mist') + '">' + e.state + '</span><span class="need">' + e.now + '</span></div>').join('') +
-    '<button class="btn btn-o btn-sm" data-cond style="margin-top:12px">' + IC('eye') + '查看完整核对清单</button></div>';
-  const green = '<div class="panel"><div class="phead">' + IC('leaf') + '<h3>我的绿色素养</h3><span class="rule"></span><span class="more">湖职育人特色</span></div><div class="green-box"><p>' + GREEN.intro + '</p><div class="tags" style="display:flex;gap:6px;flex-wrap:wrap">' + GREEN.courses.map(c => '<span class="chip chip-g">' + IC('book') + c + '</span>').join('') + '</div><div class="acts">' + GREEN.acts.map(g => '<div class="gact">' + IC('leaf') + '<b class="gn">' + g.name + '</b><span class="chip ' + (g.state === '进行中' ? 'chip-g' : 'chip-lake') + '">' + g.state + '</span><span class="ev">' + g.evidence + '</span></div>').join('') + '</div></div></div>';
-  const recs = S.records.map(r => '<div class="rec-item"><div class="rd"><b>' + r.date.split('-')[1] + '</b><span>' + r.date.split('-')[0] + ' 月</span></div><div class="rb"><b>' + esc(r.title) + ' <span class="chip ' + (r.type === '绿色观察' ? 'chip-g' : 'chip-gold') + '">' + r.type + '</span></b><p>' + esc(r.text) + '</p></div><button class="del" data-delrec="' + r.id + '">' + IC('trash') + '</button></div>').join('');
-  const records = '<div class="panel"><div class="phead">' + IC('edit') + '<h3>成长记录</h3><span class="rule"></span><span class="more">' + S.records.length + ' 条 · 写下来才算数</span></div>' +
-    '<div class="rec-form"><div class="row"><input id="recTitle" placeholder="标题，如：做了一份检验记录"><select id="recType" style="width:130px;flex:none"><option>练习</option><option>绿色观察</option><option>实习</option><option>竞赛</option><option>证书</option></select></div><textarea id="recText" placeholder="具体做了什么、卡在哪、下次怎么改"></textarea><div><button class="btn btn-p btn-sm" data-addrec>' + IC('plus') + '写进档案</button></div></div>' +
-    (recs || '<div class="empty">' + IC('edit') + '还没有记录，写下第一条</div>') + '</div>';
-  const footprint = '<div class="panel"><div class="phead">' + IC('library') + '<h3>我的资源足迹</h3><span class="rule"></span><span class="more">' + S.resUse.length + ' 次 · 自己点开的入口</span></div>' +
-    '<div id="archRecent">' + useRows(6, false) + '</div>' +
-    '<button class="btn btn-o btn-sm" data-gores style="margin-top:12px">' + IC('library') + '去资源中心找工具</button>' +
-    '<p class="muted" style="margin-top:10px">足迹只记录你打开过哪个资源、什么时候；学习时长与完成率待与超星平台对接后补充，不填 0。</p></div>';
-  return '<div class="arch-grid"><div>' + passport + records + '</div><div>' + credits + green + footprint + '</div></div>';
+  const a = avatar(), j = job(), plan = JOB_PLANS[S.job] || JOB_PLANS.j1;
+  const dims = archDims();
+  const comp = Math.round(dims.reduce((s, d) => s + d.score * d.w, 0) / 100);
+  const clsComp = Math.round(dims.reduce((s, d) => s + d.cls * d.w, 0) / 100);
+  const majComp = Math.round(dims.reduce((s, d) => s + d.maj * d.w, 0) / 100);
+  const compRank = Math.max(1, Math.min(42, Math.round(21 - (comp - clsComp) * 1.6)));
+  const sorted = dims.slice().sort((x, y) => (y.score - y.maj) - (x.score - x.maj));
+  const advD = sorted.slice(0, 2).map(d => d.name), gapD = sorted.slice(-2).map(d => d.name);
+  const future = S.archTerm !== '2026-2027-1';
+  /* 左：身份 + 档案袋页签 */
+  const tabN = { profile: '6 维', records: S.records.length, credits: 148, green: GREEN.acts.length, certs: plan.cert.length + plan.practice.length, footprint: S.resUse.length };
+  const tabs = ARCH_TABS.map(t => '<button data-archtab="' + t.id + '" class="' + (S.archTab === t.id ? 'on' : '') + '">' + IC(t.icon) + '<span>' + t.t + '</span><em>' + tabN[t.id] + '</em></button>').join('');
+  const left = '<div class="arch-id"><div class="ai-top"><div class="ai-ava" style="background:' + a.color + ';box-shadow:0 0 0 3px #fffdf6,0 0 0 5px ' + a.ring + '">知</div><b>' + esc(S.nick) + '</b><span>' + STU.college + ' · ' + STU.cls + '</span></div>' +
+    '<div class="ai-meta"><span>学号 ' + STU.sid + '</span><span>' + STU.major + '（' + STU.track + '）</span><span>入学 2026-09</span><span>目标 ' + j.name + '</span><span>导师 ' + STU.advisor + '</span></div>' +
+    '<div class="ai-tabs">' + tabs + '</div>' +
+    '<div class="ai-foot"><button class="ai-help" data-page="chat">' + IC('spark') + '小鹭助手</button><button class="ai-exp" data-act-toast="档案导出 PDF 待与教务对接，演示版可先截图留存">' + IC('eye') + '</button></div></div>';
+  /* 中：学期 + 维度球 + 综合分 + 雷达 */
+  const term = '<div class="arch-term"><select id="archTerm"><option value="2026-2027-1"' + (future ? '' : ' selected') + '>2026-2027 学年第一学期</option><option value="2026-2027-2"' + (future ? ' selected' : '') + '>2026-2027 学年第二学期</option></select><span>' + (future ? '该学期尚未开课' : '数据截至 11-30 · 演示口径') + '</span></div>';
+  let middle;
+  if (future) {
+    middle = '<div class="panel arch-empty">' + IC('calendar') + '<b>第二学期尚未开课</b><p>成长档案会在开课后按同一套六维口径自动生成；现在可以先回第一学期看看已有的记录与证据。</p><button class="btn btn-o btn-sm" data-archterm="2026-2027-1">' + IC('arrowl') + '回第一学期</button></div>';
+  } else {
+    const summary = '综合成长分 ' + comp + '，' + (comp >= clsComp ? '高于' : '低于') + '班级平均 ' + clsComp + '、' + (comp >= majComp ? '高于' : '低于') + '专业平均 ' + majComp + '（演示口径）。' + advD[0] + '与' + advD[1] + '是你现在的长板；' + gapD[0] + '和' + gapD[1] + '还没起来。先补「' + gapD[0] + '」里最具体的一件事，分数会动得最快。';
+    const tags = '<span class="chip chip-g">' + IC('leaf') + advD[0] + '突出</span><span class="chip chip-gold">' + IC('edit') + '记录习惯养成中</span><span class="chip chip-lake">' + IC('award') + gapD[0] + '待启动</span><span class="chip chip-mist">' + IC('calendar') + '新生第一学期</span>';
+    middle = term + archOrbit(dims) +
+      '<div class="panel arch-sum"><div class="phead">' + IC('spark') + '<h3>综合成长分</h3><span class="rule"></span><span class="more">六维加权 · 权重合计 100</span></div>' +
+      '<div class="as-top"><div class="dc-score big"><b>' + comp + '</b><span>分</span><i>百分制得分</i></div><div class="dc-bench">' + benchRow(comp, clsComp, '班级平均') + benchRow(comp, majComp, '专业平均') + '<div class="rk">班级排名 ' + compRank + ' / 42 · 演示口径</div></div></div>' +
+      '<div class="dc-ind"><div><h6>' + IC('trend') + '优势指标</h6><div class="chips">' + advD.map(t => '<span class="chip chip-g">' + t + '</span>').join('') + '</div></div><div><h6>' + IC('info') + '待提升指标</h6><div class="chips">' + gapD.map(t => '<span class="chip chip-gold">' + t + '</span>').join('') + '</div></div></div>' +
+      '<div class="dc-ai"><span>小鹭总结</span><p>' + summary + '</p></div><div class="as-tags">' + tags + '</div></div>' +
+      '<div class="panel arch-radar"><div class="phead">' + IC('target') + '<h3>六维画像</h3><span class="rule"></span><span class="more">本人 / 班级 / 专业</span></div>' + archRadar(dims) +
+      '<div class="rd-legend"><span><i style="background:#166349"></i>本人</span><span><i style="background:#3d6b75"></i>班级平均</span><span><i style="background:#c19a3d"></i>专业平均</span><em>均分为演示口径</em></div></div>';
+  }
+  /* 右：页签内容 */
+  let right;
+  if (future) right = '';
+  else if (S.archTab === 'profile') right = dims.map(dimCard).join('');
+  else if (S.archTab === 'records') {
+    const recs = S.records.map(r => '<div class="rec-item"><div class="rd"><b>' + r.date.split('-')[1] + '</b><span>' + r.date.split('-')[0] + ' 月</span></div><div class="rb"><b>' + esc(r.title) + ' <span class="chip ' + (r.type === '绿色观察' ? 'chip-g' : 'chip-gold') + '">' + r.type + '</span></b><p>' + esc(r.text) + '</p></div><button class="del" data-delrec="' + r.id + '">' + IC('trash') + '</button></div>').join('');
+    right = '<div class="panel"><div class="phead">' + IC('edit') + '<h3>成长记录</h3><span class="rule"></span><span class="more">' + S.records.length + ' 条 · 写下来才算数</span></div>' +
+      '<div class="rec-form"><div class="row"><input id="recTitle" placeholder="标题，如：做了一份检验记录"><select id="recType" style="width:130px;flex:none"><option>练习</option><option>绿色观察</option><option>实习</option><option>竞赛</option><option>证书</option></select></div><textarea id="recText" placeholder="具体做了什么、卡在哪、下次怎么改"></textarea><div><button class="btn btn-p btn-sm" data-addrec>' + IC('plus') + '写进档案</button></div></div>' +
+      (recs || '<div class="empty">' + IC('edit') + '还没有记录，写下第一条</div>') + '</div>';
+  } else if (S.archTab === 'credits') {
+    right = '<div class="panel"><div class="phead">' + IC('award') + '<h3>我的学分</h3><span class="rule"></span><span class="more">毕业要求 148</span></div><div class="stat-row"><div class="st"><b style="color:var(--pine)">6</b><span>已修</span></div><div class="st"><b style="color:var(--gold2)">11</b><span>在修</span></div><div class="st"><b>131</b><span>还差</span></div></div><div class="prog-cap"><span>毕业进度</span><b>' + Math.round(6 / 148 * 100) + '%</b></div><div class="progress"><i style="width:' + (6 / 148 * 100) + '%"></i></div><p class="muted" style="margin-top:8px">新生第一学期正常进度，不用焦虑。</p>' +
+      '<h4 class="jd-h">除了学分，你还需要</h4>' + PROGRAM.extra.map(e => '<div class="condrow"><b>' + e.name + '</b><span class="chip ' + (e.state === '进行中' ? 'chip-g' : e.state === '待对接' ? 'chip-lake' : 'chip-mist') + '">' + e.state + '</span><span class="need">' + e.now + '</span></div>').join('') +
+      '<button class="btn btn-o btn-sm" data-cond style="margin-top:12px">' + IC('eye') + '查看完整核对清单</button></div>';
+  } else if (S.archTab === 'green') {
+    right = '<div class="panel"><div class="phead">' + IC('leaf') + '<h3>我的绿色素养</h3><span class="rule"></span><span class="more">湖职育人特色</span></div><div class="green-box"><p>' + GREEN.intro + '</p><div class="tags" style="display:flex;gap:6px;flex-wrap:wrap">' + GREEN.courses.map(c => '<span class="chip chip-g">' + IC('book') + c + '</span>').join('') + '</div><div class="acts">' + GREEN.acts.map(g => '<div class="gact">' + IC('leaf') + '<b class="gn">' + g.name + '</b><span class="chip ' + (g.state === '进行中' ? 'chip-g' : 'chip-lake') + '">' + g.state + '</span><span class="ev">' + g.evidence + '</span></div>').join('') + '</div></div></div>';
+  } else if (S.archTab === 'certs') {
+    const row = (c, kind) => '<div class="condrow"><b>' + c.name + '</b><span class="chip ' + (c.state === '进行中' ? 'chip-g' : c.state === '待对接' ? 'chip-lake' : 'chip-mist') + '">' + c.state + '</span><span class="need">' + c.evidence + '</span></div>';
+    right = '<div class="panel"><div class="phead">' + IC('award') + '<h3>证书支线</h3><span class="rule"></span><span class="more">' + plan.cert.length + ' 项 · 目标 ' + j.name + '</span></div>' + plan.cert.map(c => row(c)).join('') + '<p class="muted" style="margin-top:10px">证书名录由二级学院维护；待对接项不承诺报名时间。</p></div>' +
+      '<div class="panel"><div class="phead">' + IC('briefcase') + '<h3>实践与竞赛</h3><span class="rule"></span><span class="more">' + (plan.practice.length + plan.race.length) + ' 项</span></div>' + plan.practice.map(c => row(c)).join('') + plan.race.map(c => row(c)).join('') + '<p class="muted" style="margin-top:10px">实践与获奖以单位鉴定 / 学院认定为准，记录写进档案后才计入维度分。</p></div>';
+  } else {
+    right = '<div class="panel"><div class="phead">' + IC('library') + '<h3>我的资源足迹</h3><span class="rule"></span><span class="more">' + S.resUse.length + ' 次 · 自己点开的入口</span></div><div id="archRecent">' + useRows(6, false) + '</div><button class="btn btn-o btn-sm" data-gores style="margin-top:12px">' + IC('library') + '去资源中心找工具</button><p class="muted" style="margin-top:10px">足迹只记录你打开过哪个资源、什么时候；学习时长与完成率待与超星平台对接后补充，不填 0。</p></div>';
+  }
+  return '<div class="arch-port"><div class="ap-l">' + left + '</div><div class="ap-m">' + middle + '</div><div class="ap-r">' + right + '</div></div>';
 }
 function condDrawer() {
   openDrawer({ icon: 'clipboard', title: '毕业核对清单', sub: '2026 级新能源汽车技术（SGAVE）· 系统核对 · 教务复核',
@@ -593,6 +725,26 @@ window.pageClick = function (e) {
     S.records.unshift({ id: 'r' + Date.now(), title: title, date: '11-30', type: type, text: text || '（未填写详情）' });
     save(); toast('已写进成长档案', 'edit'); return go('archive');
   }
+  /* 成长档案 · 档案袋页签 / 维度球 / 维度详情 */
+  if (el = hit('[data-archtab]')) { S.archTab = el.dataset.archtab; save(); closeDrawer(); return go('archive'); }
+  if (el = hit('[data-archterm]')) { S.archTerm = el.dataset.archterm; save(); return go('archive'); }
+  if (el = hit('[data-dim]')) {
+    S.archDim = +el.dataset.dim; S.archTab = 'profile'; save(); go('archive');
+    const card = $('#dimcard-' + ARCH_DIMS[S.archDim].id);
+    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  if (hit('[data-dimprev]')) { S.archDim = (S.archDim + ARCH_DIMS.length - 1) % ARCH_DIMS.length; save(); return go('archive'); }
+  if (hit('[data-dimnext]')) { S.archDim = (S.archDim + 1) % ARCH_DIMS.length; save(); return go('archive'); }
+  if (el = hit('[data-dimdetail]')) return dimDrawer(el.dataset.dimdetail);
+  /* 岗位地图 · 图层开关 / 重置视图 */
+  if (el = hit('[data-maplayer]')) {
+    const k = el.dataset.maplayer; S.mapLayers[k] = !S.mapLayers[k]; save();
+    const cv = $('#mapCanvas');
+    if (cv) { cv.classList.toggle('hide-' + k, !S.mapLayers[k]); el.classList.toggle('on', S.mapLayers[k]); }
+    return;
+  }
+  if (hit('[data-mapreset]')) { S.mapLayers = { jobs: true, ind: true, route: true, label: true }; S.city = null; save(); return go('career'); }
 };
 
 /* 资源检索：只重绘卡片栅格，保留输入焦点与滚动位置 */
@@ -601,6 +753,32 @@ document.addEventListener('input', e => {
   if (e.target.id === 'chatInput' || e.target.id === 'xlInput') {
     const sp = $('#skillPop'); if (sp) sp.classList.toggle('on', /\/$/.test(e.target.value));
   }
+});
+/* 档案学期切换 */
+document.addEventListener('change', e => {
+  if (e.target.id === 'archTerm') { S.archTerm = e.target.value; save(); go('archive'); }
+});
+/* 岗位地图：指针视差 + 城市悬浮卡 */
+document.addEventListener('mousemove', e => {
+  const cv = e.target.closest ? e.target.closest('#mapCanvas') : null;
+  if (!cv) return;
+  const r = cv.getBoundingClientRect();
+  const nx = (e.clientX - r.left) / r.width * 2 - 1, ny = (e.clientY - r.top) / r.height * 2 - 1;
+  const art = cv.querySelector('.map-art'), ov = cv.querySelector('.map-overlay');
+  if (art) art.style.transform = 'scale(1.07) translate(' + (nx * -7).toFixed(1) + 'px,' + (ny * -5).toFixed(1) + 'px)';
+  if (ov) ov.style.transform = 'translate(' + (nx * 4).toFixed(1) + 'px,' + (ny * 3).toFixed(1) + 'px)';
+});
+document.addEventListener('mouseover', e => {
+  const tip = $('#mapTip'); if (!tip) return;
+  const g = e.target.closest ? e.target.closest('.citynode') : null;
+  if (!g) { tip.classList.remove('on'); return; }
+  const c = CITIES.find(x => x.id === g.dataset.city); if (!c) return;
+  const n = allJobs().filter(j => j.city === c.id).length;
+  tip.innerHTML = '<b>' + c.name + '</b><span>' + n + ' 个在库岗位 · ' + c.ring + '</span><span>' + (CITY_IND[c.id] || '产业待确认') + ' · ' + CITY_COMMUTE[c.id] + '</span><i>点击筛选该城市岗位</i>';
+  tip.style.left = (c.x / 760 * 100).toFixed(1) + '%';
+  tip.style.top = (c.y / 620 * 100).toFixed(1) + '%';
+  tip.classList.toggle('below', c.y < 150);
+  tip.classList.add('on');
 });
 
 init();
