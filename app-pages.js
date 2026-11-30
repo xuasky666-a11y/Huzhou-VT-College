@@ -94,14 +94,14 @@ function buildCareer() {
   const cityChip = S.city ? '<button data-cityclear class="on" style="background:var(--gold);border-color:var(--gold)">' + IC('pin') + CITIES.find(c => c.id === S.city).name + ' ' + IC('x') + '</button>' : '';
   const proN = allJobs().filter(j => j.tag === '专业相关').length;
   const stats = '<div class="map-stats"><div><b>' + allJobs().length + '</b><span>在库岗位</span></div><div><b>' + CITIES.length + '</b><span>覆盖城市</span></div><div><b>' + proN + '</b><span>专业相关</span></div><div><b>' + (S.city ? CITIES.find(c => c.id === S.city).name : '全部') + '</b><span>当前范围</span></div></div>';
-  const map = '<div class="panel city-map"><div class="phead map-head">' + IC('map') + '<h3>环太湖岗位地图</h3><span class="rule"></span><div class="filters">' + filters + cityChip + '</div></div>' + buildCityMap() + stats + '</div>';
+  const map = '<div class="panel city-map"><div class="phead map-head"><h3>环太湖岗位地图</h3><span class="rule"></span><div class="filters">' + filters + cityChip + '</div></div>' + buildCityMap() + stats + '</div>';
   const cards = list.length ? list.map(j => {
     const isCur = j.id === S.job, canSet = JOBS.some(x => x.id === j.id);
     return '<div class="jobcard' + (isCur ? ' cur' : '') + '" data-jobdetail="' + j.id + '"><div class="jc-top"><b>' + j.name + '</b><span class="sal">' + j.salary + '</span></div><div class="co">' + j.company + '</div>' +
       '<div class="jm"><span>' + IC('pin') + j.area + '</span><span>' + IC('users') + j.size + '</span><span class="chip ' + (j.tag === '专业相关' ? 'chip-g' : j.tag === '环太湖' ? 'chip-lake' : 'chip-gold') + '">' + j.tag + '</span></div>' +
       '<div class="jc-foot"><span class="score">推荐度 <b>' + score(j) + '</b></span>' + (isCur ? '<span class="chip chip-gold" style="margin-left:auto">' + IC('check') + '当前目标</span>' : canSet ? '<button class="btn btn-o btn-sm" data-setjob="' + j.id + '">' + IC('target') + '设为目标</button>' : '<span class="chip chip-mist" style="margin-left:auto">仅浏览</span>') + '</div></div>';
   }).join('') : '<div class="empty">' + IC('pin') + '该筛选下暂无岗位，换个条件试试</div>';
-  const joblist = '<div class="panel sticky"><div class="phead">' + IC('briefcase') + '<h3>岗位列表</h3><span class="rule"></span><span class="more">' + list.length + ' 个</span></div><div class="joblist">' + cards + '</div><p class="muted" style="margin-top:10px">点击卡片看详情 · 推荐度权重未定稿</p></div>';
+  const joblist = '<div class="panel sticky"><div class="phead"><h3>岗位列表</h3><span class="rule"></span><span class="more">' + list.length + ' 个</span></div><div class="joblist">' + cards + '</div><p class="muted" style="margin-top:10px">点击卡片看详情 · 推荐度权重未定稿</p></div>';
   return '<div class="career-grid">' + map + joblist + '</div>';
 }
 function jobDrawer(id) {
@@ -235,11 +235,11 @@ function buildArchive() {
     const summary = '综合成长分 ' + comp + '，' + (comp >= clsComp ? '高于' : '低于') + '班级平均 ' + clsComp + '、' + (comp >= majComp ? '高于' : '低于') + '专业平均 ' + majComp + '（演示口径）。' + advD[0] + '与' + advD[1] + '是你现在的长板；' + gapD[0] + '和' + gapD[1] + '还没起来。先补「' + gapD[0] + '」里最具体的一件事，分数会动得最快。';
     const tags = '<span class="chip chip-g">' + IC('leaf') + advD[0] + '突出</span><span class="chip chip-gold">' + IC('edit') + '记录习惯养成中</span><span class="chip chip-lake">' + IC('award') + gapD[0] + '待启动</span><span class="chip chip-mist">' + IC('calendar') + '新生第一学期</span>';
     middle = term + archOrbit(dims) +
-      '<div class="panel arch-sum"><div class="phead">' + IC('spark') + '<h3>综合成长分</h3><span class="rule"></span><span class="more">六维加权 · 权重合计 100</span></div>' +
+      '<div class="panel arch-sum"><div class="phead"><h3>综合成长分</h3><span class="rule"></span><span class="more">六维加权 · 权重合计 100</span></div>' +
       '<div class="as-top"><div class="dc-score big"><b>' + comp + '</b><span>分</span><i>百分制得分</i></div><div class="dc-bench">' + benchRow(comp, clsComp, '班级平均') + benchRow(comp, majComp, '专业平均') + '<div class="rk">班级排名 ' + compRank + ' / 42 · 演示口径</div></div></div>' +
       '<div class="dc-ind"><div><h6>' + IC('trend') + '优势指标</h6><div class="chips">' + advD.map(t => '<span class="chip chip-g">' + t + '</span>').join('') + '</div></div><div><h6>' + IC('info') + '待提升指标</h6><div class="chips">' + gapD.map(t => '<span class="chip chip-gold">' + t + '</span>').join('') + '</div></div></div>' +
       '<div class="dc-ai"><span>小鹭总结</span><p>' + summary + '</p></div><div class="as-tags">' + tags + '</div></div>' +
-      '<div class="panel arch-radar"><div class="phead">' + IC('target') + '<h3>六维画像</h3><span class="rule"></span><span class="more">本人 / 班级 / 专业</span></div>' + archRadar(dims) +
+      '<div class="panel arch-radar"><div class="phead"><h3>六维画像</h3><span class="rule"></span><span class="more">本人 / 班级 / 专业</span></div>' + archRadar(dims) +
       '<div class="rd-legend"><span><i style="background:#166349"></i>本人</span><span><i style="background:#3d6b75"></i>班级平均</span><span><i style="background:#c19a3d"></i>专业平均</span><em>均分为演示口径</em></div></div>';
   }
   /* 右：页签内容 */
@@ -248,21 +248,21 @@ function buildArchive() {
   else if (S.archTab === 'profile') right = dims.map(dimCard).join('');
   else if (S.archTab === 'records') {
     const recs = S.records.map(r => '<div class="rec-item"><div class="rd"><b>' + r.date.split('-')[1] + '</b><span>' + r.date.split('-')[0] + ' 月</span></div><div class="rb"><b>' + esc(r.title) + ' <span class="chip ' + (r.type === '绿色观察' ? 'chip-g' : 'chip-gold') + '">' + r.type + '</span></b><p>' + esc(r.text) + '</p></div><button class="del" data-delrec="' + r.id + '">' + IC('trash') + '</button></div>').join('');
-    right = '<div class="panel"><div class="phead">' + IC('edit') + '<h3>成长记录</h3><span class="rule"></span><span class="more">' + S.records.length + ' 条 · 写下来才算数</span></div>' +
+    right = '<div class="panel"><div class="phead"><h3>成长记录</h3><span class="rule"></span><span class="more">' + S.records.length + ' 条 · 写下来才算数</span></div>' +
       '<div class="rec-form"><div class="row"><input id="recTitle" placeholder="标题，如：做了一份检验记录"><select id="recType" style="width:130px;flex:none"><option>练习</option><option>绿色观察</option><option>实习</option><option>竞赛</option><option>证书</option></select></div><textarea id="recText" placeholder="具体做了什么、卡在哪、下次怎么改"></textarea><div><button class="btn btn-p btn-sm" data-addrec>' + IC('plus') + '写进档案</button></div></div>' +
       (recs || '<div class="empty">' + IC('edit') + '还没有记录，写下第一条</div>') + '</div>';
   } else if (S.archTab === 'credits') {
-    right = '<div class="panel"><div class="phead">' + IC('award') + '<h3>我的学分</h3><span class="rule"></span><span class="more">毕业要求 148</span></div><div class="stat-row"><div class="st"><b style="color:var(--pine)">6</b><span>已修</span></div><div class="st"><b style="color:var(--gold2)">11</b><span>在修</span></div><div class="st"><b>131</b><span>还差</span></div></div><div class="prog-cap"><span>毕业进度</span><b>' + Math.round(6 / 148 * 100) + '%</b></div><div class="progress"><i style="width:' + (6 / 148 * 100) + '%"></i></div><p class="muted" style="margin-top:8px">新生第一学期正常进度，不用焦虑。</p>' +
+    right = '<div class="panel"><div class="phead"><h3>我的学分</h3><span class="rule"></span><span class="more">毕业要求 148</span></div><div class="stat-row"><div class="st"><b style="color:var(--pine)">6</b><span>已修</span></div><div class="st"><b style="color:var(--gold2)">11</b><span>在修</span></div><div class="st"><b>131</b><span>还差</span></div></div><div class="prog-cap"><span>毕业进度</span><b>' + Math.round(6 / 148 * 100) + '%</b></div><div class="progress"><i style="width:' + (6 / 148 * 100) + '%"></i></div><p class="muted" style="margin-top:8px">新生第一学期正常进度，不用焦虑。</p>' +
       '<h4 class="jd-h">除了学分，你还需要</h4>' + PROGRAM.extra.map(e => '<div class="condrow"><b>' + e.name + '</b><span class="chip ' + (e.state === '进行中' ? 'chip-g' : e.state === '待对接' ? 'chip-lake' : 'chip-mist') + '">' + e.state + '</span><span class="need">' + e.now + '</span></div>').join('') +
       '<button class="btn btn-o btn-sm" data-cond style="margin-top:12px">' + IC('eye') + '查看完整核对清单</button></div>';
   } else if (S.archTab === 'green') {
-    right = '<div class="panel"><div class="phead">' + IC('leaf') + '<h3>我的绿色素养</h3><span class="rule"></span><span class="more">湖职育人特色</span></div><div class="green-box"><p>' + GREEN.intro + '</p><div class="tags" style="display:flex;gap:6px;flex-wrap:wrap">' + GREEN.courses.map(c => '<span class="chip chip-g">' + IC('book') + c + '</span>').join('') + '</div><div class="acts">' + GREEN.acts.map(g => '<div class="gact">' + IC('leaf') + '<b class="gn">' + g.name + '</b><span class="chip ' + (g.state === '进行中' ? 'chip-g' : 'chip-lake') + '">' + g.state + '</span><span class="ev">' + g.evidence + '</span></div>').join('') + '</div></div></div>';
+    right = '<div class="panel"><div class="phead"><h3>我的绿色素养</h3><span class="rule"></span><span class="more">湖职育人特色</span></div><div class="green-box"><p>' + GREEN.intro + '</p><div class="tags" style="display:flex;gap:6px;flex-wrap:wrap">' + GREEN.courses.map(c => '<span class="chip chip-g">' + IC('book') + c + '</span>').join('') + '</div><div class="acts">' + GREEN.acts.map(g => '<div class="gact">' + IC('leaf') + '<b class="gn">' + g.name + '</b><span class="chip ' + (g.state === '进行中' ? 'chip-g' : 'chip-lake') + '">' + g.state + '</span><span class="ev">' + g.evidence + '</span></div>').join('') + '</div></div></div>';
   } else if (S.archTab === 'certs') {
     const row = (c, kind) => '<div class="condrow"><b>' + c.name + '</b><span class="chip ' + (c.state === '进行中' ? 'chip-g' : c.state === '待对接' ? 'chip-lake' : 'chip-mist') + '">' + c.state + '</span><span class="need">' + c.evidence + '</span></div>';
-    right = '<div class="panel"><div class="phead">' + IC('award') + '<h3>证书支线</h3><span class="rule"></span><span class="more">' + plan.cert.length + ' 项 · 目标 ' + j.name + '</span></div>' + plan.cert.map(c => row(c)).join('') + '<p class="muted" style="margin-top:10px">证书名录由二级学院维护；待对接项不承诺报名时间。</p></div>' +
-      '<div class="panel"><div class="phead">' + IC('briefcase') + '<h3>实践与竞赛</h3><span class="rule"></span><span class="more">' + (plan.practice.length + plan.race.length) + ' 项</span></div>' + plan.practice.map(c => row(c)).join('') + plan.race.map(c => row(c)).join('') + '<p class="muted" style="margin-top:10px">实践与获奖以单位鉴定 / 学院认定为准，记录写进档案后才计入维度分。</p></div>';
+    right = '<div class="panel"><div class="phead"><h3>证书支线</h3><span class="rule"></span><span class="more">' + plan.cert.length + ' 项 · 目标 ' + j.name + '</span></div>' + plan.cert.map(c => row(c)).join('') + '<p class="muted" style="margin-top:10px">证书名录由二级学院维护；待对接项不承诺报名时间。</p></div>' +
+      '<div class="panel"><div class="phead"><h3>实践与竞赛</h3><span class="rule"></span><span class="more">' + (plan.practice.length + plan.race.length) + ' 项</span></div>' + plan.practice.map(c => row(c)).join('') + plan.race.map(c => row(c)).join('') + '<p class="muted" style="margin-top:10px">实践与获奖以单位鉴定 / 学院认定为准，记录写进档案后才计入维度分。</p></div>';
   } else {
-    right = '<div class="panel"><div class="phead">' + IC('library') + '<h3>我的资源足迹</h3><span class="rule"></span><span class="more">' + S.resUse.length + ' 次 · 自己点开的入口</span></div><div id="archRecent">' + useRows(6, false) + '</div><button class="btn btn-o btn-sm" data-gores style="margin-top:12px">' + IC('library') + '去资源中心找工具</button><p class="muted" style="margin-top:10px">足迹只记录你打开过哪个资源、什么时候；学习时长与完成率待与超星平台对接后补充，不填 0。</p></div>';
+    right = '<div class="panel"><div class="phead"><h3>我的资源足迹</h3><span class="rule"></span><span class="more">' + S.resUse.length + ' 次 · 自己点开的入口</span></div><div id="archRecent">' + useRows(6, false) + '</div><button class="btn btn-o btn-sm" data-gores style="margin-top:12px">' + IC('library') + '去资源中心找工具</button><p class="muted" style="margin-top:10px">足迹只记录你打开过哪个资源、什么时候；学习时长与完成率待与超星平台对接后补充，不填 0。</p></div>';
   }
   return '<div class="arch-port"><div class="ap-l">' + left + '</div><div class="ap-m">' + middle + '</div><div class="ap-r">' + right + '</div></div>';
 }
@@ -327,18 +327,18 @@ function buildRes() {
   const curSem = SEMESTERS.find(s => s.cur) || SEMESTERS[0];
   const courseChips = curSem.courses.map(c => '<button class="chip chip-g' + (S.resQ === c.name ? ' on' : '') + '" data-rescourse="' + c.name + '">' + IC('book') + c.name + '</button>').join('');
   const stats = '<div class="map-stats"><div><b>' + RESOURCES.length + '</b><span>资源入口</span></div><div><b>' + RES_KINDS.length + '</b><span>资源类别</span></div><div><b>128 万</b><span>汇雅电子书 · 种</span></div><div><b id="resUseStat">' + S.resUse.length + '</b><span>我的使用记录</span></div></div>';
-  const head = '<div class="panel res-head"><div class="phead">' + IC('library') + '<h3>超星资源与学习工具</h3><span class="rule"></span><span class="more" id="resCount"></span></div>' +
+  const head = '<div class="panel res-head"><div class="phead"><h3>超星资源与学习工具</h3><span class="rule"></span><span class="more" id="resCount"></span></div>' +
     '<p class="res-lead">学校已购的图书与课程资源、能直接上手的 AI 工具、学习通小程序与校园服务，都收在这一页。点「去使用」直达对应平台，使用记录写进成长档案的「资源足迹」——在这里学，也在这里看自己学得怎么样。</p>' + stats +
     '<div class="res-tools"><div class="res-search">' + IC('search') + '<input id="resSearch" placeholder="搜资源、课程或用途，如：电工 / 报告 / 实验" value="' + esc(S.resQ) + '"><button class="rc-x" id="resClear" data-resclear title="清空筛选">' + IC('x') + '</button></div><div class="filters res-kinds">' + filters + '</div></div>' +
     '<div class="res-courses"><span>按本学期课程找：</span>' + courseChips + '</div>' +
     '<p class="muted" style="margin-top:10px">入口为各平台公网地址，账号与权限以学校统一身份认证为准；馆藏量与使用次数为演示口径，平台内学习行为数据待对接。</p></div>';
-  const mine = '<div class="panel"><div class="phead">' + IC('star') + '<h3>我的收藏与足迹</h3><span class="rule"></span><span class="more">' + S.favRes.length + ' 收藏 · ' + S.resUse.length + ' 次使用</span></div>' +
+  const mine = '<div class="panel"><div class="phead"><h3>我的收藏与足迹</h3><span class="rule"></span><span class="more">' + S.favRes.length + ' 收藏 · ' + S.resUse.length + ' 次使用</span></div>' +
     '<div class="fav-row" id="favRow">' + favChips() + '</div><h4 class="jd-h">最近使用</h4><div id="resRecent">' + useRows(5, true) + '</div>' +
     '<p class="muted" style="margin-top:10px">只记录你自己点开的入口，不采集平台内的学习行为；行为数据接通后再补学习时长与完成率。</p></div>';
   const tabs = '<div class="tabs"><button data-feed="news" class="' + (S.feed === 'news' ? 'on' : '') + '">产业资讯</button><button data-feed="acts" class="' + (S.feed === 'acts' ? 'on' : '') + '">校园活动</button></div>';
   const items = (S.feed === 'news' ? NEWS : ACTIVITIES).map(f =>
     '<div class="feed-item"><b>' + f.title + '</b><div class="fm"><span class="chip ' + (S.feed === 'news' ? 'chip-lake' : 'chip-g') + '">' + f.tag + '</span><span>' + IC('info') + f.source + '</span><span>' + IC('clock') + f.date + '</span>' + (f.place ? '<span>' + IC('pin') + f.place + '</span>' : '') + '</div></div>').join('');
-  const feed = '<div class="panel"><div class="phead">' + IC('bell') + '<h3>产业资讯与校园活动</h3><span class="rule"></span><span class="more">教务审核后发布</span></div>' + tabs + items +
+  const feed = '<div class="panel"><div class="phead"><h3>产业资讯与校园活动</h3><span class="rule"></span><span class="more">教务审核后发布</span></div>' + tabs + items +
     '<p class="muted" style="margin-top:10px">资讯注明来源与日期，活动经主办部门确认；岗位与薪资类内容一律先审后发。</p></div>';
   setTimeout(renderResGrid, 0);
   return head + '<div class="res-grid" id="resGrid"></div><div class="grid res-bottom">' + mine + feed + '</div>';
@@ -531,12 +531,12 @@ function buildChat() {
     rail + '<div class="msgs" id="msgs"></div>' +
     '<div class="chips-row">' + XUEBAN_SKILLS.map(s => '<button data-skillpick="' + s.prompt + '">' + s.name + '</button>').join('') + '</div>' +
     composerHtml(false) + '</div>';
-  const skills = '<div class="panel"><div class="phead">' + IC('spark') + '<h3>小鹭的技能</h3><span class="rule"></span><span class="more">输入 / 调用</span></div>' +
+  const skills = '<div class="panel"><div class="phead"><h3>小鹭的技能</h3><span class="rule"></span><span class="more">输入 / 调用</span></div>' +
     XUEBAN_SKILLS.map(s => '<button class="sk-row" data-skillpick="' + s.prompt + '"><span class="at-ic k-ai">' + IC(s.icon) + '</span><span class="sk-b"><b>' + s.name + '</b><small>' + s.desc + '</small></span>' + IC('arrow') + '</button>').join('') + '</div>';
-  const data = '<div class="panel"><div class="phead">' + IC('trend') + '<h3>对话依据 · 我的数据</h3><span class="rule"></span><span class="more">演示口径</span></div>' +
+  const data = '<div class="panel"><div class="phead"><h3>对话依据 · 我的数据</h3><span class="rule"></span><span class="more">演示口径</span></div>' +
     cardHtml('lab') + cardHtml('grade') + cardHtml('lib') +
     '<p class="muted" style="margin-top:10px">提交记录、考核构成与借阅为演示样例；接通学习通 / 教务 / 图书馆后以平台实时数据为准，缺数标「待对接」。</p></div>';
-  const memory = '<div class="panel"><div class="phead">' + IC('idcard') + '<h3>小鹭记得</h3><span class="rule"></span><span class="more">按来源分组</span></div>' + mem + '<p class="muted">学校记录与教师反馈只读；本人自述与 AI 建议可删除。</p></div>';
+  const memory = '<div class="panel"><div class="phead"><h3>小鹭记得</h3><span class="rule"></span><span class="more">按来源分组</span></div>' + mem + '<p class="muted">学校记录与教师反馈只读；本人自述与 AI 建议可删除。</p></div>';
   const boundary = '<div class="panel"><div class="boundary"><h4>' + IC('shield') + '三说三不说 · 数据边界</h4><ul><li>说正在发生的事、说具体卡点、说 15 分钟能做的步骤</li><li>不说空泛鼓励、不说模糊承诺、不说无法核实的事</li><li>成绩与认定以教务 / 学院为准；缺数显示「待对接」，不填 0</li><li>教师反馈进入记忆后学生只读，不可删改</li></ul></div></div>';
   setTimeout(() => { demo.on ? renderDemo() : renderMsgs(); }, 0);
   return '<div class="chat-grid xl-room">' + chat + '<div class="xl-side">' + skills + data + memory + boundary + '</div></div>';
@@ -550,11 +550,11 @@ function buildMwork() {
   const kpis = '<div class="kpis"><div class="kpi"><div class="kl">' + IC('users') + '跟进学生</div><b>6</b><span>新能源 2601 试点班</span></div><div class="kpi gold"><div class="kl">' + IC('target') + '方向已选</div><b>' + chosen + '</b><span>2 人未探索</span></div><div class="kpi lake"><div class="kl">' + IC('clipboard') + '待补齐</div><b>' + pending + '</b><span>证书 / 实践 / 面谈</span></div><div class="kpi clay"><div class="kl">' + IC('shield') + '高风险</div><b>' + high + '</b><span>赵小满 · 12 周未探索</span></div></div>';
   const tasks = TEACHER_STUDENTS.filter(s => s.pending !== '—').map((s, i) =>
     '<div class="task-row"><span class="stu-ava" style="background:' + STU_COLORS[i % 6] + '">' + s.name[0] + '</span><div class="tb"><b>' + s.name + '</b><span>' + s.pending + '</span></div><span class="chip ' + riskChip(s.risk) + '">风险 ' + s.risk + '</span><div class="acts"><button class="btn btn-o btn-sm" data-student="' + s.sid + '">' + IC('eye') + '摘要</button><button class="btn btn-p btn-sm" data-fb="' + s.sid + '">' + IC('mail') + '发反馈</button></div></div>').join('');
-  const taskPanel = '<div class="panel"><div class="phead">' + IC('clipboard') + '<h3>指导任务</h3><span class="rule"></span><span class="more">' + pending + ' 项待处理</span></div>' + tasks + '</div>';
+  const taskPanel = '<div class="panel"><div class="phead"><h3>指导任务</h3><span class="rule"></span><span class="more">' + pending + ' 项待处理</span></div>' + tasks + '</div>';
   const fb = S.feedback.length ? S.feedback.map(f => '<div class="rec-item"><div class="rd"><b>30</b><span>11 月</span></div><div class="rb"><b>给 ' + f.name + ' 的反馈</b><p>' + esc(f.text) + '</p></div></div>').join('') : '<div class="empty">' + IC('mail') + '还没有发送过反馈</div>';
-  const fbPanel = '<div class="panel"><div class="phead">' + IC('mail') + '<h3>最近反馈</h3><span class="rule"></span><span class="more">学生端学伴记忆可见</span></div>' + fb + '</div>';
+  const fbPanel = '<div class="panel"><div class="phead"><h3>最近反馈</h3><span class="rule"></span><span class="more">学生端学伴记忆可见</span></div>' + fb + '</div>';
   const week = [['周一', '约谈周文博 · 先聊兴趣再谈方向', 'chip-gold'], ['周三', '复核沈嘉禾 · 实践节点认定材料', 'chip-g'], ['周五', '与学院确认证书名录 · 低压电工 / 装配钳工', 'chip-lake']];
-  const weekPanel = '<div class="panel"><div class="phead">' + IC('clock') + '<h3>本周指导节律</h3><span class="rule"></span><span class="more">试点班样例安排</span></div>' + week.map(w => '<div class="week-row"><b>' + w[0] + '</b><span>' + w[1] + '</span><span class="chip ' + w[2] + '">计划</span></div>').join('') + '<p class="muted" style="margin-top:10px">每次面谈后发一条反馈，学生端学伴记忆只读可见。</p></div>';
+  const weekPanel = '<div class="panel"><div class="phead"><h3>本周指导节律</h3><span class="rule"></span><span class="more">试点班样例安排</span></div>' + week.map(w => '<div class="week-row"><b>' + w[0] + '</b><span>' + w[1] + '</span><span class="chip ' + w[2] + '">计划</span></div>').join('') + '<p class="muted" style="margin-top:10px">每次面谈后发一条反馈，学生端学伴记忆只读可见。</p></div>';
   return kpis + '<div class="school-grid">' + taskPanel + '<div style="display:grid;gap:18px;align-content:start">' + fbPanel + weekPanel + '</div></div>';
 }
 function buildMstu() {
@@ -565,12 +565,12 @@ function buildMstu() {
   const cat = s => /证书/.test(s.pending) ? '证书准备' : /约谈/.test(s.pending) ? '方向约谈' : /实践/.test(s.pending) ? '实践认定' : /跨行业/.test(s.pending) ? '跨行业确认' : null;
   const sums = [['证书准备', '#b07a34'], ['方向约谈', '#166349'], ['实践认定', '#3d6b75'], ['跨行业确认', '#9c3d33']].map(g => ({ name: g[0], color: g[1], n: TEACHER_STUDENTS.filter(s => cat(s) === g[0]).length }));
   const smax = Math.max.apply(null, sums.map(g => g.n));
-  const sumPanel = '<div class="panel"><div class="phead">' + IC('clipboard') + '<h3>补齐项汇总</h3><span class="rule"></span><span class="more">按待办类型归集 · 5 项</span></div>' +
+  const sumPanel = '<div class="panel"><div class="phead"><h3>补齐项汇总</h3><span class="rule"></span><span class="more">按待办类型归集 · 5 项</span></div>' +
     sums.map(g => '<div class="dist-row"><span class="dn">' + g.name + '</span><span class="db"><i style="width:' + (g.n / smax * 100) + '%;background:' + g.color + '"></i></span><span class="dv">' + g.n + '</span></div>').join('') +
     '<p class="muted" style="margin-top:12px">口径：仅统计跟进的 6 人；「—」表示当前无待补齐项。</p></div>';
-  const act = '<div class="panel"><div class="phead">' + IC('wave') + '<h3>风险与活跃</h3><span class="rule"></span></div><div class="engage-grid">' +
+  const act = '<div class="panel"><div class="phead"><h3>风险与活跃</h3><span class="rule"></span></div><div class="engage-grid">' +
     [['1', '高风险', '赵小满 · 12 周未探索'], ['2', '中风险', '周文博 / 李慕白'], ['2', '今天活跃', '林知远 / 沈嘉禾'], ['1', '8 天未活跃', '赵小满 · 建议约谈']].map(e => '<div class="eg"><b>' + e[0] + '</b><span>' + e[1] + '</span><small>' + e[2] + '</small></div>').join('') + '</div></div>';
-  return '<div class="panel"><div class="phead">' + IC('users') + '<h3>我的学生</h3><span class="rule"></span><span class="more">新能源 2601 · 6 人 · 点击摘要看补齐项</span></div><table class="stu-table"><thead><tr><th>学生</th><th>目标方向</th><th>学分</th><th>状态</th><th>待办</th><th>活跃</th><th>风险</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+  return '<div class="panel"><div class="phead"><h3>我的学生</h3><span class="rule"></span><span class="more">新能源 2601 · 6 人 · 点击摘要看补齐项</span></div><table class="stu-table"><thead><tr><th>学生</th><th>目标方向</th><th>学分</th><th>状态</th><th>待办</th><th>活跃</th><th>风险</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
     '<div class="grid" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);margin-top:18px">' + sumPanel + act + '</div>';
 }
 function studentDrawer(sid) {
@@ -598,14 +598,14 @@ function buildAover() {
   const pending = S.reviews.filter(r => r.state === '待审核').length;
   const kpis = '<div class="kpis"><div class="kpi"><div class="kl">' + IC('users') + '年级人数</div><b>186</b><span>2026 级新能源</span></div><div class="kpi gold"><div class="kl">' + IC('target') + '已探索方向</div><b>121</b><span>65 人未设定</span></div><div class="kpi lake"><div class="kl">' + IC('route') + '方向路线</div><b>6</b><span>条培养路线</span></div><div class="kpi clay"><div class="kl">' + IC('shield') + '待审核内容</div><b>' + pending + '</b><span>岗位 / 资讯 / 活动</span></div></div>';
   const max = Math.max.apply(null, COHORT.dist.map(d => d.n));
-  const dist = '<div class="panel"><div class="phead">' + IC('trend') + '<h3>方向分布</h3><span class="rule"></span><span class="more">已设目标的 121 人</span></div>' +
+  const dist = '<div class="panel"><div class="phead"><h3>方向分布</h3><span class="rule"></span><span class="more">已设目标的 121 人</span></div>' +
     COHORT.dist.map(d => '<div class="dist-row"><span class="dn">' + d.route + '</span><span class="db"><i style="width:' + (d.n / max * 100) + '%;background:' + d.color + '"></i></span><span class="dv">' + d.n + '</span></div>').join('') +
     '<p class="muted" style="margin-top:12px">口径：已设目标岗位的 121 人按路线归集，未设定方向的 65 人不计入。质量与检测、总装与装调两条路线合计 62 人，占已探索学生的 51%，与湖州本地产业结构一致。</p></div>';
-  const risks = '<div class="panel"><div class="phead">' + IC('shield') + '<h3>风险预警</h3><span class="rule"></span></div>' +
+  const risks = '<div class="panel"><div class="phead"><h3>风险预警</h3><span class="rule"></span></div>' +
     COHORT.risks.map(r => '<div class="risk-row"><span class="chip ' + riskChip(r.level) + '">' + r.level + '</span><div class="rb"><b>' + r.name + '</b><span>' + r.issue + '</span></div><button class="btn btn-o btn-sm" data-act-toast="已转给就业指导教师陈静跟进">转教师</button></div>').join('') + '</div>';
-  const engage = '<div class="panel"><div class="phead">' + IC('wave') + '<h3>参与与转化</h3><span class="rule"></span></div><div class="engage-grid">' +
+  const engage = '<div class="panel"><div class="phead"><h3>参与与转化</h3><span class="rule"></span></div><div class="engage-grid">' +
     COHORT.engage.map(e => '<div class="eg"><b>' + e.v + '</b><span>' + e.name + '</span><small>' + e.note + '</small></div>').join('') + '</div></div>';
-  const struct = '<div class="panel"><div class="phead">' + IC('award') + '<h3>培养方案学分结构</h3><span class="rule"></span><span class="more">148 学分 · 2632 学时</span></div><div class="cred-bar">' +
+  const struct = '<div class="panel"><div class="phead"><h3>培养方案学分结构</h3><span class="rule"></span><span class="more">148 学分 · 2632 学时</span></div><div class="cred-bar">' +
     PROGRAM.parts.map(pt => '<i style="width:' + (pt.value / PROGRAM.credits * 100) + '%;background:' + pt.color + '" title="' + pt.name + ' ' + pt.value + '"></i>').join('') + '</div><div class="cred-legend">' +
     PROGRAM.parts.map(pt => '<span><i style="background:' + pt.color + '"></i>' + pt.name + ' ' + pt.value + '</span>').join('') + '</div>' +
     '<p class="muted" style="margin-top:12px">实践学时 1638，占总学时 62%；SGAVE 模块 15 学分在第 5 学期路线分流后认定。结构口径与教务培养方案一致。</p></div>';
@@ -617,11 +617,11 @@ function buildAnode() {
     const dt = n.data === '已具备' ? '<span class="chip chip-lake">数据已具备</span>' : '<span class="chip chip-clay">数据待对接</span>';
     return '<button class="node-card' + (n.state === 'now' ? ' now' : '') + '" data-node="' + n.id + '"><div class="nm">' + IC('calendar') + n.m + '</div><b>' + n.label + '</b><div class="nw">' + n.when + '</div><div class="chips">' + st + dt + '</div></button>';
   }).join('');
-  const rules = '<div class="panel"><div class="phead">' + IC('shield') + '<h3>频控与降级规则</h3><span class="rule"></span></div><div class="boundary"><ul><li>每日最多 1 条提醒，学生可推迟；推迟不补发、不叠加</li><li>一封信只讲一件事，落地动作直达对应页面</li><li>数据未对接的节点降级为课程提醒，不填 0、不猜测</li><li>成绩与认定类内容仅展示本人数据，不排名、不对比</li></ul></div></div>';
+  const rules = '<div class="panel"><div class="phead"><h3>频控与降级规则</h3><span class="rule"></span></div><div class="boundary"><ul><li>每日最多 1 条提醒，学生可推迟；推迟不补发、不叠加</li><li>一封信只讲一件事，落地动作直达对应页面</li><li>数据未对接的节点降级为课程提醒，不填 0、不猜测</li><li>成绩与认定类内容仅展示本人数据，不排名、不对比</li></ul></div></div>';
   const gaps = [['作业提交与正确率', '教学平台', '节律体检 / 期中补强'], ['错题知识点', '教学平台', '期中补强'], ['学期成绩', '教务系统', '成绩解读'], ['技能证书名录', '二级学院', '返乡实践'], ['第二课堂学分', '学工与团委', '毕业核对'], ['离校核对项', '教务 / 图书馆', '离校清单']];
-  const dataPanel = '<div class="panel"><div class="phead">' + IC('swap') + '<h3>待对接数据清单</h3><span class="rule"></span><span class="more">' + gaps.length + ' 项 · 对接前节点降级呈现</span></div>' +
+  const dataPanel = '<div class="panel"><div class="phead"><h3>待对接数据清单</h3><span class="rule"></span><span class="more">' + gaps.length + ' 项 · 对接前节点降级呈现</span></div>' +
     gaps.map(g => '<div class="condrow"><b>' + g[0] + '</b><span class="chip chip-clay">待对接</span><span class="need">' + g[1] + ' · ' + g[2] + '</span></div>').join('') + '</div>';
-  return '<div class="panel"><div class="phead">' + IC('flag') + '<h3>学年服务节点</h3><span class="rule"></span><span class="more">一期 12 个 · 一封信一件事 · 每日最多 1 条，可推迟</span></div><div class="node-grid">' + cards + '</div></div>' +
+  return '<div class="panel"><div class="phead"><h3>学年服务节点</h3><span class="rule"></span><span class="more">一期 12 个 · 一封信一件事 · 每日最多 1 条，可推迟</span></div><div class="node-grid">' + cards + '</div></div>' +
     '<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);margin-top:18px">' + rules + dataPanel + '</div>';
 }
 function nodeDrawer(id) {
@@ -640,14 +640,14 @@ function previewLetter(n) {
 }
 function buildAreview() {
   const rows = S.reviews.map((r, i) => '<tr><td><span class="chip ' + (r.type === '岗位' ? 'chip-gold' : r.type === '活动' ? 'chip-g' : 'chip-lake') + '">' + r.type + '</span></td><td><b>' + r.title + '</b></td><td>' + r.from + '</td><td><span class="chip ' + (r.state === '已发布' ? 'chip-g' : 'chip-gold') + '">' + r.state + '</span></td><td>' + (r.state === '待审核' ? '<button class="btn btn-p btn-sm" data-review="' + i + '">' + IC('check') + '发布</button>' : '<span class="muted">—</span>') + '</td></tr>').join('');
-  const rules = '<div class="panel"><div class="phead">' + IC('shield') + '<h3>审核口径</h3><span class="rule"></span></div><div class="boundary"><ul><li>岗位：企业采集 ＋ 人工审核，薪资与规模注明口径后方可入库</li><li>资讯：注明来源与日期，不改编原文结论</li><li>活动：主办部门确认时间地点后方可发布</li><li>发布后进入学生端「资源中心 · 产业资讯与校园活动」；下架需教务复核</li></ul></div></div>';
+  const rules = '<div class="panel"><div class="phead"><h3>审核口径</h3><span class="rule"></span></div><div class="boundary"><ul><li>岗位：企业采集 ＋ 人工审核，薪资与规模注明口径后方可入库</li><li>资讯：注明来源与日期，不改编原文结论</li><li>活动：主办部门确认时间地点后方可发布</li><li>发布后进入学生端「资源中心 · 产业资讯与校园活动」；下架需教务复核</li></ul></div></div>';
   const cat = r => r.from === '企业采集' ? '企业采集' : /团委|学院|学工/.test(r.from) ? '校内部门' : '官方 / 媒体';
   const groups = [['企业采集', '#b07a34'], ['校内部门', '#166349'], ['官方 / 媒体', '#3d6b75']].map(g => ({ name: g[0], color: g[1], n: S.reviews.filter(r => cat(r) === g[0]).length }));
   const gmax = Math.max.apply(null, groups.map(g => g.n));
-  const srcPanel = '<div class="panel"><div class="phead">' + IC('grid') + '<h3>来源分布</h3><span class="rule"></span><span class="more">在审 ＋ 已发布 ' + S.reviews.length + ' 条</span></div>' +
+  const srcPanel = '<div class="panel"><div class="phead"><h3>来源分布</h3><span class="rule"></span><span class="more">在审 ＋ 已发布 ' + S.reviews.length + ' 条</span></div>' +
     groups.map(g => '<div class="dist-row"><span class="dn">' + g.name + '</span><span class="db"><i style="width:' + (g.n / gmax * 100) + '%;background:' + g.color + '"></i></span><span class="dv">' + g.n + '</span></div>').join('') +
     '<p class="muted" style="margin-top:12px">企业采集条目一律先审后发；官方与媒体资讯保留原文链接备查。</p></div>';
-  return '<div class="panel"><div class="phead">' + IC('shield') + '<h3>内容审核</h3><span class="rule"></span><span class="more">' + S.reviews.filter(r => r.state === '待审核').length + ' 条待审核</span></div><table class="stu-table"><thead><tr><th>类型</th><th>标题</th><th>来源</th><th>状态</th><th>操作</th></tr></thead><tbody>' + rows + '</tbody></table><p class="muted" style="margin-top:12px">岗位入库需企业采集 ＋ 人工审核；资讯与活动注明来源后方可发布。发布后进入学生端「资源中心 · 产业资讯与校园活动」。</p></div>' +
+  return '<div class="panel"><div class="phead"><h3>内容审核</h3><span class="rule"></span><span class="more">' + S.reviews.filter(r => r.state === '待审核').length + ' 条待审核</span></div><table class="stu-table"><thead><tr><th>类型</th><th>标题</th><th>来源</th><th>状态</th><th>操作</th></tr></thead><tbody>' + rows + '</tbody></table><p class="muted" style="margin-top:12px">岗位入库需企业采集 ＋ 人工审核；资讯与活动注明来源后方可发布。发布后进入学生端「资源中心 · 产业资讯与校园活动」。</p></div>' +
     '<div class="grid" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);margin-top:18px">' + rules + srcPanel + '</div>';
 }
 

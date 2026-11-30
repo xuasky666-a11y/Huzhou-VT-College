@@ -199,6 +199,7 @@ function toast(msg, icon) {
 /* ---------- 学习首页 · 工作台 ---------- */
 function resById(id) { return RESOURCES.find(r => r.id === id); }
 function kindCls(k) { return k === '图书资源' ? 'k-book' : k === '课程资源' ? 'k-course' : k === 'AI工具' ? 'k-ai' : k === '小程序' ? 'k-app' : 'k-serv'; }
+function morePill(page) { return '<button class="more-pill" data-page="' + page + '">查看更多' + IC('arrow') + '</button>'; }
 function buildToday() {
   const doneN = TODAY.todo.filter(t => S.done[t.id]).length;
   const planN = WEEK_PLAN.filter(w => S.planDone[w.id]).length;
@@ -208,41 +209,41 @@ function buildToday() {
     '<h2>早上好，' + esc(S.nick.slice(1)) + '</h2>' +
     '<p>今天 <b>3 节课</b>、<b>' + (3 - doneN) + ' 件待办</b>，本周方案已走 <b>' + planN + '/5</b> 步。先交实验报告，再照着方案走，期末会从容很多。</p>' +
     '<div class="tri"><button data-scroll="#planPanel">' + IC('route') + '本周方案</button><button data-scroll="#coursePanel">' + IC('clock') + '今日课程</button><button data-gores>' + IC('library') + '找资源</button></div></div>' +
-    '<div class="wh-r"><svg width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="30" fill="none" stroke="rgba(233,228,210,.18)" stroke-width="6"/><circle cx="38" cy="38" r="30" fill="none" stroke="#c19a3d" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (C * week / total) + ' ' + C + '" transform="rotate(-90 38 38)"/><text x="38" y="36" text-anchor="middle" font-family="Songti SC,serif" font-size="17" fill="#f5f1e2">12</text><text x="38" y="50" text-anchor="middle" font-size="8.5" fill="#b9c6bc">/ 18 周</text></svg><img class="egret" src="assets/egret.png" alt=""></div></div>';
-  const plan = '<div class="panel" id="planPanel"><div class="phead">' + IC('route') + '<h3>本周学习方案</h3><span class="rule"></span><span class="more">照着走 · 已完成 ' + planN + '/5</span></div>' +
+    '<div class="wh-r"><svg width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="30" fill="none" stroke="rgba(233,228,210,.18)" stroke-width="6"/><circle cx="38" cy="38" r="30" fill="none" stroke="#c19a3d" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (C * week / total) + ' ' + C + '" transform="rotate(-90 38 38)"/><text x="38" y="36" text-anchor="middle" font-family="Alibaba PuHuiTi 3.0,PingFang SC,sans-serif" font-size="17" fill="#f5f1e2">12</text><text x="38" y="50" text-anchor="middle" font-size="8.5" fill="#b9c6bc">/ 18 周</text></svg><img class="egret" src="assets/egret.png" alt=""></div></div>';
+  const plan = '<div class="panel" id="planPanel"><div class="phead"><h3>本周学习方案</h3><span class="rule"></span>' + morePill('path') + '</div>' +
     '<div class="prog-cap"><span>按目标岗位「' + job().name + '」与本学期课程生成</span><b>' + Math.round(planN / 5 * 100) + '%</b></div><div class="progress"><i style="width:' + (planN / 5 * 100) + '%"></i></div>' +
     '<div class="plan-list">' + WEEK_PLAN.map(w => '<div class="plan-row' + (S.planDone[w.id] ? ' done' : '') + '"><button class="cb" data-plan="' + w.id + '">' + IC('check') + '</button>' +
       '<div class="pl-b"><b>' + w.t + '</b><span>' + w.detail + '</span><div class="pl-m"><span class="chip chip-mist">' + IC('clock') + w.mins + ' 分钟</span><span class="chip chip-gold">' + w.tag + '</span>' +
       w.res.map(rid => { const r = resById(rid); return '<button class="chip chip-g pl-res" data-res="' + rid + '">' + IC(r.icon) + r.name + '</button>'; }).join('') + '</div></div>' +
       '<span class="pl-course">' + w.course + '</span></div>').join('') + '</div></div>';
-  const courses = '<div class="panel" id="coursePanel"><div class="phead">' + IC('clock') + '<h3>今日课程</h3><span class="rule"></span><span class="more">课表以教务为准 · 平台只读</span></div><div class="course-row">' +
+  const courses = '<div class="panel" id="coursePanel"><div class="phead"><h3>今日课程</h3><span class="rule"></span>' + morePill('path') + '</div><div class="course-row">' +
     TODAY.classes.map((c, i) => '<div class="ccard' + (i === 0 ? ' now' : '') + '"><div class="cc-t">' + c.time + (i === 0 ? '<span class="live">进行中</span>' : '') + '</div><b>' + c.name + '</b>' +
       '<div class="cc-m"><span>' + IC('pin') + c.room + '</span><span>' + IC('users') + c.teacher + '</span></div>' +
       '<div class="cc-f"><span class="chip ' + (c.tag === '实验课' ? 'chip-g' : c.tag === '讲座' ? 'chip-lake' : 'chip-mist') + '">' + c.tag + '</span><button class="btn btn-o btn-sm" data-course="' + i + '">' + IC('library') + '课程资源</button></div></div>').join('') + '</div></div>';
   const n7 = NODES.find(n => n.id === 'n7');
   const fromChip = f => f === '课程任务' ? 'chip-g' : f === '你自己确认' ? 'chip-gold' : 'chip-lake';
-  const tasks = '<div class="panel"><div class="phead">' + IC('check') + '<h3>待办与提醒</h3><span class="rule"></span><span class="more">' + doneN + ' / 3 已完成</span></div>' +
+  const tasks = '<div class="panel"><div class="phead"><h3>待办与提醒</h3><span class="rule"></span><span class="more">' + doneN + ' / 3 已完成</span>' + morePill('archive') + '</div>' +
     TODAY.todo.map(t => '<div class="task' + (S.done[t.id] ? ' done' : '') + '"><button class="cb" data-todo="' + t.id + '">' + IC('check') + '</button><div class="tx">' + t.text + '<small>' + t.due + '</small></div><span class="chip from ' + fromChip(t.from) + '">' + t.from + '</span></div>').join('') +
     '<div class="task letter-row"><span class="cb gold">' + IC('mail') + '</span><div class="tx"><b>' + n7.title + '</b><small>' + n7.when + ' · 一封信一件事</small></div><button class="btn btn-g btn-sm" data-letter="n7">' + IC('mail') + '查看来信</button><button class="btn btn-o btn-sm" data-letter-later>稍后</button></div>' +
     '<div class="progress"><i style="width:' + (doneN / 3 * 100) + '%"></i></div></div>';
   const hot = ['r-lib', 'r-fanya', 'r-xxt', 'r-mooc', 'r-ilab', 'r-ai-note', 'r-kimi', 'r-green'];
-  const apps = '<div class="panel"><div class="phead">' + IC('grid') + '<h3>资源与工具 · 常用</h3><span class="rule"></span><button class="btn btn-o btn-sm" data-gores>' + IC('library') + '全部资源</button></div>' +
+  const apps = '<div class="panel"><div class="phead"><h3>资源与工具</h3><span class="rule"></span>' + morePill('res') + '</div>' +
     '<div class="app-grid">' + hot.map(id => { const r = resById(id); return '<button class="app-tile" data-resuse="' + id + '" title="' + r.name + ' · ' + r.use + '"><span class="at-ic ' + kindCls(r.kind) + '">' + IC(r.icon) + '</span><span class="at-b"><b>' + r.name + '</b><span>' + r.provider + '</span></span><span class="at-go">' + IC('ext') + '</span></button>'; }).join('') + '</div>' +
     '<div class="recent" id="recentRow">' + recentChips() + '</div></div>';
   const chat = '<div class="panel wb-chat"><div class="wc-head"><img src="assets/egret.png" alt=""><div><b>小鹭学伴</b><span>问答 · 示意对话 · 未接真实模型</span></div><button class="btn btn-o btn-sm" data-page="chat">完整对话</button></div>' +
     '<div class="msgs wc-msgs" id="wbMsgs"></div>' +
     '<div class="chips-row wc-chips">' + CHAT_INTENTS.slice(0, 3).map(it => '<button data-wbchip="' + it.chip + '">' + it.chip + '</button>').join('') + '</div>' +
     '<div class="chat-input"><div class="box"><input id="wbChatInput" placeholder="问小鹭…（Enter 发送）"></div><button class="send-btn" data-wbsend>' + IC('send') + '</button></div></div>';
-  const study = '<div class="panel"><div class="phead">' + IC('trend') + '<h3>我的学情</h3><span class="rule"></span><span class="more">演示口径</span></div>' +
+  const study = '<div class="panel"><div class="phead"><h3>我的学情</h3><span class="rule"></span><span class="more">演示口径</span>' + morePill('archive') + '</div>' +
     '<div class="mini-stats"><div><b>6</b><span>已修学分</span></div><div><b>' + STU.gpa + '</b><span>GPA</span></div><div><b>' + STUDY_WEEK.hours + '</b><span>本周学习 h</span></div><div><b id="useCount">' + S.resUse.length + '</b><span>资源使用次</span></div></div>' +
     '<div class="prog-cap"><span>毕业进度</span><b>' + Math.round(6 / 148 * 100) + '%</b></div><div class="progress"><i style="width:' + (6 / 148 * 100) + '%"></i></div>' +
     '<h4 class="jd-h">薄弱知识点 · 按练习与测验</h4>' + WEAK.map((w, i) => '<div class="weak-row"><span class="wk-n">' + (i + 1) + '</span><div class="wk-b"><b>' + w.name + '</b><span>' + w.course + '</span></div><span class="chip ' + (w.rate < 55 ? 'chip-clay' : 'chip-gold') + '">掌握 ' + w.rate + '%</span></div>').join('') +
     '<div class="wz-note" style="margin-top:12px">' + IC('spark') + '<span>建议本周先补「实验报告读数与单位规范」：方案第 1 步 25 分钟可完成，完成后在档案写一条记录，我再核对下一步。</span></div>' +
     '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-o btn-sm" data-page="path">' + IC('route') + '看三年路径</button><button class="btn btn-o btn-sm" data-page="archive">' + IC('idcard') + '看成长档案</button></div></div>';
-  const nodes = '<div class="panel"><div class="phead">' + IC('flag') + '<h3>临近节点</h3><span class="rule"></span><span class="more">一封信一件事</span></div>' +
+  const nodes = '<div class="panel"><div class="phead"><h3>临近节点</h3><span class="rule"></span><span class="more">一封信一件事</span><button class="more-pill" data-nodeall>查看更多' + IC('arrow') + '</button></div>' +
     [NODES[6], NODES[7], NODES[8]].map(n => '<button class="node-row" data-letter="' + n.id + '"><span class="dt' + (n.state === 'now' ? ' now' : '') + '">' + n.m.split(' · ')[0] + '</span><div><b>' + n.label + '</b><span>' + n.when + '</span></div>' + IC('arrow') + '</button>').join('') + '</div>';
   const picks = [NEWS[0], NEWS[1], ACTIVITIES[1]];
-  const feed = '<div class="panel"><div class="phead">' + IC('bell') + '<h3>产业与校园 · 推荐</h3><span class="rule"></span><span class="more">审核后发布</span></div>' +
+  const feed = '<div class="panel"><div class="phead"><h3>产业与校园</h3><span class="rule"></span><span class="more">审核后发布</span>' + morePill('res') + '</div>' +
     picks.map(f => '<div class="feed-item"><b>' + f.title + '</b><div class="fm"><span class="chip ' + (f.place ? 'chip-g' : 'chip-lake') + '">' + f.tag + '</span><span>' + IC('info') + f.source + '</span><span>' + IC('clock') + f.date + '</span></div></div>').join('') +
     '<button class="btn btn-o btn-sm" data-gores style="margin-top:10px">' + IC('library') + '全部资讯与活动</button></div>';
   setTimeout(() => renderMsgs('#wbMsgs', 6), 0);
@@ -257,6 +258,13 @@ function courseDrawer(i) {
       (rel.length ? rel.map(r => '<div class="use-row"><span class="at-ic ' + kindCls(r.kind) + '">' + IC(r.icon) + '</span><div class="ur-b"><b>' + r.name + '</b><span>' + r.provider + ' · ' + r.use + '</span></div><button class="btn btn-o btn-sm" data-res="' + r.id + '">详情</button><button class="btn btn-p btn-sm" data-resuse="' + r.id + '">' + IC('ext') + '去使用</button></div>').join('') : '<p class="muted">本节课暂无挂接资源，可在资源中心按课程检索。</p>') +
       '<div class="wz-note" style="margin-top:14px">' + IC('info') + '<span>课表与成绩以教务系统为准，平台只读；资源使用会记入成长档案「资源足迹」。</span></div>',
     foot: '<button class="btn btn-o" data-dclose>关闭</button><button class="btn btn-p" data-gores>' + IC('library') + '去资源中心</button>' });
+}
+function nodesDrawer() {
+  const st = { done: ['已推送', 'chip-mist'], now: ['进行中', 'chip-g'], next: ['待触发', 'chip-lake'] };
+  openDrawer({ icon: 'flag', title: '全部服务节点', sub: '一封信一件事 · 三年共 ' + NODES.length + ' 个节点',
+    body: NODES.map(n => '<button class="node-row" data-letter="' + n.id + '"><span class="dt' + (n.state === 'now' ? ' now' : '') + '">' + n.m.split(' · ')[0] + '</span><div><b>' + n.label + '</b><span>' + n.m.split(' · ')[1] + ' · ' + n.when + '</span></div><span class="chip ' + st[n.state][1] + '">' + st[n.state][0] + '</span>' + IC('arrow') + '</button>').join('') +
+      '<div class="wz-note" style="margin-top:12px">' + IC('info') + '<span>点开任一节点可读这封信。每日最多 1 条提醒，可随时推迟；「待对接」节点在数据接通前降级为课程提醒。</span></div>',
+    foot: '<button class="btn btn-o" data-dclose>关闭</button>' });
 }
 
 /* ---------- 三年路径 ---------- */
@@ -311,7 +319,7 @@ function buildTrail() {
 }
 function buildPath() {
   const j = job(), p = jp();
-  const map = '<div class="panel map-panel"><div class="phead map-head">' + IC('route') + '<h3>三年课程地图</h3>' +
+  const map = '<div class="panel map-panel"><div class="phead map-head"><h3>三年课程地图</h3>' +
     '<span class="target-mini">' + IC('briefcase') + '<b>' + j.name + '</b></span>' +
     '<button class="btn btn-o btn-sm" data-jobmodal>' + IC('swap') + '换岗位</button>' +
     '<span class="rule"></span><div class="legend"><span><i></i>学校规定</span><span><i class="dash"></i>自主发展</span><span><i class="stone"></i>学期站点</span></div></div>' +
@@ -321,14 +329,14 @@ function buildPath() {
     const st = s.cur ? '<span class="chip chip-g">在修</span>' : s.fork ? '<span class="chip chip-gold">岔口</span>' : '<span class="chip chip-mist">未开始</span>';
     return '<tr><td><span class="sem-num' + (s.cur ? ' cur' : '') + '">' + s.id + '</span></td><td><b>第' + s.id + '学期 · ' + s.title + '</b><span class="sm">' + s.summary + '</span></td><td>' + s.courses.length + ' 门 · ' + cred + ' 学分</td><td style="max-width:250px">' + p.focus[s.id] + '</td><td>' + st + '</td><td><button class="btn btn-o btn-sm" data-sem="' + s.id + '">' + IC('eye') + '详情</button></td></tr>';
   }).join('');
-  const table = '<div class="panel"><div class="phead">' + IC('book') + '<h3>学期明细</h3><span class="rule"></span><span class="more">本学期重点按「' + p.route + '」给出</span></div><table class="sem-table"><thead><tr><th>学期</th><th>主题</th><th>课程 / 学分</th><th>本学期重点</th><th>状态</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  const table = '<div class="panel"><div class="phead"><h3>学期明细</h3><span class="rule"></span><span class="more">本学期重点按「' + p.route + '」给出</span></div><table class="sem-table"><thead><tr><th>学期</th><th>主题</th><th>课程 / 学分</th><th>本学期重点</th><th>状态</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   const bar = PROGRAM.parts.map(pt => '<i style="width:' + (pt.value / PROGRAM.credits * 100) + '%;background:' + pt.color + '" title="' + pt.name + ' ' + pt.value + '"></i>').join('');
   const legend = PROGRAM.parts.map(pt => '<span><i style="background:' + pt.color + '"></i>' + pt.name + ' ' + pt.value + '</span>').join('');
   const extra = PROGRAM.extra.map(e => '<div class="condrow"><b>' + e.name + '</b><span class="chip ' + (e.state === '进行中' ? 'chip-g' : e.state === '待对接' ? 'chip-lake' : 'chip-mist') + '">' + e.state + '</span><span class="need">' + e.need + '</span></div>').join('');
-  const credits = '<div class="panel"><div class="phead">' + IC('award') + '<h3>学分与毕业条件</h3><span class="rule"></span></div><div style="display:flex;align-items:baseline;gap:10px"><span class="cred-big">148</span><span class="muted">毕业要求学分 · 已修 6 · 在修 11</span></div><div class="cred-bar">' + bar + '</div><div class="cred-legend">' + legend + '</div><div style="margin-top:12px">' + extra + '</div><button class="btn btn-o btn-sm" data-cond style="margin-top:12px">' + IC('clipboard') + '毕业核对清单</button></div>';
+  const credits = '<div class="panel"><div class="phead"><h3>学分与毕业条件</h3><span class="rule"></span></div><div style="display:flex;align-items:baseline;gap:10px"><span class="cred-big">148</span><span class="muted">毕业要求学分 · 已修 6 · 在修 11</span></div><div class="cred-bar">' + bar + '</div><div class="cred-legend">' + legend + '</div><div style="margin-top:12px">' + extra + '</div><button class="btn btn-o btn-sm" data-cond style="margin-top:12px">' + IC('clipboard') + '毕业核对清单</button></div>';
   const plan = JOB_PLANS[S.job];
   const branch = (icon, title, list) => '<div class="branch"><h4>' + IC(icon) + title + '</h4>' + list.map(b => '<div class="bitem"><b>' + b.name + '</b><span>' + b.evidence + '</span><span class="tag ' + (b.state === '进行中' ? 'ok' : b.state === '待对接' ? 'info' : '') + '" style="margin-top:4px"><i></i>' + b.state + '</span></div>').join('') + '</div>';
-  const branches = '<div class="panel"><div class="phead">' + IC('target') + '<h3>三条支线 · 按当前岗位</h3><span class="rule"></span><span class="more">认定以学院 / 企业为准</span></div><div class="branch-grid">' + branch('award', '证书', plan.cert) + branch('target', '竞赛', plan.race) + branch('briefcase', '实践', plan.practice) + '</div></div>';
+  const branches = '<div class="panel"><div class="phead"><h3>三条支线 · 按当前岗位</h3><span class="rule"></span><span class="more">认定以学院 / 企业为准</span></div><div class="branch-grid">' + branch('award', '证书', plan.cert) + branch('target', '竞赛', plan.race) + branch('briefcase', '实践', plan.practice) + '</div></div>';
   return map + table + '<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)">' + credits + branches + '</div>';
 }
 
@@ -404,7 +412,8 @@ document.addEventListener('click', e => {
   if (el = hit('[data-todo]')) { S.done[el.dataset.todo] = !S.done[el.dataset.todo]; save(); return go('today'); }
   if (el = hit('[data-feed]')) { S.feed = el.dataset.feed; save(); return go('res'); }
   if (el = hit('[data-scroll]')) { const tgt = $(el.dataset.scroll); if (tgt) tgt.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-  if (el = hit('[data-letter]')) return openLetter(NODES.find(n => n.id === el.dataset.letter));
+  if (hit('[data-nodeall]')) return nodesDrawer();
+  if (el = hit('[data-letter]')) { closeDrawer(); return openLetter(NODES.find(n => n.id === el.dataset.letter)); }
   if (hit('[data-letter-later]')) { S.letterSeen = true; save(); closeModal(); return toast('已推迟，今天不再打扰', 'clock'); }
   if (el = hit('[data-letter-act]')) { S.letterSeen = true; save(); closeModal(); return go(el.dataset.letterAct); }
   if (hit('[data-jobmodal]')) return jobModal();

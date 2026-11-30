@@ -1,12 +1,22 @@
 /* 湖职·一鹭同行 PC 汇报优化版 v2 — 西塞山径 · 湖畔书院 */
+/* v7 字体统一（对齐 Figma）：正文 Alibaba PuHuiTi 3.0 / 标题 Source Han Serif CN
+   本地子集 woff2（按全站用字裁剪，在线离线均可用；未收录字自动回退系统字体） */
+@font-face{font-family:'Alibaba PuHuiTi 3.0';font-style:normal;font-weight:400;font-display:swap;src:url('assets/fonts/puhuiti3-400.woff2') format('woff2')}
+@font-face{font-family:'Alibaba PuHuiTi 3.0';font-style:normal;font-weight:500;font-display:swap;src:url('assets/fonts/puhuiti3-500.woff2') format('woff2')}
+@font-face{font-family:'Alibaba PuHuiTi 3.0';font-style:normal;font-weight:600;font-display:swap;src:url('assets/fonts/puhuiti3-600.woff2') format('woff2')}
+@font-face{font-family:'Alibaba PuHuiTi 3.0';font-style:normal;font-weight:700;font-display:swap;src:url('assets/fonts/puhuiti3-700.woff2') format('woff2')}
+@font-face{font-family:'Alibaba PuHuiTi 3.0';font-style:normal;font-weight:900;font-display:swap;src:url('assets/fonts/puhuiti3-900.woff2') format('woff2')}
+@font-face{font-family:'Source Han Serif CN';font-style:normal;font-weight:400;font-display:swap;src:url('assets/fonts/source-han-serif-sc-400.woff2') format('woff2')}
+@font-face{font-family:'Source Han Serif CN';font-style:normal;font-weight:700;font-display:swap;src:url('assets/fonts/source-han-serif-sc-700.woff2') format('woff2')}
+@font-face{font-family:'Source Han Serif CN';font-style:normal;font-weight:900;font-display:swap;src:url('assets/fonts/source-han-serif-sc-900.woff2') format('woff2')}
 :root{
   --ink:#0c1f1a; --ink2:#122b24; --pine:#166349; --moss:#5d8a6a; --fern:#9dc0a4;
   --paper:#f5f3ea; --surface:#fffdf6; --line:#e3ddcb; --line2:#d3ccb6;
   --gold:#c19a3d; --gold2:#a8842e; --goldbg:#f6eeda;
   --lake:#2f6f7e; --lakebg:#e3edee; --clay:#a8402f; --claybg:#f3e2dc;
   --mist:#7d948a; --txt:#22312b; --sub:#5f6f66; --faint:#93a198;
-  --serif:"Songti SC","Noto Serif SC","STSong",serif;
-  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --serif:"Source Han Serif CN","Songti SC","STSong",serif;
+  --sans:"Alibaba PuHuiTi 3.0","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   --sh:0 1px 2px rgba(12,31,26,.05),0 8px 24px -12px rgba(12,31,26,.14);
   --sh2:0 24px 64px -24px rgba(12,31,26,.35);
   --topo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cg fill='none' stroke='%23c19a3d' stroke-opacity='.10'%3E%3Cpath d='M-20 60c60-30 120 30 180 0s100-20 140 10'/%3E%3Cpath d='M-20 100c60-30 120 30 180 0s100-20 140 10'/%3E%3Cpath d='M-20 140c60-30 120 30 180 0s100-20 140 10'/%3E%3Cpath d='M-20 180c60-30 120 30 180 0s100-20 140 10'/%3E%3Cpath d='M-20 220c60-30 120 30 180 0s100-20 140 10'/%3E%3C/g%3E%3C/svg%3E");
@@ -118,10 +128,13 @@ input,textarea,select{font-family:var(--sans);font-size:14px;color:var(--txt)}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);padding:18px 20px;margin-bottom:16px}
 .phead{display:flex;align-items:center;gap:9px;margin-bottom:14px}
 .phead .icon{width:18px;height:18px;color:var(--pine)}
-.phead h3{font-family:var(--serif);font-size:15.5px;letter-spacing:.03em}
+.phead h3{font-family:var(--serif);font-weight:900;font-size:17px;letter-spacing:.03em}
 .phead .rule{flex:1;height:1px;background:var(--line)}
 .phead .more{font-size:11.5px;color:var(--mist);display:flex;align-items:center;gap:4px}
 .phead .more:hover{color:var(--pine)}
+.more-pill{display:flex;align-items:center;gap:6px;flex:none;background:var(--paper);border:1px solid var(--line);border-radius:40px;padding:7px 13px;font-size:12px;color:#61806e;transition:.18s}
+.more-pill .icon{width:12px;height:12px}
+.more-pill:hover{border-color:var(--moss);color:var(--pine);background:var(--surface)}
 .btn{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:8px 16px;border-radius:10px;transition:.18s;border:1px solid transparent}
 .btn .icon{width:15px;height:15px}
 .btn-p{background:var(--pine);color:#f5f1e2}
@@ -546,7 +559,7 @@ input,textarea,select{font-family:var(--sans);font-size:14px;color:var(--txt)}
 .wh-l .date{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .wh-l .date .chip{background:rgba(255,253,246,.08);border-color:rgba(233,228,210,.18);color:#cfd8cd}
 .wh-l .date .icon{color:var(--gold)}
-.wh-l h2{font-family:var(--serif);font-size:26px;letter-spacing:.05em;color:#f5f1e2;margin-bottom:5px}
+.wh-l h2{font-family:var(--sans);font-weight:700;font-size:26px;letter-spacing:.02em;color:#f5f1e2;margin-bottom:5px}
 .wh-l p{font-size:13px;color:#b9c6bc;max-width:660px}
 .wh-l p b{color:var(--gold);font-weight:600}
 .wh-l .tri{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
@@ -653,6 +666,11 @@ input,textarea,select{font-family:var(--sans);font-size:14px;color:var(--txt)}
 button.node-row{width:100%;text-align:left;transition:.15s;border-radius:8px}
 button.node-row:hover{background:var(--paper)}
 button.node-row:hover .icon{color:var(--moss)}
+.drawer .node-row .chip{display:inline-flex;flex:none;margin-left:auto;font-size:10.5px}
+.drawer .node-row .chip-g{color:var(--pine)}
+.drawer .node-row .chip-lake{color:var(--lake)}
+.drawer .node-row .chip-mist{color:var(--mist)}
+.drawer .node-row .icon{margin-left:0}
 /* 资源行（抽屉 / 足迹通用） */
 .use-row{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px dashed var(--line)}
 .use-row:last-child{border:none}

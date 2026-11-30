@@ -16,6 +16,11 @@ egret = b64('assets/egret.png')
 logo = b64('assets/product-logo.png')
 taihu = 'data:image/jpeg;base64,' + base64.b64encode((ROOT / 'assets/taihu.jpg').read_bytes()).decode()
 
+# v7 字体内联：本地子集 woff2 → data URI，单文件离线也是 Figma 同款字体
+for f in sorted((ROOT / 'assets/fonts').glob('*.woff2')):
+    uri = 'data:font/woff2;base64,' + base64.b64encode(f.read_bytes()).decode()
+    css = css.replace('assets/fonts/' + f.name, uri)
+
 html = html.replace('<link rel="stylesheet" href="app.css">', '<style>\n' + css + '\n</style>')
 html = html.replace('<script src="data.js"></script>', '<script>\n' + data + '\n</script>')
 html = html.replace('<script src="app.js"></script>', '<script>\n' + app + '\n</script>')
