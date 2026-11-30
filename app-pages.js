@@ -377,7 +377,7 @@ function buildChat() {
       '<div class="xs-data">' +
       '<button class="xd-clay" data-xlpill="' + XUEBAN_SKILLS[0].prompt + '"><span class="xd-ic">' + IC('check') + '</span><span class="xd-b"><small>学习通 · 电工与电子技术</small><b>实验二 缺交</b></span><span class="xd-v">截止 12-04</span></button>' +
       '<button class="xd-gold" data-xlpill="' + XUEBAN_SKILLS[1].prompt + '"><span class="xd-ic">' + IC('trend') + '</span><span class="xd-b"><small>课程考核构成 · 实验 30%</small><b>补交可回补平时分</b></span><span class="xd-v">+12.8 分</span></button>' +
-      '<button class="xd-lake" data-xlpill="我借的《电路分析基础》什么时候应还"><span class="xd-ic">' + IC('book') + '</span><span class="xd-b"><small>图书馆 · 我的借阅 · 第 2 版</small><b>电路分析基础</b></span><span class="xd-v">12-12 应还</span></button>' +
+      '<button class="xd-lake" data-xlpill="我借的《电路分析基础》什么时候应还"><span class="xd-ic">' + IC('book') + '</span><span class="xd-b"><small>图书馆 · 我的借阅</small><b>电路分析基础</b></span><span class="xd-v">12-12 应还</span></button>' +
       '</div>' +
       '<div class="xs-src"><span>对话依据</span>' +
       ['学习通 · 提交记录', '教务 · 考核构成', '图书馆 · 借阅馆藏', '资源中心 · 课程挂接'].map(s => '<span class="chip chip-mist">' + IC('lock') + s + '</span>').join('') +
