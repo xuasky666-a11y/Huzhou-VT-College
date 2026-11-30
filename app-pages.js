@@ -250,37 +250,142 @@ function refreshResBits() {
   const st = $('#resUseStat'); if (st) st.textContent = S.resUse.length;
 }
 
-/* ---------- 小鹭学伴 ---------- */
+/* ---------- 小鹭学伴 · AI 工作台 ---------- */
+const ALL_INTENTS = () => CHAT_INTENTS.concat(CHAT_INTENTS_EXTRA);
+let demo = { on: false, step: 0, auto: false, timer: null, applied: {}, snap: null };
+
+function cardHtml(kind) {
+  if (kind === 'lab') return '<div class="dc"><div class="dc-h">' + IC('check') + '学习通 · 实验提交记录<span>2026-2027-1</span></div>' +
+    LAB_RECORDS.map(r => '<div class="dc-row"><b>' + r.no + '</b><span class="dc-n">' + r.name + '</span><span class="chip ' + (r.state === '已交' ? 'chip-g' : r.state === '缺交' ? 'chip-clay' : 'chip-mist') + '">' + r.state + '</span><span class="dc-v">' + (r.score === null ? '—' : r.score + ' 分') + '</span><small>' + r.at + '</small></div>').join('') + '</div>';
+  if (kind === 'grade') return '<div class="dc"><div class="dc-h">' + IC('trend') + '平时分构成 · 电工与电子技术<span>2026-2027-1</span></div>' +
+    '<div class="dc-w">实验 30 · 作业 20 · 考勤 10 · 期末 40</div>' +
+    GRADE_PARTS.map(g => '<div class="dc-g"><span class="dc-k">' + g.k + '</span><span class="dc-bar"><i style="width:' + g.w + '%"></i></span><b>' + g.w + '%</b><small>' + g.v + '</small></div>').join('') +
+    '<div class="dc-f">' + IC('spark') + '补交实验二后按两次均分 83.5 计，平时分可回补约 <b>12.8 分</b>。</div></div>';
+  if (kind === 'lib') return '<div class="dc"><div class="dc-h">' + IC('book') + '图书馆 · 借阅与馆藏<span>11-30 查询</span></div>' +
+    LIB_LOANS.map(l => '<div class="dc-row"><b>' + IC('book') + '</b><span class="dc-n">' + l.t + '<small>' + l.call + '</small></span><span class="chip ' + (l.state === '在借' ? 'chip-gold' : 'chip-g') + '">' + l.state + '</span><small>' + l.at + '</small></div>').join('') + '</div>';
+  if (kind === 'res') return '<div class="dc"><div class="dc-h">' + IC('library') + '这节课能用的入口<span>资源中心挂接</span></div>' +
+    ['r-fanya', 'r-lib'].map(id => { const r = resById(id); return '<div class="use-row"><span class="at-ic ' + kindCls(r.kind) + '">' + IC(r.icon) + '</span><div class="ur-b"><b>' + r.name + '</b><span>' + r.provider + ' · ' + r.use + '</span></div><button class="btn btn-p btn-sm" data-resuse="' + r.id + '">' + IC('ext') + '去使用</button></div>'; }).join('') + '</div>';
+  if (kind === 'done') {
+    const planN = WEEK_PLAN.filter(w => S.planDone[w.id]).length;
+    return '<div class="dc"><div class="dc-h">' + IC('check') + '本次闭环写入<span>真实状态，可去对应页核对</span></div>' +
+      '<div class="dc-stats"><div><b>' + planN + '/5</b><span>本周方案</span></div><div><b>' + S.records.length + '</b><span>成长档案条数</span></div><div><b>12-04</b><span>实验二截止</span></div></div>' +
+      '<div class="dc-f">' + IC('info') + '记录只写事实与证据；成绩认定仍以教务 / 学院为准。</div></div>';
+  }
+  return '';
+}
+function msgHtml(m, i, compact) {
+  if (m.who === 'me') return '<div class="msg me"><div class="mava">' + esc(S.nick[0]) + '</div><div class="bub">' + esc(m.t) + '</div></div>';
+  let act = '';
+  if (m.act && typeof m.act === 'object') act = '<button class="btn btn-o btn-sm" data-page="' + m.act.page + '">' + m.act.label + IC('arrow') + '</button>';
+  else if (m.act === 'plan') act = '<button class="btn btn-g btn-sm" data-demo-act="plan"' + (demo.applied.plan ? ' disabled' : '') + '>' + IC('check') + (demo.applied.plan ? '已勾进本周方案' : '把第 1 步勾进本周方案') + '</button>';
+  else if (m.act === 'record') act = '<button class="btn btn-g btn-sm" data-demo-act="record"' + (demo.applied.record || !demo.applied.plan ? ' disabled' : '') + '>' + IC('idcard') + (demo.applied.record ? '已写入成长档案' : '写一条成长记录') + '</button>';
+  else if (m.act === 'archive') act = '<button class="btn btn-o btn-sm" data-page="archive">' + IC('idcard') + '去档案核对' + IC('arrow') + '</button>';
+  return '<div class="msg"><div class="mava">' + IC('spark') + '</div><div class="bub">' + esc(m.t) + (m.card && !compact ? cardHtml(m.card) : '') + (m.src ? '<span class="src">' + m.src + '</span>' : '') + act + '</div></div>';
+}
 function renderMsgs(sel, limit) {
   const box = $(sel || '#msgs'); if (!box) return;
   const compact = !!limit;
-  let html = compact ? '' : '<div class="msg"><div class="mava">' + IC('spark') + '</div><div class="bub">你好，我是小鹭。我现在还没接真实模型，回答以培养方案和你的档案为限。我会<b>说正在发生的事、说具体卡点、说 15 分钟能做的步骤</b>；不说空泛鼓励、不说模糊承诺、不说无法核实的事。<span class="src">示意对话 · 未接真实模型 · 试试下面的问题</span></div></div>';
+  let html = compact ? '' : '<div class="msg"><div class="mava">' + IC('spark') + '</div><div class="bub">你好，我是小鹭。我现在还没接真实模型，回答以培养方案和你的档案为限。我会<b>说正在发生的事、说具体卡点、说 15 分钟能做的步骤</b>；不说空泛鼓励、不说模糊承诺、不说无法核实的事。<span class="src">示意对话 · 未接真实模型 · 输入 / 调用技能</span></div></div>';
   let list = S.chat;
   if (compact) {
     const rev = S.chat.slice().reverse();
     const me = rev.find(m => m.who === 'me'), ai = rev.find(m => m.who === 'ai');
     list = [me, ai].filter(Boolean);
   }
-  html += list.map(m => {
-    if (m.who === 'me') return '<div class="msg me"><div class="mava">' + esc(S.nick[0]) + '</div><div class="bub">' + esc(m.t) + '</div></div>';
-    return '<div class="msg"><div class="mava">' + IC('spark') + '</div><div class="bub">' + esc(m.t) + (m.src ? '<span class="src">' + m.src + '</span>' : '') + (m.act ? '<button class="btn btn-o btn-sm" data-page="' + m.act.page + '">' + m.act.label + IC('arrow') + '</button>' : '') + '</div></div>';
-  }).join('');
+  html += list.map(m => msgHtml(m, 0, compact)).join('');
   box.innerHTML = html; box.scrollTop = box.scrollHeight;
+}
+function renderDemo() {
+  const box = $('#msgs'); if (!box) return;
+  box.innerHTML = DEMO_FLOW.slice(0, demo.step + 1).map((m, i) => msgHtml(m, i)).join('');
+  box.scrollTop = box.scrollHeight;
+}
+function paintChat() {
+  if (cur !== 'chat') return;
+  $('#page').innerHTML = buildChat();
+  setTimeout(() => { demo.on ? renderDemo() : renderMsgs(); }, 0);
 }
 function chatSend(text, sel, limit) {
   if (!text) return;
   const box = $(sel || '#msgs'); if (!box) return;
+  if (!limit) { const sp = $('#skillPop'); if (sp) sp.classList.remove('on'); }
+  S.chatStarted = true;
   S.chat.push({ who: 'me', t: text }); save(); renderMsgs(sel, limit);
   box.insertAdjacentHTML('beforeend', '<div class="msg" id="typing"><div class="mava">' + IC('spark') + '</div><div class="bub"><span class="typing"><i></i><i></i><i></i></span></div></div>');
   box.scrollTop = box.scrollHeight;
   setTimeout(() => {
-    const intent = CHAT_INTENTS.find(it => it.kw.some(k => text.includes(k)));
-    if (intent) intent.reply.forEach(r => S.chat.push({ who: 'ai', t: r.t, src: r.src, act: r.act }));
+    let intent = null, best = 0;
+    ALL_INTENTS().forEach(it => it.kw.forEach(k => { if (text.includes(k) && k.length > best) { best = k.length; intent = it; } }));
+    if (intent) intent.reply.forEach(r => S.chat.push({ who: 'ai', t: r.t, src: r.src, act: r.act, card: r.card }));
     else S.chat.push({ who: 'ai', t: CHAT_FALLBACK.t, src: CHAT_FALLBACK.src });
     save(); renderMsgs(sel, limit);
   }, 480);
 }
+function xlSend(v) {
+  if (!v) return;
+  S.chatStarted = true; save(); go('chat');
+  setTimeout(() => chatSend(v), 0);
+}
+function demoStart() {
+  demo.snap = { plan: !!S.planDone.w1 };
+  demo.on = true; demo.step = 0; demo.applied = {}; demo.auto = false; clearInterval(demo.timer);
+  S.chatStarted = true; save(); go('chat');
+  toast('流程演示开始：实验报告补交闭环', 'route');
+}
+function demoExit() { demo.on = false; demo.auto = false; clearInterval(demo.timer); go('chat'); }
+function demoReset() {
+  if (demo.snap) { S.planDone.w1 = demo.snap.plan; S.records = S.records.filter(r => r.id !== 'demo-lab'); save(); }
+  demo.step = 0; demo.applied = {}; demo.auto = false; clearInterval(demo.timer); paintChat();
+  toast('演示已重置，写入的状态已还原', 'swap');
+}
+function demoStep(d) { demo.step = Math.max(0, Math.min(DEMO_FLOW.length - 1, demo.step + d)); paintChat(); }
+function demoTick() {
+  if (!demo.on || cur !== 'chat') { clearInterval(demo.timer); demo.auto = false; return; }
+  if (demo.step < DEMO_FLOW.length - 1) { demo.step++; paintChat(); }
+  else { demo.auto = false; clearInterval(demo.timer); paintChat(); }
+}
+function demoAuto() { demo.auto = !demo.auto; clearInterval(demo.timer); if (demo.auto) demo.timer = setInterval(demoTick, 2600); paintChat(); }
+function demoAct(kind) {
+  if (kind === 'plan') { S.planDone.w1 = true; demo.applied.plan = true; save(); toast('已勾进本周方案：交掉电工实验报告第 2 次', 'check'); }
+  if (kind === 'record') {
+    if (!S.records.some(r => r.id === 'demo-lab')) S.records = [{ id: 'demo-lab', title: '核对电工实验提交记录', date: '11-30', type: '练习', text: '学习通显示实验二缺交（截止 12-04 17:00），实验一 82 分。按模板补齐读数与单位两栏后，今天课上交李工。' }].concat(S.records);
+    demo.applied.record = true; save(); toast('已写入成长档案 · 证据：学习通提交记录 11-30', 'idcard');
+  }
+  paintChat();
+}
+function skillPopHtml() {
+  return '<div class="skill-pop" id="skillPop">' + XUEBAN_SKILLS.map(s => '<button data-skillpick="' + s.prompt + '"><span class="sp-ic">' + IC(s.icon) + '</span><span class="sp-b"><b>' + s.name + '</b><small>' + s.desc + '</small></span><span class="sp-go">' + IC('arrow') + '</span></button>').join('') + '</div>';
+}
+function composerHtml(stage) {
+  const id = stage ? 'xlInput' : 'chatInput';
+  const send = stage ? 'data-xlsend' : 'data-send';
+  return '<div class="xl-composer' + (stage ? ' big' : '') + '"><div class="xc-box">' +
+    '<button class="xc-skill" data-skillmenu title="输入 / 也可调用技能">' + IC('spark') + '<span>/ 技能</span></button>' +
+    '<input id="' + id + '" placeholder="今天需要小鹭帮你做什么？输入 / 调用更多技能">' +
+    '<button class="send-btn" ' + send + '>' + IC('send') + '</button></div>' +
+    '<div class="xc-foot"><span>' + IC('shield') + '示意对话 · 未接真实模型 · 数据为演示口径</span>' +
+    (stage ? '<button class="btn btn-g btn-sm" data-demostart>' + IC('route') + '流程演示 · 实验报告补交闭环</button>' : '<button class="btn btn-o btn-sm" data-demostart>' + IC('route') + '流程演示</button>') +
+    '</div>' + skillPopHtml() + '</div>';
+}
 function buildChat() {
+  if (!S.chatStarted && !demo.on) {
+    const pill = s => '<button class="xs-pill" data-xlpill="' + s.prompt + '">' + IC(s.icon) + '<span>' + s.prompt + '</span></button>';
+    return '<div class="xl-stage"><i class="xa a1"></i><i class="xa a2"></i><i class="xa a3"></i>' +
+      '<div class="xs-hi">Hi，我是 <em>小鹭</em></div>' +
+      '<div class="xs-tag">说事实 · 说卡点 · 说一步就能做的事</div>' +
+      '<div class="xs-ip"><i class="ring r1"></i><i class="ring r2"></i><img src="assets/egret.png" alt="小鹭"></div>' +
+      '<div class="xs-data">' +
+      '<button class="xd-clay" data-xlpill="' + XUEBAN_SKILLS[0].prompt + '"><span class="xd-ic">' + IC('check') + '</span><span class="xd-b"><small>学习通 · 电工与电子技术</small><b>实验二 缺交</b></span><span class="xd-v">截止 12-04</span></button>' +
+      '<button class="xd-gold" data-xlpill="' + XUEBAN_SKILLS[1].prompt + '"><span class="xd-ic">' + IC('trend') + '</span><span class="xd-b"><small>课程考核构成 · 实验 30%</small><b>补交可回补平时分</b></span><span class="xd-v">+12.8 分</span></button>' +
+      '<button class="xd-lake" data-xlpill="我借的《电路分析基础》什么时候应还"><span class="xd-ic">' + IC('book') + '</span><span class="xd-b"><small>图书馆 · 我的借阅 · 第 2 版</small><b>电路分析基础</b></span><span class="xd-v">12-12 应还</span></button>' +
+      '</div>' +
+      '<div class="xs-src"><span>对话依据</span>' +
+      ['学习通 · 提交记录', '教务 · 考核构成', '图书馆 · 借阅馆藏', '资源中心 · 课程挂接'].map(s => '<span class="chip chip-mist">' + IC('lock') + s + '</span>').join('') +
+      '<em>演示口径 · 接通后以平台实时数据为准</em></div>' +
+      '<div class="xs-pills left">' + XUEBAN_SKILLS.slice(0, 3).map(pill).join('') + '</div>' +
+      '<div class="xs-pills right">' + XUEBAN_SKILLS.slice(3).map(pill).join('') + '</div>' +
+      '<div class="xs-mid">' + composerHtml(true) + '</div></div>';
+  }
   const groups = [['本人自述', 'edit', false], ['学校记录', 'lock', true], ['AI 建议', 'spark', false], ['教师反馈', 'mail', true]];
   const mem = groups.map(g => {
     const items = S.memory.filter(m => m.from === g[0]);
@@ -288,14 +393,21 @@ function buildChat() {
     return '<div class="mem-group"><h5>' + IC(g[1]) + g[0] + (g[2] ? '<span class="lock">' + IC('lock') + '只读</span>' : '') + '</h5>' +
       items.map(m => '<div class="mem-item"><p>' + esc(m.text) + '</p><time>' + m.time + '</time>' + (g[2] ? '' : '<button class="del" data-delmem="' + m.id + '">' + IC('trash') + '</button>') + '</div>').join('') + '</div>';
   }).join('');
-  const chat = '<div class="panel chat-panel"><div class="chat-head"><div class="mi">' + IC('spark') + '</div><div><b>小鹭学伴</b><span>你的问答与记忆</span></div><span class="chip chip-gold">' + IC('info') + '示意对话 · 未接真实模型</span></div>' +
-    '<div class="msgs" id="msgs"></div>' +
-    '<div class="chips-row">' + CHAT_INTENTS.map(it => '<button data-chip="' + it.chip + '">' + it.chip + '</button>').join('') + '</div>' +
-    '<div class="chat-input"><div class="box"><input id="chatInput" placeholder="问点什么…（Enter 发送）"></div><button class="send-btn" data-send>' + IC('send') + '</button></div></div>';
+  const rail = demo.on ? '<div class="demo-rail"><div class="dr-l">' + IC('route') + '<b>流程演示 · 实验报告补交闭环</b><span class="dr-step">' + (demo.step + 1) + ' / ' + DEMO_FLOW.length + '</span><span class="dr-bar"><i style="width:' + ((demo.step + 1) / DEMO_FLOW.length * 100) + '%"></i></span></div>' +
+    '<div class="dr-r"><button class="btn btn-o btn-sm" data-demoprev' + (demo.step === 0 ? ' disabled' : '') + '>' + IC('arrowl') + '上一步</button><button class="btn btn-p btn-sm" data-demonext' + (demo.step === DEMO_FLOW.length - 1 ? ' disabled' : '') + '>下一步' + IC('arrow') + '</button><button class="btn btn-o btn-sm" data-demoauto>' + IC(demo.auto ? 'pause' : 'play') + (demo.auto ? '暂停' : '自动播放') + '</button><button class="btn btn-o btn-sm" data-demoreset>' + IC('swap') + '重置</button><button class="btn btn-o btn-sm" data-demoexit>' + IC('x') + '退出演示</button></div></div>' : '';
+  const chat = '<div class="panel chat-panel"><div class="chat-head"><div class="mi">' + IC('spark') + '</div><div><b>小鹭学伴 · AI 工作台</b><span>问答 · 技能 · 流程演示</span></div><span class="chip chip-gold">' + IC('info') + '示意对话</span><button class="btn btn-o btn-sm" data-xlback>' + IC('home') + '回到工作台</button></div>' +
+    rail + '<div class="msgs" id="msgs"></div>' +
+    '<div class="chips-row">' + XUEBAN_SKILLS.map(s => '<button data-skillpick="' + s.prompt + '">' + s.name + '</button>').join('') + '</div>' +
+    composerHtml(false) + '</div>';
+  const skills = '<div class="panel"><div class="phead">' + IC('spark') + '<h3>小鹭的技能</h3><span class="rule"></span><span class="more">输入 / 调用</span></div>' +
+    XUEBAN_SKILLS.map(s => '<button class="sk-row" data-skillpick="' + s.prompt + '"><span class="at-ic k-ai">' + IC(s.icon) + '</span><span class="sk-b"><b>' + s.name + '</b><small>' + s.desc + '</small></span>' + IC('arrow') + '</button>').join('') + '</div>';
+  const data = '<div class="panel"><div class="phead">' + IC('trend') + '<h3>对话依据 · 我的数据</h3><span class="rule"></span><span class="more">演示口径</span></div>' +
+    cardHtml('lab') + cardHtml('grade') + cardHtml('lib') +
+    '<p class="muted" style="margin-top:10px">提交记录、考核构成与借阅为演示样例；接通学习通 / 教务 / 图书馆后以平台实时数据为准，缺数标「待对接」。</p></div>';
   const memory = '<div class="panel"><div class="phead">' + IC('idcard') + '<h3>小鹭记得</h3><span class="rule"></span><span class="more">按来源分组</span></div>' + mem + '<p class="muted">学校记录与教师反馈只读；本人自述与 AI 建议可删除。</p></div>';
   const boundary = '<div class="panel"><div class="boundary"><h4>' + IC('shield') + '三说三不说 · 数据边界</h4><ul><li>说正在发生的事、说具体卡点、说 15 分钟能做的步骤</li><li>不说空泛鼓励、不说模糊承诺、不说无法核实的事</li><li>成绩与认定以教务 / 学院为准；缺数显示「待对接」，不填 0</li><li>教师反馈进入记忆后学生只读，不可删改</li></ul></div></div>';
-  setTimeout(renderMsgs, 0);
-  return '<div class="chat-grid">' + chat + '<div>' + memory + boundary + '</div></div>';
+  setTimeout(() => { demo.on ? renderDemo() : renderMsgs(); }, 0);
+  return '<div class="chat-grid xl-room">' + chat + '<div class="xl-side">' + skills + data + memory + boundary + '</div></div>';
 }
 
 /* ---------- 学校端 · 就业指导教师 ---------- */
@@ -435,6 +547,23 @@ window.pageClick = function (e) {
   if (hit('[data-resclear]')) { S.resQ = ''; S.resKind = 'all'; save(); return renderResGrid(); }
   if (hit('[data-wbsend]')) { const inp = $('#wbChatInput'); if (!inp) return; const v = inp.value.trim(); inp.value = ''; return chatSend(v, '#wbMsgs', 6); }
   if (el = hit('[data-wbchip]')) return chatSend(el.dataset.wbchip, '#wbMsgs', 6);
+  /* 学伴 AI 工作台 · 舞台 / 技能 / 流程演示 */
+  if (hit('[data-xlsend]')) { const inp = $('#xlInput'); if (!inp) return; const v = inp.value.trim(); inp.value = ''; return xlSend(v); }
+  if (el = hit('[data-xlpill]')) return xlSend(el.dataset.xlpill);
+  if (el = hit('[data-skillpick]')) {
+    const p = el.dataset.skillpick;
+    if (cur === 'chat' && !demo.on) { const sp = $('#skillPop'); if (sp) sp.classList.remove('on'); return chatSend(p); }
+    return xlSend(p);
+  }
+  if (hit('[data-skillmenu]')) { const sp = $('#skillPop'); if (sp) sp.classList.toggle('on'); return; }
+  if (hit('[data-xlback]')) { S.chatStarted = false; demo.on = false; demo.auto = false; clearInterval(demo.timer); save(); return go('chat'); }
+  if (hit('[data-demostart]')) return demoStart();
+  if (hit('[data-demonext]')) return demoStep(1);
+  if (hit('[data-demoprev]')) return demoStep(-1);
+  if (hit('[data-demoauto]')) return demoAuto();
+  if (hit('[data-demoreset]')) return demoReset();
+  if (hit('[data-demoexit]')) return demoExit();
+  if (el = hit('[data-demo-act]')) return demoAct(el.dataset.demoAct);
   if (el = hit('[data-res]')) { if (el.classList.contains('res-card') && t.closest('button')) return; return resDrawer(el.dataset.res); }
   if (el = hit('[data-jobdetail]')) { if (!t.closest('button')) return jobDrawer(el.dataset.jobdetail); }
   if (el = hit('[data-filter]')) { S.filter = el.dataset.filter; save(); return go('career'); }
@@ -469,6 +598,9 @@ window.pageClick = function (e) {
 /* 资源检索：只重绘卡片栅格，保留输入焦点与滚动位置 */
 document.addEventListener('input', e => {
   if (e.target.id === 'resSearch') { S.resQ = e.target.value; save(); renderResGrid(); }
+  if (e.target.id === 'chatInput' || e.target.id === 'xlInput') {
+    const sp = $('#skillPop'); if (sp) sp.classList.toggle('on', /\/$/.test(e.target.value));
+  }
 });
 
 init();

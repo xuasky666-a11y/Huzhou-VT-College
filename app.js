@@ -49,6 +49,8 @@ const ICONS = {
   star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.8z"/>',
   ext: '<path d="M14 4h6v6"/><path d="M20 4L11 13"/><path d="M19 14v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/>',
   play: '<rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M10 9l5 3-5 3z"/>',
+  pause: '<path d="M9 5v14M15 5v14"/>',
+  arrowl: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
   cpu: '<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
   phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>'
 };
@@ -96,7 +98,7 @@ function defaultState() {
   return { nick: '林知远', ava: 'lake', job: CURRENT_JOB_DEFAULT, wizard: false, loggedIn: false, role: 'student',
     done: {}, memory: MEMORY_DEFAULT.map(m => Object.assign({}, m)), records: RECORDS_DEFAULT.map(r => Object.assign({}, r)),
     feedback: [], letterSeen: false, city: null, filter: 'all', feed: 'news',
-    planDone: {}, favRes: [], resUse: [{ id: 'r-fanya', t: '11-28' }, { id: 'r-lib', t: '11-26' }], resKind: 'all', resQ: '',
+    planDone: {}, favRes: [], resUse: [{ id: 'r-fanya', t: '11-28' }, { id: 'r-lib', t: '11-26' }], resKind: 'all', resQ: '', chatStarted: false,
     chat: [{ who: 'me', t: '这些课学来干嘛' }].concat(CHAT_INTENTS[0].reply.map(r => ({ who: 'ai', t: r.t, src: r.src, act: r.act }))),
     reviews: REVIEW_ITEMS.map(r => Object.assign({}, r)) };
 }
@@ -132,7 +134,6 @@ function enterRole(role) {
     renderSide(); syncTop(); go(NAVS[role][0].id);
     if (role === 'student') {
       if (!S.wizard) setTimeout(openWizard, 350);
-      else if (!S.letterSeen) setTimeout(() => { if (S.role === 'student' && !S.letterSeen) openLetter(NODES.find(n => n.id === 'n7')); }, 700);
     }
   }, 620);
 }
@@ -416,7 +417,6 @@ document.addEventListener('click', e => {
   if (hit('[data-wdone]')) {
     S.wizard = true; if (wz.job) S.job = wz.job; save(); closeModal(); syncTop(); go('path');
     toast('引导完成，这是你的三年路径', 'route');
-    if (!S.letterSeen) setTimeout(() => openLetter(NODES.find(n => n.id === 'n7')), 700);
     return;
   }
   if (hit('#bell')) return toast('没有新的通知', 'bell');
@@ -429,6 +429,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter') {
     if (e.target.id === 'wbChatInput' && window.chatSend) { const v = e.target.value.trim(); e.target.value = ''; chatSend(v, '#wbMsgs', 6); }
     if (e.target.id === 'chatInput' && window.chatSend) { const v = e.target.value.trim(); e.target.value = ''; chatSend(v); }
+    if (e.target.id === 'xlInput' && window.xlSend) { const v = e.target.value.trim(); e.target.value = ''; xlSend(v); }
   }
 });
 
@@ -440,7 +441,6 @@ function init() {
     renderSide(); syncTop(); go(NAVS[S.role][0].id);
     if (S.role === 'student') {
       if (!S.wizard) setTimeout(openWizard, 400);
-      else if (!S.letterSeen) setTimeout(() => { if (S.role === 'student' && !S.letterSeen) openLetter(NODES.find(n => n.id === 'n7')); }, 800);
     }
   } else renderLogin();
 }
