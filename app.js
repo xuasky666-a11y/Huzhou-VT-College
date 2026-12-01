@@ -182,6 +182,11 @@ function go(page) {
   if (!NAVS[S.role].some(n => n.id === page)) return;
   cur = page;
   $('#pageTitle').textContent = PAGES[page].t; $('#pageCrumb').textContent = PAGES[page].c;
+  /* 学生端「学习首页 / 小鹭学伴」走 Figma 1:1 还原层 */
+  if (window.D2D && S.role === 'student' && (page === 'today' || page === 'chat')) {
+    $('#page').innerHTML = ''; syncTop(); closeDrop(); D2D.render(page); return;
+  }
+  if (window.D2D) D2D.hide();
   const p = $('#page'); p.innerHTML = BUILD[page]();
   p.classList.remove('pagein'); void p.offsetWidth; p.classList.add('pagein');
   p.scrollTop = 0; syncTop(); closeDrop();
@@ -445,9 +450,12 @@ document.addEventListener('keydown', e => {
 /* ---------- 启动 ---------- */
 function init() {
   hydrateIcons();
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('d2d') === '1') { S.role = 'student'; S.loggedIn = true; S.wizard = true; }
   if (S.loggedIn) {
     $('#login').style.display = 'none'; $('#app').classList.add('on');
     renderSide(); syncTop(); go(NAVS[S.role][0].id);
+    if (qs.get('d2d') === '1' && qs.get('page')) go(qs.get('page'));
     if (S.role === 'student') {
       if (!S.wizard) setTimeout(openWizard, 400);
     }

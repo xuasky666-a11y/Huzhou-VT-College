@@ -5,7 +5,7 @@ from fontTools.ttLib import TTFont
 from fontTools.subset import Subsetter, Options
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-SRC = ['index.html', 'data.js', 'app.js', 'app-pages.js', 'app.css']
+SRC = ['index.html', 'data.js', 'app.js', 'app-pages.js', 'app.css', 'd2d.css', 'd2d-pages.js']
 chars = set()
 for f in SRC:
     with open(os.path.join(BASE, f), encoding='utf-8') as fp:
