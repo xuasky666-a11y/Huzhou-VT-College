@@ -375,7 +375,7 @@ function recordUse(id) {
 }
 function refreshResBits() {
   const rc = $('#recentRow'); if (rc) rc.innerHTML = recentChips();
-  const uc = $('#useCount'); if (uc) uc.textContent = S.resUse.length;
+  const uc = $('#useCount'); if (uc) uc.innerHTML = S.resUse.length + '<i>分</i>';
   const rr = $('#resRecent'); if (rr) rr.innerHTML = useRows(5, true);
   const fr = $('#favRow'); if (fr) fr.innerHTML = favChips();
   const ar = $('#archRecent'); if (ar) ar.innerHTML = useRows(6, false);
@@ -499,24 +499,35 @@ function composerHtml(stage) {
     (stage ? '<button class="btn btn-g btn-sm" data-demostart>' + IC('route') + '流程演示 · 实验报告补交闭环</button>' : '<button class="btn btn-o btn-sm" data-demostart>' + IC('route') + '流程演示</button>') +
     '</div>' + skillPopHtml() + '</div>';
 }
+/* v8 · 学伴舞台技能卡（对齐 Figma 15:9893） */
+const XL_SKILL_CARDS = [
+  { img: 'assets/ic-skill-1.png', t: '调停补', d: '给一个调整前后课程和时间，智能检测冲突并完成课程调换、停课补课' },
+  { img: 'assets/ic-skill-2.png', t: '教室借用', d: '给一个需要借用的教室/时间/描述你的场地要求，自动查询空闲并提交审批' },
+  { img: 'assets/ic-skill-3.png', t: '成绩录入', d: '直接上传图片/文本/给出班级学生成绩，Ai智能识别录入成绩并发布' }
+];
+function stageComposerHtml() {
+  return '<div class="v8-composer">' +
+    '<input id="xlInput" placeholder="今天需要小鹭帮你做什么？输入 / 调用更多技能">' +
+    '<div class="v8c-foot"><div class="v8c-tools">' +
+    '<button data-deepthink>' + IC('spark') + '深度思考（R1）</button>' +
+    '<button data-skillmenu>' + IC('grid') + '技能</button>' +
+    '<button data-kb>' + IC('bars') + '选择知识库</button></div>' +
+    '<div class="v8c-acts"><button class="v8c-ic" data-act-toast="演示环境 · 图片上传未接入">' + IC('image') + '</button><button class="v8c-ic" data-act-toast="演示环境 · 附件上传未接入">' + IC('attach') + '</button><button class="xs-send" id="xlSendBtn" data-xlsend>' + IC('send') + '</button></div></div>' +
+    skillPopHtml() + '</div>';
+}
 function buildChat() {
   if (!S.chatStarted && !demo.on) {
-    const pill = s => '<button class="xs-pill" data-xlpill="' + s.prompt + '">' + IC(s.icon) + '<span>' + s.prompt + '</span></button>';
-    return '<div class="xl-stage"><i class="xa a1"></i><i class="xa a2"></i><i class="xa a3"></i>' +
-      '<div class="xs-hi">Hi，我是 <em>小鹭</em></div>' +
-      '<div class="xs-tag">说事实 · 说卡点 · 说一步就能做的事</div>' +
-      '<div class="xs-ip"><i class="ring r1"></i><i class="ring r2"></i><img src="assets/egret.png" alt="小鹭"></div>' +
-      '<div class="xs-data">' +
-      '<button class="xd-clay" data-xlpill="' + XUEBAN_SKILLS[0].prompt + '"><span class="xd-ic">' + IC('check') + '</span><span class="xd-b"><small>学习通 · 电工与电子技术</small><b>实验二 缺交</b></span><span class="xd-v">截止 12-04</span></button>' +
-      '<button class="xd-gold" data-xlpill="' + XUEBAN_SKILLS[1].prompt + '"><span class="xd-ic">' + IC('trend') + '</span><span class="xd-b"><small>课程考核构成 · 实验 30%</small><b>补交可回补平时分</b></span><span class="xd-v">+12.8 分</span></button>' +
-      '<button class="xd-lake" data-xlpill="我借的《电路分析基础》什么时候应还"><span class="xd-ic">' + IC('book') + '</span><span class="xd-b"><small>图书馆 · 我的借阅</small><b>电路分析基础</b></span><span class="xd-v">12-12 应还</span></button>' +
-      '</div>' +
-      '<div class="xs-src"><span>对话依据</span>' +
-      ['学习通 · 提交记录', '教务 · 考核构成', '图书馆 · 借阅馆藏', '资源中心 · 课程挂接'].map(s => '<span class="chip chip-mist">' + IC('lock') + s + '</span>').join('') +
-      '<em>演示口径 · 接通后以平台实时数据为准</em></div>' +
-      '<div class="xs-pills left">' + XUEBAN_SKILLS.slice(0, 3).map(pill).join('') + '</div>' +
-      '<div class="xs-pills right">' + XUEBAN_SKILLS.slice(3).map(pill).join('') + '</div>' +
-      '<div class="xs-mid">' + composerHtml(true) + '</div></div>';
+    const pill = s => '<button class="xs-pill" data-xlpill="' + s + '">' + IC('chat') + '<span>' + s + '</span></button>';
+    const L = ['帮我查电工实验报告还差几次', '识别图片中的文字并整理成表格？', '实验二缺交会扣多少平时分', '电工实验二有什么配套资源'];
+    const R = ['帮我排一下本周学习方案', '在题库中创建一个AI批阅功能文件夹？', '把这次实验核对写进成长档案', '离毕业还差什么'];
+    return '<div class="xl-stage v8"><i class="xa a1"></i><i class="xa a2"></i><i class="xa a3"></i>' +
+      '<div class="xs-hi v8">Hi，我是智能学伴 <em>小鹭</em></div>' +
+      '<div class="xs-tag v8">说事实 · 说卡点 · 说一步就能做的事</div>' +
+      '<div class="xl-mid"><div class="xs-pills left">' + L.map(pill).join('') + '</div>' +
+      '<img class="xl-egret" src="assets/egret-3d.png" alt="小鹭">' +
+      '<div class="xs-pills right">' + R.map(pill).join('') + '</div></div>' +
+      stageComposerHtml() +
+      '<div class="xl-skills">' + XL_SKILL_CARDS.map((s, i) => '<button class="xl-skill" data-skillinfo="' + i + '"><img src="' + s.img + '" alt=""><span class="xl-skill-b"><b>' + s.t + '</b><p>' + s.d + '</p></span>' + IC('arrow') + '</button>').join('') + '</div></div>';
   }
   const groups = [['本人自述', 'edit', false], ['学校记录', 'lock', true], ['AI 建议', 'spark', false], ['教师反馈', 'mail', true]];
   const mem = groups.map(g => {
@@ -652,6 +663,7 @@ function buildAreview() {
 }
 
 /* ---------- 页面级事件 ---------- */
+function rerenderToday() { const p = $('#page'); const sc = p.scrollTop; p.innerHTML = buildToday(); p.scrollTop = sc; }
 window.pageClick = function (e) {
   const t = e.target; let el;
   const hit = sel => t.closest(sel);
@@ -677,8 +689,31 @@ window.pageClick = function (e) {
   if (el = hit('[data-reskind]')) { S.resKind = el.dataset.reskind; save(); return renderResGrid(); }
   if (el = hit('[data-rescourse]')) { S.resQ = S.resQ === el.dataset.rescourse ? '' : el.dataset.rescourse; S.resKind = 'all'; save(); return renderResGrid(); }
   if (hit('[data-resclear]')) { S.resQ = ''; S.resKind = 'all'; save(); return renderResGrid(); }
-  if (hit('[data-wbsend]')) { const inp = $('#wbChatInput'); if (!inp) return; const v = inp.value.trim(); inp.value = ''; return chatSend(v, '#wbMsgs', 6); }
-  if (el = hit('[data-wbchip]')) return chatSend(el.dataset.wbchip, '#wbMsgs', 6);
+  if (hit('[data-wbsend]')) { const inp = $('#wbChatInput'); if (!inp) return; const v = inp.value.trim(); inp.value = ''; return xlSend(v); }
+  if (el = hit('[data-wbchip]')) return xlSend(el.dataset.wbchip);
+  /* v8 首页 · 忽略 / 去学习（原地重绘，保留滚动位置） */
+  if (el = hit('[data-planskip]')) {
+    const id = el.dataset.planskip, w = WEEK_PLAN.find(x => x.id === id);
+    S.planDone[id] = !S.planDone[id]; save();
+    toast(S.planDone[id] ? '已忽略：' + w.t : '已恢复：' + w.t, 'check');
+    return rerenderToday();
+  }
+  if (el = hit('[data-plango]')) { const w = WEEK_PLAN.find(x => x.id === el.dataset.plango); return resDrawer(w.res[0]); }
+  if (el = hit('[data-todoskip]')) {
+    const id = el.dataset.todoskip;
+    S.done[id] = !S.done[id]; save();
+    toast(S.done[id] ? '已忽略，今天不再提醒' : '已恢复待办', 'check');
+    return rerenderToday();
+  }
+  if (hit('[data-todogo]')) { const tgt = $('#planPanel'); if (tgt) tgt.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  if (el = hit('[data-skillinfo]')) {
+    const s = XL_SKILL_CARDS[+el.dataset.skillinfo];
+    return openModal({ size: 'S', icon: 'spark', tone: 'gold', title: s.t, sub: '小鹭技能 · 演示说明',
+      body: '<p style="font-size:13.5px;line-height:1.8">' + s.d + '</p><div class="wz-note" style="margin-top:12px">' + IC('info') + '<span>该技能面向教务与教师场景，演示环境暂未接入真实流程；接通后按学校审批与发布规范执行。</span></div>',
+      foot: '<button class="btn btn-o" data-mclose>知道了</button>' });
+  }
+  if (el = hit('[data-deepthink]')) { el.classList.toggle('on'); return toast(el.classList.contains('on') ? '已开启深度思考（演示）' : '已关闭深度思考', 'spark'); }
+  if (hit('[data-kb]')) return toast('演示环境 · 知识库选择未接入', 'info');
   /* 学伴 AI 工作台 · 舞台 / 技能 / 流程演示 */
   if (hit('[data-xlsend]')) { const inp = $('#xlInput'); if (!inp) return; const v = inp.value.trim(); inp.value = ''; return xlSend(v); }
   if (el = hit('[data-xlpill]')) return xlSend(el.dataset.xlpill);
@@ -752,6 +787,7 @@ document.addEventListener('input', e => {
   if (e.target.id === 'resSearch') { S.resQ = e.target.value; save(); renderResGrid(); }
   if (e.target.id === 'chatInput' || e.target.id === 'xlInput') {
     const sp = $('#skillPop'); if (sp) sp.classList.toggle('on', /\/$/.test(e.target.value));
+    const sb = $('#xlSendBtn'); if (sb) sb.classList.toggle('on', !!e.target.value.trim());
   }
 });
 /* 档案学期切换 */

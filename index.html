@@ -17,10 +17,7 @@
 <!-- 应用壳 -->
 <div id="app">
   <aside class="side">
-    <div class="brand">
-      <div class="logo"><img src="assets/product-logo.png" alt="湖职一鹭同行"></div>
-      <div><b>一鹭同行</b><span>湖职 · 学生成长服务</span></div>
-    </div>
+    <div class="brand"><img src="assets/wordmark.png" alt="湖州职业技术学院"></div>
     <nav class="navs" id="navs"></nav>
     <div class="foot">
       <div class="term" id="sideTerm"></div>
@@ -28,18 +25,20 @@
     </div>
   </aside>
   <div class="main">
-    <header class="top">
-      <div><h1 id="pageTitle"></h1><div class="crumb" id="pageCrumb"></div></div>
-      <div class="sp"></div>
-      <button class="bell" id="bell" title="通知"><span class="icon" data-ic="bell"></span><i></i></button>
-      <button class="ava-btn" id="avaBtn">
-        <span class="ava" id="topAva"></span>
-        <span><b id="topName"></b><span id="topSub"></span></span>
-        <span class="icon" data-ic="chev"></span>
-      </button>
-      <div id="drop"></div>
-    </header>
-    <main class="page" id="page"></main>
+    <div class="mainwrap">
+      <header class="top">
+        <h1 id="pageTitle"></h1><span class="crumb" id="pageCrumb"></span>
+        <div class="sp"></div>
+        <button class="bell" id="bell" title="通知"><span class="icon" data-ic="bell"></span><i></i></button>
+        <button class="ava-btn" id="avaBtn">
+          <span class="ava" id="topAva"></span>
+          <b id="topName"></b>
+          <span class="icon" data-ic="chev"></span>
+        </button>
+        <div id="drop"></div>
+      </header>
+      <main class="page" id="page"></main>
+    </div>
   </div>
 </div>
 
