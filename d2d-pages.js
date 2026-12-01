@@ -25,7 +25,12 @@
     chatname: ['linear-gradient(90deg,rgba(0,154,68,.5),rgba(245,127,24,.5))', 'rgba(0,0,0,.7)'],
     xiaolu: ['linear-gradient(60deg,#009A44 39.58%,#FFB300 120.24%)', 'rgba(0,0,0,.2)'],
     navon: ['#009A44', 'rgba(255,255,255,.96)'],
-    navoff: ['#009A44', 'rgba(255,255,255,.8)']
+    navoff: ['#009A44', 'rgba(255,255,255,.8)'],
+    /* 成长档案 34:3602 文字双层真值（_d2d/arch-textfills-1/2.txt，渐变层 opacity 已烘进 alpha） */
+    anav: ['rgba(0,154,68,.5)', 'rgba(0,0,0,.7)'],
+    abody: ['rgba(0,154,68,.5)', 'rgba(0,0,0,.5)'],
+    abadge: ['rgba(0,154,68,.2)', 'rgba(0,0,0,.3)'],
+    abadgeon: ['rgba(0,154,68,.2)', 'rgba(255,255,255,1)']
   };
 
   /* ---------- fills 双层合成（Figma 同一字形覆盖掩膜内叠 fills，非两份字形叠印） ----------
@@ -161,21 +166,146 @@
     ['res', '资源中心', 'res'], ['archive', '成长档案', 'archive'], ['chat', '小鹭学伴', 'chat']
   ];
 
+  /* 页面元信息：顶栏大标题 / 副标 / 设计稿高（capture 截图用设计高，运行时用视口高） */
+  var META = {
+    today: { t: '学习首页', c: '学习工作台', H: 1811 },
+    path: { t: '三年路径', c: '课程地图与目标岗位', H: 980 },
+    career: { t: '岗位地图', c: '环太湖机会与匹配度', H: 980 },
+    res: { t: '资源中心', c: '超星资源与学习工具', H: 980 },
+    archive: { t: '成长档案', c: '六维档案袋与毕业核对', H: 980 },
+    chat: { t: '小鹭学伴', c: '问答与记忆', H: 980 }
+  };
+  var CAP = location.search.indexOf('capture=1') >= 0;
+  var SH = null;
+
+  /* 旧原型页物理搬迁：#page 内容宽 = 1664 − 24×2 = 1616 = .d2d-body 宽 → 零布局损伤。
+     restorePage 必须在 app.innerHTML='' 之前，否则 #page 随旧壳一起被销毁。 */
+  function restorePage() {
+    var p = document.getElementById('page');
+    if (!p) return;
+    var mw = document.querySelector('#app .mainwrap');
+    if (mw && p.parentNode !== mw) mw.appendChild(p);
+  }
+  function mountLegacy(body) {
+    var p = document.getElementById('page');
+    if (!p) return null;
+    var host = mk('div', 'd2d-legacy', '', body);
+    host.appendChild(p);
+    /* 旧原型里按 100vh 算高的块改用舞台高：舞台是等比缩放画布，视口高 ≠ 舞台高 */
+    SH.lg = host;
+    host.style.setProperty('--d2dH', SH.H + 'px');
+    return host;
+  }
+
+  /* capture 整页截图：旧原型的内滚列表按「与左列底对齐 + 整卡边界」收口。
+     既不会截断半张卡，也不会因为放开滚动而在左列下方留出大片空白。
+     运行时（非 capture）不动，仍是原型自己的内部滚动。 */
+  function capFitLists(host) {
+    var ls = host.querySelectorAll('.joblist');
+    Array.prototype.forEach.call(ls, function (jl) {
+      var panel = jl.parentElement, grid = panel && panel.parentElement;
+      if (!grid || grid.children.length < 2) return;
+      var other = grid.children[0] === panel ? grid.children[1] : grid.children[0];
+      var pr = panel.getBoundingClientRect(), jr = jl.getBoundingClientRect();
+      var avail = other.getBoundingClientRect().bottom - jr.top - (pr.bottom - jr.bottom);
+      if (avail <= 0) return;
+      var h = 0;
+      Array.prototype.forEach.call(jl.children, function (c) {
+        var b = c.getBoundingClientRect().bottom - jr.top;
+        if (b <= avail + 1) h = b;
+      });
+      if (h > 0) {
+        jl.style.setProperty('max-height', Math.ceil(h) + 'px', 'important');
+        jl.style.setProperty('overflow', 'hidden', 'important');
+      }
+    });
+  }
+
+  /* 旧原型里有图片 / 字体异步撑高的块（资源中心的封面卡最明显）：
+     首帧量到的自然高会偏小，整页截图就会截断。这里在帧后 / 字体就绪 / 图片 load 时各补量一次。 */
+  function capRefit(S, host) {
+    function once() {
+      if (!SH || SH !== S) return;
+      capFitLists(host);
+      var h = Math.ceil(host.getBoundingClientRect().height) + 103;
+      if (h !== S.H) { setH(h); document.body.style.height = S.H + 'px'; fit(); }
+    }
+    requestAnimationFrame(function () { requestAnimationFrame(once); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(once);
+    if (document.readyState !== 'complete') window.addEventListener('load', once);
+    Array.prototype.forEach.call(host.querySelectorAll('img'), function (im) {
+      if (!im.complete) { im.addEventListener('load', once); im.addEventListener('error', once); }
+    });
+  }
+
+  /* 自制滚动条（舞台语言：墨绿轨 + 苔绿拇指）。原生条隐藏以免占位挤掉 1616 内容宽。 */
+  function sbar(scroller, host, x, y, h) {
+    var tr = mk('div', 'd2d-sbar', 'left:' + x + 'px;top:' + y + 'px;height:' + h + 'px', host);
+    var th = mk('div', 'd2d-sbar-t', '', tr);
+    var st = { h: h, tr: tr, sync: sync, setH: setH };
+    function setH(nh) { st.h = nh; tr.style.height = nh + 'px'; sync(); }
+    function sync() {
+      var sh = scroller.scrollHeight, ch = scroller.clientHeight, hh = st.h;
+      if (sh <= ch + 1 || hh <= 0) { tr.style.opacity = '0'; return; }
+      tr.style.opacity = '1';
+      var tH = Math.max(28, Math.round(hh * ch / sh));
+      th.style.height = tH + 'px';
+      th.style.top = Math.round((hh - tH) * scroller.scrollTop / (sh - ch)) + 'px';
+    }
+    scroller.addEventListener('scroll', sync);
+    tr.addEventListener('pointerdown', function (e) {
+      var sh = scroller.scrollHeight, ch = scroller.clientHeight;
+      if (sh <= ch + 1) return;
+      e.preventDefault();
+      var r = tr.getBoundingClientRect(), k = r.height / st.h || 1;
+      var tH = th.offsetHeight, usable = st.h - tH;
+      function move(ev) {
+        var pos = (ev.clientY - r.top) / k - tH / 2;
+        scroller.scrollTop = Math.max(0, Math.min(1, usable > 0 ? pos / usable : 0)) * (sh - ch);
+      }
+      function up() { tr.removeEventListener('pointermove', move); tr.removeEventListener('pointerup', up); }
+      move(e);
+      try { tr.setPointerCapture(e.pointerId); } catch (err) {}
+      tr.addEventListener('pointermove', move);
+      tr.addEventListener('pointerup', up);
+    });
+    sync();
+    return st;
+  }
+
+  function setH(H) {
+    if (!SH) return;
+    SH.H = H;
+    SH.stage.style.height = H + 'px';
+    SH.tex.style.height = H + 'px';
+    SH.tex.style.backgroundSize = '260px ' + (H / 3.723076820373535).toFixed(2) + 'px';
+    SH.side.style.height = H + 'px';
+    SH.l2.style.top = (H - 96) + 'px';
+    SH.term.style.top = (H - 79) + 'px';
+    SH.scroll.style.height = (H - 24) + 'px';
+    SH.body.style.height = CAP ? '' : (H - 115) + 'px';
+    if (SH.lg) SH.lg.style.setProperty('--d2dH', H + 'px');
+    if (SH.bar) SH.bar.setH(H - 115);
+    if (SH.onH) SH.onH(H);
+  }
+
   function buildShell(page) {
-    var H = page === 'chat' ? 980 : 1811;
+    var M = META[page] || META.today;
     var app = document.getElementById('d2dApp');
+    restorePage();
     app.innerHTML = '';
     var wrap = mk('div', 'd2d-wrap', '', app);
-    var stage = mk('div', 'd2d-stage', 'height:' + H + 'px', wrap);
+    var s = Math.min(1, wrap.clientWidth / 1920);
+    var H = CAP ? M.H : Math.max(680, Math.round(window.innerHeight / s));
+    var stage = mk('div', 'd2d-stage', '', wrap);
     stage.id = 'd2dStage';
-    mk('div', 'd2d-page-tex', 'height:' + H + 'px;background-size:260px ' + (H / 3.723076820373535).toFixed(2) + 'px', stage);
+    var tex = mk('div', 'd2d-page-tex', '', stage);
 
-    /* 侧栏 */
-    var side = mk('div', 'd2d-side', 'height:' + H + 'px', stage);
+    /* 侧栏：满高固定，不随内容滚动（贯穿全部二级页，参数与首页完全一致） */
+    var side = mk('div', 'd2d-side', '', stage);
     img('wordmark', 18, 20, 188, 32, side);
-    var active = page === 'chat' ? 'chat' : 'home';
     NAVS.forEach(function (n, i) {
-      var on = n[0] === active;
+      var on = n[2] === page;
       var b = mk('div', 'd2d-nav' + (on ? ' on' : ''), 'top:' + (81 + i * 50) + 'px', side);
       b.setAttribute('data-nav', n[2]);
       img('nav-' + n[0] + (on ? '-on' : '-off'), 12, 14, 20, 20, b);
@@ -183,21 +313,21 @@
       if (on) mk('div', 'd2d-navbar', 'top:11.5px', b);
     });
     mk('div', 'd2d-side-l1', '', side);
-    mk('div', 'd2d-side-l2', 'top:' + (H - 96) + 'px', side);
-    var term = mk('div', 'd2d-term', 'top:' + (H - 79) + 'px', side);
+    var l2 = mk('div', 'd2d-side-l2', '', side);
+    var term = mk('div', 'd2d-term', '', side);
     img('calendar', 13, 13, 16, 16, term);
     T('2026–2027 学年 第一学期', { x: 35, y: 13.8, s: 12, lh: 14.4, w: 600, col: '#E9E4D2' }, term);
     T('第 12 教学周 · 11 月 30 日', { x: 13, y: 36.9, s: 11, lh: 13.2, w: 400, col: '#A9B8AE' }, term);
 
-    /* 主区 scroll-content */
-    var scroll = mk('div', 'd2d-scroll', 'height:' + (H - 24) + 'px', stage);
+    /* 主区：顶栏固定，body 为唯一滚动容器 */
+    var scroll = mk('div', 'd2d-scroll', '', stage);
     var top = mk('div', 'd2d-top', '', scroll);
     var body = mk('div', 'd2d-body', '', scroll);
     body.id = 'd2dBody';
 
-    /* 顶栏 */
-    T(page === 'chat' ? '小鹭学伴' : '学习首页', { x: 16, y: 10, s: 20, lh: 24, w: 900, f: 's', c: 'dk' }, top);
-    T(page === 'chat' ? '问答与记忆' : '学习工作台', { x: 116, y: 13.6, s: 14, lh: 16.8, w: 400, c: 'sub4' }, top);
+    /* 顶栏（34:5063 与首页 19:2893 逐像素同位：title 16/10、crumb 116/13.6、bell 1454、user 1510/1） */
+    T(M.t, { x: 16, y: 10, s: 20, lh: 24, w: 900, f: 's', c: 'dk' }, top);
+    T(M.c, { x: 116, y: 13.6, s: 14, lh: 16.8, w: 400, c: 'sub4' }, top);
     var msg = mk('div', 'd2d-tb-msg bg-g96', '', top);
     msg.setAttribute('data-act', 'bell');
     img('topbar-bell', 13, 13, 18, 18, msg);   // 两页实例均为「线性/铃铛」（首页 I19:2897;19:2819 / 学伴 I22:5074;19:2819）
@@ -208,7 +338,11 @@
     T('林知远', { x: 42, y: 11.2, s: 14, lh: 19.6, w: 600, c: 'dk' }, usr);
     img('chev-down', 86, 15, 12, 12, usr);
 
-    return { app: app, wrap: wrap, stage: stage, body: body, H: H };
+    SH = { app: app, wrap: wrap, stage: stage, tex: tex, side: side, l2: l2, term: term,
+      scroll: scroll, top: top, body: body, page: page, M: M, H: H, bar: null, onH: null };
+    setH(H);
+    if (!CAP) SH.bar = sbar(body, scroll, 1646, 75, H - 115);
+    return SH;
   }
 
   /* ============================================================
@@ -509,6 +643,372 @@
   }
 
   /* ============================================================
+     成长档案 34:3602 — 左卡 34:3713 / 中列 34:3817 / 右列 34:4068
+     全部坐标取自 _d2d/full-arch-left|col1|col2.txt，渐变取自 fills_css.py 现算
+     ============================================================ */
+  var ANAV = [
+    ['能力画像', '6 维', 32, 0], ['成长记录', '2', 19, 1763.3], ['学分毕业', '148', 31, 0],
+    ['绿色素养', '3', 19, 1085.1], ['证书实践', '5', 19, 679], ['资源足迹', '2', 19, 1417.2]
+  ];
+  /* 图标白/暗切换：只有 arch-nav1-on 是白色切图，arch-nav2..6 是暗绿切图。
+     缺的那一态用同一张切图做 mask + 目标色填充，几何与描边宽度零损伤。
+     暗绿 = strokes[渐变绿 → 黑.5] 合成：#009A44→#004D22 / #1D7A5B→#0F3D2E */
+  function aNavIcon(el, i, on) {
+    var white = i === 0, src = (window.__D2D_ASSETS && window.__D2D_ASSETS[white ? 'arch-nav1-on' : 'arch-nav' + (i + 1)]) ||
+      (A + (white ? 'arch-nav1-on' : 'arch-nav' + (i + 1)) + '.png');
+    if (white === on) { img(white ? 'arch-nav1-on' : 'arch-nav' + (i + 1), 12, 13, 18, 18, el); return; }
+    mk('div', 'di d2d-anav-ic', 'left:12px;top:13px;width:18px;height:18px;' +
+      '-webkit-mask-image:url("' + src + '");mask-image:url("' + src + '");' +
+      (on ? 'background:#FFFFFF' : 'background-image:linear-gradient(90deg,#004D22,#0F3D2E)'), el);
+  }
+  function paintAnav(el, i, on) {
+    el.innerHTML = '';
+    el.className = 'd2d-anav' + (on ? ' on' : '');
+    aNavIcon(el, i, on);
+    T(ANAV[i][0], { x: 39, y: 12, s: 14, lh: 19.6, w: on ? 900 : 400, c: on ? null : 'anav', col: on ? '#FFFFFF' : null }, el);
+    var bw = ANAV[i][2], bh = on ? 15 : 17;
+    var bd = box('', 188 - bw, on ? 14.5 : 13.5, bw, bh, el,
+      'border-radius:' + (on ? 60 : 8) + 'px;background:' + (on ? 'rgba(255,253,246,.2)' : '#F5F3EA'));
+    T(ANAV[i][1], { x: 6, y: on ? 1 : 2, s: 11, lh: 13.2, w: 400, c: on ? 'abadgeon' : 'abadge', wd: bw - 12, al: 'right' }, bd);
+  }
+
+  /* 9 气泡（34:3828 内）：n=维度序号，g=金色高亮 */
+  var ABUB = [
+    [549.5, 72.9, 1, '课程学习', 71], [715.9, 114.1, 2, '证书技能', 32], [775.7, 220.9, 3, '实践经历', 45],
+    [608, 271, 4, '绿色素养', 71], [417, 294, 5, '资源使用', 39], [226, 271, 6, '资源使用', 39],
+    [58.3, 220.9, 7, '资源使用', 39], [118.1, 114.1, 8, '成长记录', 44], [284.5, 72.9, 9, '成长记录', 44]
+  ];
+  function paintBub(el, d, gold) {
+    el.innerHTML = '';
+    el.className = 'd2d-abub' + (gold ? ' on' : '');
+    if (gold) {
+      T('维度' + d[2], { x: 31.5, y: 18, s: 8, lh: 11.2, w: 400, ls: .96, col: '#7D948A', wd: 23, al: 'center' }, el);
+      T(d[3], { x: 19, y: 30, s: 12, lh: 16.8, w: 700, col: '#0C1F1A', wd: 48, al: 'center' }, el);
+      T(d[4] + '分', { x: 28, y: 48, s: 14, lh: 20.118, w: 400, f: 's', col: '#A8842E', wd: 30, al: 'center' }, el);
+    } else {
+      T('维度' + d[2], { x: 31.5, y: 19, s: 8, lh: 11.2, w: 400, ls: .96, col: '#7D948A', wd: 23, al: 'center' }, el);
+      T(d[3], { x: 21, y: 31, s: 11, lh: 15.4, w: 700, col: '#0C1F1A', wd: 44, al: 'center' }, el);
+      T(d[4] + '分', { x: 28, y: 47, s: 14, lh: 20.118, w: 400, f: 's', col: '#2F6F7E', wd: 30, al: 'center' }, el);
+    }
+  }
+
+  /* 指标 chip：g=优势(#E6EFE4/#C8DCC6/#166349) y=待提升(#F6EEDA/#E4D3A8/#A8842E)
+     big=true → h25 r8 pad(4,10) 11/15.4；false → h26 r7 pad(3,9) 11/17.6 */
+  var ATONE = { g: ['#E6EFE4', '#C8DCC6', '#166349'], y: ['#F6EEDA', '#E4D3A8', '#A8842E'] };
+  function aChip(par, x, y, w, h, r, tone, txt, big) {
+    var t = ATONE[tone];
+    var c = box('', x, y, w, h, par, 'border-radius:' + r + 'px;background:' + t[0] + ';box-shadow:inset 0 0 0 1px ' + t[1]);
+    T(txt, { x: big ? 11 : 10, y: big ? 5 : 4, s: 11, lh: big ? 15.4 : 17.6, w: 400, col: t[2] }, c);
+    return c;
+  }
+  /* 指标小标题：small=true → 11px icon + 10/16 700 ls1 #93A198；false → 14px icon + 12/14.4 lab */
+  function aHead(par, x, y, icon, isz, label, lx, small) {
+    img(icon, x, y + (small ? 2.5 : 0), isz, isz, par);
+    T(label, small
+      ? { x: lx, y: y, s: 10, lh: 16, w: 700, ls: 1, col: '#93A198' }
+      : { x: lx, y: y, s: 12, lh: 14.4, w: 400, c: 'lab' }, par);
+  }
+  function aGridSmall(par, x, y, A, B) {
+    aHead(par, x, y, 'arch-stats11', 11, '优势指标', x + 16, true);
+    aHead(par, x + 191, y, 'arch-info11', 11, '待提升指标', x + 207, true);
+    var cx = x;
+    A.forEach(function (c) { aChip(par, cx, y + 22, c[0], 26, 7, 'g', c[1], false); cx += c[0] + 8; });
+    cx = x + 191;
+    B.forEach(function (c) { aChip(par, cx, y + 22, c[0], 26, 7, 'y', c[1], false); cx += c[0] + 8; });
+  }
+  /* 浅色 AI 块（34:4311 / 4400 / 4489 / 4595）：--a 为该节点实测填充角向 */
+  function aAIB(par, x, y, w, h, ang, txt, tw, capY) {
+    var b = box('d2d-aib', x, y, w, h, par, '--a:' + ang + 'deg');
+    var cp = box('d2d-aibc', 13.1, capY, 55, 19, b);
+    T('小鹭分析', { x: 6.9, y: 1.9, s: 9.5, lh: 15.2, w: 400, ls: .95, col: '#2F6F7E' }, cp);
+    T(txt, { x: 13, y: 39.1, s: 11.5, lh: 19.55, w: 400, col: '#22312B', wd: tw, k: 'wrap' }, b);
+    return b;
+  }
+  function aFoot(par, x, iy, txt, tw) {
+    img('arch-foot11', x, iy, 11, 11, par);
+    T(txt, { x: x + 17, y: iy - 2.5, s: 9.5, lh: 15.2, w: 400, col: '#93A198', wd: tw }, par);
+  }
+  /* A 家族卡头（34:4145）：金条 + 标题 + 权重胶囊 + 右上详情凹角 */
+  function aHeadA(par, title, weight, grad) {
+    box('', 24, 21.5, 4, 16, par, 'border-radius:20px;' + (grad
+      ? 'background-color:#FFB300;background-image:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.1))'
+      : 'background:#EBA500'));
+    T(title, { x: 38, y: 18, s: 18, lh: 23.4, w: 700, c: 'dk', wd: 133 }, par);
+    var wc = box('bg-chip', 183, 19, 58, 21, par, 'border-radius:16px');
+    img('arch-weight10', 6, 5.5, 10, 10, wc);
+    T('权重 ' + weight, { x: 18, y: 4, s: 10, lh: 13, w: 400, c: 'gold', wd: 34, al: 'center' }, wc);
+    img('arch-corner-a', 263, 0, 50, 20, par);
+    var det = box('d2d-adet', 313, 0, 87, 41, par);
+    det.setAttribute('data-act', 'adet'); det.setAttribute('data-name', title);
+    T('详情', { x: 24, y: 12, s: 13, lh: 16.9, w: 400, ls: .26, c: 'more', wd: 26, al: 'center' }, det);
+    img('arch-arrow11', 52, 15, 11, 11, det);
+    img('arch-corner-b', 378, 41, 22, 22, par);
+  }
+  function aScoreA(par, num, rows) {
+    T(num, { x: 38, y: 70.5, s: 30, lh: 36, w: 700, f: 's', col: '#0C1F1A' }, par);
+    T('分', { x: 78, y: 87.5, s: 12, lh: 19.2, w: 400, col: '#93A198' }, par);
+    T('百分制得分', { x: 38, y: 116.5, s: 12, lh: 14.4, w: 400, c: 'lab' }, par);
+    rows.forEach(function (r, i) {
+      var y = 67 + i * 25;
+      img(r[0], 178, y + r[1], 16, 16, par);
+      T(r[2], { x: 200, y: y, s: 12, lh: 16.8, w: 400, col: r[5] }, par);
+      T(r[3], { x: 362 - r[4], y: y, s: 12, lh: 16.8, w: 700, col: r[5], wd: r[4], al: 'right' }, par);
+    });
+  }
+  /* B 家族卡（34:4342 / 4431 / 4522）：ox=1 时内容整体右移/下移 1px（卡6 内卡 x=0 而 body x=1） */
+  function aCardB(par, y, o) {
+    var ox = o.ox || 0, dy = 1.2 - ox * .2;
+    var k = box(o.cls, 0, y, 400, o.h, par, 'border-radius:' + o.r + 'px;overflow:hidden;' + (o.extra || ''));
+    box('d2d-ahead', 1, dy, 398, 39, k);
+    box('', 1, dy, 4, 38, k, 'background:#2F6F7E');
+    img(o.icon, 15, dy + 12, 14, 14, k);
+    T(o.title, { x: 37, y: dy + 9, s: 12.5, lh: 20, w: 700, col: '#22312B' }, k);
+    var wc = box('', 138, dy + 9, 51, 20, k, 'border-radius:99px;background:#FFFDF6;box-shadow:inset 0 0 0 1px #E3DDCB');
+    T('权重 ' + o.weight, { x: 9, y: 2, s: 9.5, lh: 15.2, w: 400, col: '#93A198', wd: 33 }, wc);
+    var det = box('d2d-adet2', 349, dy + 11.5, 36, 15, k);
+    det.setAttribute('data-act', 'adet'); det.setAttribute('data-name', o.title);
+    T('详情', { x: 0, y: 0, s: 10.5, lh: 14.7, w: 400, col: '#2F6F7E', wd: 21, al: 'center' }, det);
+    img('arch-arrow11t', 25, 2, 11, 11, det);
+    T(o.num, { x: 14 + ox, y: 57.2 + ox, s: 34, lh: 34, w: 700, f: 's', col: '#0C1F1A' }, k);
+    T('分', { x: 57.7 + ox, y: 75.3 + ox, s: 12, lh: 19.2, w: 400, col: '#5F6F66' }, k);
+    T('百分制得分', { x: 14 + ox, y: 101.6 + ox, s: 9, lh: 14.4, w: 400, col: '#93A198' }, k);
+    o.rows.forEach(function (r, i) {
+      var ry = 58.5 + ox + i * 25;
+      img(r[0], 134 + ox, ry, 12, 12, k);
+      T(r[1], { x: 152 + ox, y: ry - 2.5, s: 10.5, lh: 16.8, w: 400, col: r[4] }, k);
+      T(r[2], { x: r[3], y: ry - 4, s: 12, lh: 19.2, w: 400, f: 's', col: r[4] }, k);
+    });
+    T(o.rank, { x: 134 + ox, y: 105 + ox, s: 9.5, lh: 15.2, w: 400, col: '#93A198', wd: o.rankW }, k);
+    aGridSmall(k, 15 + ox, 131 + ox, o.A, o.B);
+    aAIB(k, 14 + ox, 189 + ox, o.aiW, o.aiH, o.ang, o.aiTxt, o.aiTw, 14 + ox * .2);
+    aFoot(k, 14 + ox, 189 + ox + o.aiH + 11, o.foot, o.footW);
+    return k;
+  }
+
+  function buildArchive(S) {
+    var LH = S.H - 115;
+    S.body.classList.add('nofx');
+    /* ---- 左卡 34:3713（220 宽，固定于视口区域内，不随内容滚动） ---- */
+    var LC = box('bg-g99 sk-e5', 0, 0, 220, LH, S.body, 'border-radius:24px;overflow:hidden');
+    box('d2d-altop', 0, 0, 220, 296, LC);
+    var av = box('sk-e5', 78, 30, 64, 64, LC, 'border-radius:60px;overflow:hidden;background:#A2BC94');
+    img('arch-avatar', 0, 0, 64, 64, av);
+    T('林知远', { x: 81.5, y: 110, s: 19, lh: 26.6, w: 700, f: 's', col: '#22312B', wd: 57, al: 'center' }, LC);
+    T('智能制造学院 · 新能源 2601', { x: 42, y: 143, s: 11, lh: 15.4, w: 400, col: '#5F6F66', wd: 136, al: 'center' }, LC);
+    T('学号 2026010231', { x: 66, y: 164, s: 11, lh: 15.4, w: 400, col: '#5F6F66', wd: 88, al: 'center' }, LC);
+    [['新能源汽车技术（SGAVE）', 45.5, 195, 129], ['目标 汽车零部件质量检验员', 44.5, 226, 131],
+     ['导师 陈静（就业指导教师）', 44.5, 257, 131]].forEach(function (c) {
+      var b = box('', c[1], c[2], c[3], 23, LC, 'border-radius:6px;background:#F5F3EA;box-shadow:inset 0 0 0 1px #E3DDCB');
+      T(c[0], { x: 8, y: 4, s: 9.5, lh: 15.2, w: 400, col: '#5F6F66' }, b);
+    });
+    var navs = [];
+    ANAV.forEach(function (n, i) {
+      var b = mk('div', 'd2d-anav', 'top:' + (302 + i * 46) + 'px', LC);
+      b.setAttribute('data-act', 'anav'); b.setAttribute('data-i', i);
+      paintAnav(b, i, i === 0);
+      navs.push(b);
+    });
+    var bot = mk('div', '', 'position:absolute;left:0;top:' + (LH - 62) + 'px;width:220px;height:62px', LC);
+    var as = box('d2d-aassist', 16, 16, 145, 30, bot);
+    as.setAttribute('data-act', 'aassist');
+    img('arch-rec16', 39.7, 7, 16, 16, as);
+    T('小鹭助手', { x: 59.3, y: 7, s: 11.5, lh: 16.1, w: 900, col: '#FFFFFF', wd: 46, al: 'center' }, as);
+    var st = box('d2d-aset bg-g96 sk-e5', 173, 16, 31, 30, bot);
+    st.setAttribute('data-act', 'aset');
+    img('arch-set14', 8.5, 8, 14, 14, st);
+
+    /* ---- 内卡 38:6777（1380 宽 pad20 gap20） ---- */
+    var R = box('bg-g97 sk-e5', 236, 0, 1380, LH, S.body, 'border-radius:24px;overflow:hidden');
+    var C1 = mk('div', 'd2d-asub', 'left:20px;top:20px;width:920px;height:' + (LH - 40) + 'px', R);
+    var W1 = mk('div', '', 'position:relative;width:920px;height:825px', C1);
+
+    /* 学年下拉 34:3819 */
+    var dd = box('d2d-add', 0, 0, 219, 38, W1);
+    dd.setAttribute('data-act', 'aterm');
+    var ddt = T('2026-2027 学年第一学期', { x: 21, y: 9, s: 14, lh: 19.6, w: 400, c: 'dk' }, dd);
+    img('arch-chev14', 184, 12, 14, 14, dd);
+
+    /* 雷达区 34:3828（不裁切：orbit 上溢由内卡 clips 收边）
+       树 dump 的 bbox 以查询根 col1 为原点归零，不是父相对 → 本区子元素统一减容器 y=50 */
+    var rad = mk('div', '', 'position:absolute;left:0;top:50px;width:920px;height:330px', W1);
+    img('arch-orbit', 238, -158, 444, 467, rad);
+    img('arch-ring-o', 53.78, 67.48, 812.5, 211.5, rad);
+    img('arch-ring-i', 183, 108.7, 554, 113.5, rad);
+    var bubs = [], gold = 0;
+    ABUB.forEach(function (d, i) {
+      var b = mk('div', 'd2d-abub', 'left:' + d[0] + 'px;top:' + (d[1] - 50) + 'px', rad);
+      b.setAttribute('data-act', 'abub'); b.setAttribute('data-i', i);
+      paintBub(b, d, i === 0);
+      bubs.push(b);
+    });
+    function setGold(n) {
+      gold = (n + 9) % 9;
+      bubs.forEach(function (b, i) { paintBub(b, ABUB[i], i === gold); });
+    }
+
+    /* 上一维 / 下一维 34:3888 */
+    var pv = box('d2d-apn', 756, 392, 76, 27, W1);
+    pv.setAttribute('data-act', 'aprev');
+    img('arch-prev12', 12, 7.5, 12, 12, pv);
+    T('上一维', { x: 28, y: 5, s: 12, lh: 16.8, w: 400, col: '#5F6F66', wd: 36, al: 'center' }, pv);
+    var nx = box('d2d-apn on', 844, 392, 76, 27, W1);
+    nx.setAttribute('data-act', 'anext');
+    T('下一维', { x: 12, y: 5, s: 12, lh: 16.8, w: 400, col: '#F5F1E2', wd: 36, al: 'center' }, nx);
+    img('arch-next12', 52, 7.5, 12, 12, nx);
+
+    /* 综合成长分卡 34:3900 */
+    var sc = box('bg-g99 sk-e5', 0, 431, 920, 394, W1, 'border-radius:20px;overflow:hidden');
+    img('arch-sec18', 20, 22.5, 18, 18, sc);
+    T('综合成长分', { x: 46, y: 20, s: 18, lh: 23.4, w: 700, f: 's', c: 'dk' }, sc);
+    T('64', { x: 40, y: 71, s: 40, lh: 48, w: 700, f: 's', col: '#0C1F1A' }, sc);
+    T('分', { x: 97, y: 97, s: 14, lh: 22.4, w: 400, col: '#93A198' }, sc);
+    T('百分制得分', { x: 40, y: 129, s: 12, lh: 14.4, w: 400, c: 'lab' }, sc);
+    [[165, '53', '分', 14, '优于班级平均 '], [290, '59', '分', 14, '低于专业平均'],
+     [415, '19', '/42', 24, '班级排名']].forEach(function (c) {
+      T(c[1], { x: c[0], y: 88, s: 24, lh: 28.8, w: 700, f: 's', col: 'rgba(12,31,26,.7)' }, sc);
+      T(c[2], { x: c[0] + 39, y: 96, s: 14, lh: 21, w: 400, col: '#93A198' }, sc);
+      T(c[4], { x: c[0], y: 129, s: 12, lh: 14.4, w: 400, c: 'lab', wd: 95 }, sc);
+    });
+    aHead(sc, 30, 181, 'arch-stats14', 14, '优势指标', 48, false);
+    aChip(sc, 30, 207, 64, 26, 7, 'g', '绿色素养', false);
+    aChip(sc, 102, 207, 64, 26, 7, 'g', '成长记录', false);
+    aHead(sc, 285, 181, 'arch-info14', 14, '待提升指标', 303, false);
+    aChip(sc, 285, 207, 64, 26, 7, 'y', '资源使用', false);
+    aChip(sc, 357, 207, 64, 26, 7, 'y', '证书技能', false);
+    img('arch-radar', 540, 63, 360, 159, sc);
+    [[614.5, '#229971', 631.5, '本人', 24], [675.5, '#4FADC4', 692.5, '班级平均', 48],
+     [760.5, '#C19A3D', 777.5, '专业平均', 48]].forEach(function (l) {
+      box('', l[0], 242, 9, 9, sc, 'border-radius:3px;background:' + l[1]);
+      T(l[3], { x: l[2], y: 238, s: 12, lh: 16.8, w: 400, col: '#5F6F66', wd: l[4], al: 'center' }, sc);
+    });
+    var ab = box('d2d-ai', 20, 275, 880, 99, sc, 'border-radius:16px;--fa:177.8003deg;--sa:173.5812deg');
+    var acp = box('bg-status', 13, 13, 88, 25, ab, 'border-radius:15px');
+    img('arch-rec12', 10, 6.5, 12, 12, acp);
+    T('小鹭 AI 分析', { x: 23, y: 6, s: 10, lh: 13, w: 700, col: '#FAF5E7', wd: 55, al: 'center' }, acp);
+    T('特征标签：', { x: 527, y: 17.5, s: 12, lh: 15.6, w: 700, c: 'lab', wd: 60, al: 'center' }, ab);
+    [[595, 72, '科研能力突出'], [675, 72, '受到师生欢迎'], [755, 52, '成长可观'], [815, 52, '竞赛达人']].forEach(function (t) {
+      var tg = box('d2d-atag', t[0], 15, t[1], 21, ab);
+      T(t[2], { x: 6, y: 4, s: 10, lh: 13, w: 400, c: 'lab', wd: t[1] - 12, al: 'center' }, tg);
+    });
+    T('综合成长分 54，高于班级平均 53、低于专业平均 59（演示口径）。绿色素养与成长记录是你现在的长板；资源使用和证书技能还没起来。先补「资源使用」里最具体的一件事，分数会动得最快。',
+      { x: 13, y: 50, s: 12, lh: 18, w: 400, c: 'abody', wd: 854, k: 'wrap' }, ab);
+
+    /* ---- 右列 34:4068（400 宽，内容 2072.3，列内独立滚动） ---- */
+    var C2 = mk('div', 'd2d-acol2', 'left:960px;top:20px;width:400px;height:' + (LH - 40) + 'px', R);
+    var W2 = mk('div', '', 'position:relative;width:400px;height:2072.3px', C2);
+    var k1 = box('bg-g99 sk-e5', 0, 0, 400, 329, W2, 'border-radius:20px;overflow:hidden');
+    aHeadA(k1, '维度1 · 课程学习', 30, true);
+    aScoreA(k1, '71', [
+      ['arch-list16', .5, '班级排名', '16 / 42', 41, '#166349'],
+      ['arch-rise16', .5, '优于班级平均 68', '+3', 14, '#166349'],
+      ['arch-warn16', .5, '低于专业平均 74', '-3', 13, '#A8402F']]);
+    aHead(k1, 28, 158, 'arch-stats14', 14, '优势指标', 46, false);
+    aChip(k1, 28, 180, 77, 25, 8, 'g', '课堂出勤稳', true);
+    aChip(k1, 113, 180, 87, 25, 8, 'g', '制图预习在做', true);
+    aHead(k1, 220, 158, 'arch-info14', 14, '待提升指标', 238, false);
+    aChip(k1, 220, 180, 142, 25, 8, 'y', '实验报告读数与单位规范', true);
+    var a1 = box('d2d-ai', 18, 221, 364, 90, k1, 'border-radius:12px;--fa:175.1745deg;--sa:166.1120deg');
+    var cp1 = box('bg-status', 13, 13, 63, 20, a1, 'border-radius:5px');
+    img('arch-rec12', 5, 4, 12, 12, cp1);
+    T('小鹭分析', { x: 18, y: 4, s: 10, lh: 12, w: 700, col: '#FAF5E7', wd: 40, al: 'center' }, cp1);
+    img('arch-lock12', 167, 17, 12, 12, a1);
+    T('GPA 3.42 · 已修 6 学分 · 在修 11 学分', { x: 185, y: 17, s: 10, lh: 12, w: 400, c: 'lab' }, a1);
+    T('GPA 高于班级均值，但「实验报告读数与单位规范」正确率只有 51%，先把这一项补上最划算。',
+      { x: 13, y: 41, s: 12, lh: 18, w: 400, c: 'tip', wd: 338, k: 'wrap' }, a1);
+
+    var k2 = box('bg-g99 sk-e5', 0, 345, 400, 318, W2, 'border-radius:20px;overflow:hidden');
+    aHeadA(k2, '维度2 · 证书技能', 15, false);
+    aScoreA(k2, '32', [
+      ['arch-warn16', .5, '低于班级平均 45', '-13', 20, '#A8402F'],
+      ['arch-warn16', .5, '低于专业平均 50', '-18', 20, '#A8402F'],
+      ['arch-list16', 0, '班级排名', '42 / 42', 41, '#166349']]);
+    aHead(k2, 28, 158, 'arch-stats14', 14, '优势指标', 46, false);
+    aChip(k2, 28, 180, 96, 26, 7, 'g', '证书意识已建立', false);
+    aHead(k2, 144, 158, 'arch-info14', 14, '待提升指标', 162, false);
+    aChip(k2, 144, 180, 96, 26, 7, 'y', '低压电工操作证', false);
+    aChip(k2, 248, 180, 107, 26, 7, 'y', '新能源汽车维修工', false);
+    var a2 = box('d2d-ai', 18, 222, 364, 78, k2, 'border-radius:12px;--fa:175.8154deg;--sa:167.9052deg');
+    var cp2 = box('bg-status', 1, 1, 28, 76, a2);
+    T('小\n鹭\n分\n析', { x: 8, y: 10, s: 12, lh: 14.4, w: 700, col: '#FAF5E7', wd: 12, al: 'center', k: 'pre' }, cp2);
+    T('证书都还没启动。低压电工操作证的报名通常在年初，先把时间问清楚，别等通知。',
+      { x: 41, y: 21, s: 12, lh: 18, w: 400, c: 'abody', wd: 310, k: 'wrap' }, a2);
+
+    var k3 = box('bg-g99 sk-e5', 0, 679, 400, 390.1, W2, 'border-radius:20px;overflow:hidden');
+    aHeadA(k3, '维度3 · 实践经历', 20, false);
+    aScoreA(k3, '45', [
+      ['arch-rise16', .5, '优于班级平均 40', '+5', 14, '#166349'],
+      ['arch-warn16', .5, '低于专业平均 48', '-3', 13, '#A8402F'],
+      ['arch-list16', 0, '班级排名', '42 / 42', 41, '#166349']]);
+    aGridSmall(k3, 15, 168, [[96, '检验记录进行中']], [[107, '检验岗位认识实习']]);
+    aAIB(k3, 18, 242, 364, 90.1, 156.7943, '有一次进行中的实践，把它做完并留下记录，比再报一个新活动更有用。', 344, 14);
+    aFoot(k3, 18, 359.1, '实践 2 项 · 进行中 1 项', 95);
+
+    aCardB(W2, 1085.1, {
+      cls: 'bg-g97 sk-e5', r: 24, h: 316.1, ox: 0, icon: 'arch-h4', title: '维度4 · 绿色素养', weight: 15, num: '71',
+      rows: [['arch-rise12', '优于班级平均 62', '+9', 370, '#166349'], ['arch-rise12', '优于专业平均 66', '+5', 370, '#166349']],
+      rank: '班级排名 7 / 42 · 演示', rankW: 93,
+      A: [[96, '用电与回收观察']], B: [[129, '废旧电池回收志愿行动']],
+      aiW: 372, aiH: 90.1, ang: 157.2420, aiTw: 344,
+      aiTxt: '绿色素养是湖职的育人特色，也是你现在的长板；把回收志愿行动报上，证据链就齐了。',
+      foot: '绿色行动 3 项 · 进行中 1 项 · 观察记录 1 条', footW: 179
+    });
+    aCardB(W2, 1417.2, {
+      cls: 'bg-g97 sk-e5', r: 24, h: 316.1, ox: 0, icon: 'arch-h5', title: '维度5 · 资源使用', weight: 10, num: '39',
+      rows: [['arch-warn12', '低于班级平均 50', '-11', 367, '#A8402F'], ['arch-warn12', '低于专业平均 55', '-16', 367, '#A8402F']],
+      rank: '班级排名 39 / 42 · 演示', rankW: 99,
+      A: [[107, '泛雅与图书馆已用']], B: [[99, 'AI 工具使用偏少']],
+      aiW: 372, aiH: 90.1, ang: 157.2420, aiTw: 344,
+      aiTxt: '资源点开得偏少。学伴推荐的补强包与图书都在资源中心，点一次就会记一次足迹。',
+      foot: '资源足迹 2 次 · 自己点开的入口', footW: 131
+    });
+    aCardB(W2, 1763.3, {
+      cls: '', r: 14, h: 295, ox: 1, icon: 'arch-h6', title: '维度6 · 成长记录', weight: 10, num: '44',
+      extra: 'background:#FFFDF6;box-shadow:inset 0 0 0 1px #E3DDCB,0 8px 24px rgba(12,31,26,.14),0 1px 2px rgba(12,31,26,.05);',
+      rows: [['arch-rise12', '优于班级平均 40', '+4', 371, '#166349'], ['arch-warn12', '低于专业平均 46', '-2', 374, '#A8402F']],
+      rank: '班级排名 15 / 42 · 演示', rankW: 99,
+      A: [[96, '记录习惯养成中']], B: [[85, '记录条数偏少']],
+      aiW: 370, aiH: 70.1, ang: 161.8331, aiTw: 345,
+      aiTxt: '记录还少。写下来才算数——一条具体的记录比十句「我学了」有用。',
+      foot: '成长记录 2 条 · 写下来才算数', footW: 122
+    });
+
+    /* 列内滚动条（舞台语言）+ 视口自适应：左卡与内卡始终等于可视高，菜单永不滚动 */
+    S.bars = [];
+    if (!CAP) S.bars.push(sbar(C2, R, 1366, 20, LH - 40));
+    S.onH = function (H) {
+      var lh = H - 115;
+      LC.style.height = lh + 'px'; R.style.height = lh + 'px';
+      bot.style.top = Math.max(582, lh - 62) + 'px';
+      C1.style.height = (lh - 40) + 'px'; C2.style.height = (lh - 40) + 'px';
+      C1.style.overflowY = (lh - 40 < 825) ? 'auto' : 'visible';
+      if (S.bars[0]) S.bars[0].setH(lh - 40);
+    };
+    S.onH(S.H);
+
+    /* 交互：菜单高亮 + 右列定位 / 学年切换 / 维度循环 */
+    var TERMS = ['2026-2027 学年第一学期', '2026-2027 学年第二学期', '2025-2026 学年第二学期'], ti = 0, ni = 0;
+    S.act = function (a, t) {
+      if (a === 'anav') {
+        ni = +t.getAttribute('data-i');
+        navs.forEach(function (b, i) { paintAnav(b, i, i === ni); });
+        C2.scrollTop = ANAV[ni][3];
+        toast('已切换：' + ANAV[ni][0]);
+      } else if (a === 'aterm') {
+        ti = (ti + 1) % TERMS.length;
+        ddt.firstChild.textContent = TERMS[ti];
+        toast('学年已切换：' + TERMS[ti]);
+      } else if (a === 'aprev') { setGold(gold - 1); toast('当前维度：' + ABUB[gold][3]); }
+      else if (a === 'anext') { setGold(gold + 1); toast('当前维度：' + ABUB[gold][3]); }
+      else if (a === 'abub') { setGold(+t.getAttribute('data-i')); toast('当前维度：' + ABUB[gold][3]); }
+      else if (a === 'adet') { toast('查看详情：' + t.getAttribute('data-name')); }
+      else if (a === 'aassist') { if (window.go) window.go('chat'); else render('chat'); }
+      else if (a === 'aset') { toast('档案设置（演示）'); }
+      else return false;
+      return true;
+    };
+  }
+
+  /* ============================================================
      交互 / 舞台 fit / API
      ============================================================ */
   var toastTimer = null;
@@ -527,13 +1027,16 @@
     ph.firstChild.style.color = '#1A2920';
   }
   function fit() {
-    var stage = document.getElementById('d2dStage');
-    var wrap = stage && stage.parentNode;
-    if (!stage) return;
-    var s = Math.min(1, wrap.clientWidth / 1920);
-    var H = stage.offsetHeight;
-    stage.style.transform = 'translateX(-50%) scale(' + s + ')';
-    wrap.style.height = (H * s) + 'px';
+    if (!SH || !SH.stage.parentNode) return;
+    var s = Math.min(1, SH.wrap.clientWidth / 1920);
+    if (!CAP) {
+      var H = Math.max(680, Math.round(window.innerHeight / s));
+      if (H !== SH.H) setH(H);
+    }
+    SH.stage.style.transform = 'translateX(-50%) scale(' + s + ')';
+    SH.wrap.style.height = (SH.H * s) + 'px';
+    if (SH.bar) SH.bar.sync();
+    if (SH.bars) SH.bars.forEach(function (b) { b.sync(); });
   }
 
   var bound = false;
@@ -544,13 +1047,16 @@
       var nav = e.target.closest('[data-nav]');
       if (nav) {
         var p = nav.getAttribute('data-nav');
-        if (p === 'today' || p === 'chat') { render(p); }
-        else { hide(); if (window.go) window.go(p); }
+        if (window.go) window.go(p); else render(p);
         return;
       }
+      /* 旧原型页内容由 app.js / app-pages.js 的 document 级委托接管，此处不重复响应 */
+      if (e.target.closest('.d2d-legacy')) return;
       var t = e.target.closest('[data-act]');
       if (!t) return;
       var a = t.getAttribute('data-act'), nm = t.getAttribute('data-name') || '';
+      /* 页面自有交互（成长档案 a* 系列）优先，未接管再走通用演示分支 */
+      if (SH && SH.act && SH.act(a, t)) return;
       if (a === 'sq' || a === 'cap') {
         var q = t.getAttribute('data-q');
         fillInput(page === 'chat' ? 'd2dStgPh' : 'd2dChatPh', q);
@@ -563,10 +1069,12 @@
         toast('已忽略：' + (t.closest('[data-name]') ? t.closest('[data-name]').getAttribute('data-name') : '该事项'));
       } else if (a === 'go') {
         toast('前往学习：' + (t.closest('[data-name]') ? t.closest('[data-name]').getAttribute('data-name') : '课程资源'));
+      } else if (a === 'res') {
+        toast('打开课程资源：' + (t.closest('[data-name]') ? t.closest('[data-name]').getAttribute('data-name') : '本课程'));
       } else if (a === 'bell') {
         toast('暂无新通知（演示）');
       } else if (a === 'user') {
-        toast('林知远 · 新能源汽车技术 2026 级');
+        return;   // 交给 app.js 的身份下拉（toggleDrop 锚点已适配 .d2d-tb-user）
       } else if (a === 'more') {
         toast('查看更多（演示）');
       } else if (a === 'tool') {
@@ -581,34 +1089,51 @@
   function render(page) {
     var app = document.getElementById('d2dApp');
     if (!app) return;
+    /* cap 类必须先挂：旧原型内滚区的放开规则依赖它，否则舞台高会按未放开的内容算 */
+    if (CAP) { app.classList.add('cap'); document.documentElement.classList.add('cap'); }
     var S = buildShell(page);
     if (page === 'chat') {
       buildStage(S.body);
-    } else {
+    } else if (page === 'archive') {
+      buildArchive(S);
+    } else if (page === 'today') {
       var L = mk('div', '', 'position:absolute;left:0;top:0;width:1180px', S.body);
       var R = mk('div', '', 'position:absolute;left:1196px;top:0;width:420px', S.body);
       buildHero(L); buildRes(L); buildPlan(L); buildCourses(L); buildTasks(L);
       buildChatCard(R); buildStudy(R); buildNodes(R); buildFeed(R);
+    } else {
+      /* 三年路径 / 岗位地图 / 资源中心：旧原型内容搬进统一壳，顶栏与侧栏共用首页参数 */
+      var host = mountLegacy(S.body);
+      /* capture 整页截图：先按整卡边界收口内滚列表，再按旧内容自然高反推舞台高
+         （legacy 顶补偿 -12 → H = h - 12 + 115） */
+      if (CAP && host) {
+        capFitLists(host);
+        setH(Math.ceil(host.getBoundingClientRect().height) + 103);
+        capRefit(S, host);
+      }
     }
     if (location.search.indexOf('static=1') >= 0) app.classList.add('static');
-    if (location.search.indexOf('capture=1') >= 0) {
-      app.classList.add('cap');
-      document.documentElement.classList.add('cap');
+    if (CAP) {
       document.body.style.height = S.H + 'px';
     }
     app.classList.add('on');
     document.body.classList.add('d2d-on');
     app.scrollTop = 0;
+    S.body.scrollTop = 0;
     curPage = page;
     bind(app);
     fit();
+    if (S.bar) S.bar.sync();
+    if (S.bars) S.bars.forEach(function (b) { b.sync(); });
   }
   function hide() {
     var app = document.getElementById('d2dApp');
+    restorePage();
     if (app) { app.classList.remove('on', 'cap'); app.innerHTML = ''; }
     document.documentElement.classList.remove('cap');
     document.body.style.height = '';
     document.body.classList.remove('d2d-on');
+    SH = null;
     curPage = null;
   }
 

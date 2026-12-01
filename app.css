@@ -274,7 +274,7 @@ input,textarea,select{font-family:var(--sans);font-size:14px;color:var(--txt)}
 .map-panel{position:relative}
 .map-hint{display:none;position:absolute;right:20px;top:64px;align-items:center;gap:6px;font-size:10.5px;color:var(--gold2);background:var(--goldbg);border:1px solid #e4d3a4;border-radius:999px;padding:4px 10px;pointer-events:none}
 .map-hint .icon{width:12px;height:12px}
-@media (max-width:1360px){.map-hint{display:flex}}
+@media (max-width:1360px){#app .map-hint{display:flex}}
 .map-wrap svg{display:block;min-width:1080px;width:100%;height:auto}
 .map-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
 .map-stats div{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:8px 10px;text-align:center}
@@ -995,67 +995,69 @@ button.node-row:hover .icon{color:var(--moss)}
 .arch-empty .icon{width:30px;height:30px;color:var(--mist);margin:0 auto 10px;display:block}
 .arch-empty b{font-family:var(--serif);font-size:17px;display:block;margin-bottom:8px}
 .arch-empty p{font-size:12px;color:var(--sub);max-width:340px;margin:0 auto 14px;line-height:1.7}
+/* 窄屏降级只作用于旧壳（#app）：d2d 舞台是 1920 定宽等比缩放的画布，
+   旧原型页搬进 .d2d-legacy 后已脱离 #app，不能被视口媒体查询改成分栏堆叠。 */
 @media (max-width:1280px){
-  .today-grid,.career-grid,.arch-grid,.chat-grid,.school-grid,.wb-grid,.res-bottom{grid-template-columns:1fr}
-  .panel.sticky{position:static}
-  .joblist{max-height:520px}
-  .node-grid{grid-template-columns:repeat(3,1fr)}
-  .kpis{grid-template-columns:repeat(2,1fr)}
-  .map-stats{grid-template-columns:repeat(2,1fr)}
-  .res-grid{grid-template-columns:repeat(2,1fr)}
-  .app-grid{grid-template-columns:repeat(3,1fr)}
-  .wb-right .mini-stats{grid-template-columns:repeat(4,1fr)}
+  #app .today-grid,#app .career-grid,#app .arch-grid,#app .chat-grid,#app .school-grid,#app .wb-grid,#app .res-bottom{grid-template-columns:1fr}
+  #app .panel.sticky{position:static}
+  #app .joblist{max-height:520px}
+  #app .node-grid{grid-template-columns:repeat(3,1fr)}
+  #app .kpis{grid-template-columns:repeat(2,1fr)}
+  #app .map-stats{grid-template-columns:repeat(2,1fr)}
+  #app .res-grid{grid-template-columns:repeat(2,1fr)}
+  #app .app-grid{grid-template-columns:repeat(3,1fr)}
+  #app .wb-right .mini-stats{grid-template-columns:repeat(4,1fr)}
   #login{gap:40px}
   .login-brand h1{font-size:42px}
-  .xl-stage{padding:38px 20px 24px;min-height:calc(100vh - 120px)}
-  .xs-hi{font-size:34px}
-  .xs-ip{width:138px;height:138px;margin:18px 0 0}
-  .xs-ip img{width:120px;height:120px}
-  .xs-pills{position:static;top:auto;left:auto;right:auto;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin-top:20px}
-  .xs-pills .xs-pill:nth-child(2),.xs-pills.right .xs-pill:nth-child(2){margin:0}
-  .xs-mid{margin-top:24px}
-  .chat-panel{height:auto;min-height:560px}
-  .msgs{max-height:60vh}
-  .arch-port{grid-template-columns:206px minmax(0,1fr) minmax(0,330px)}
-  .orb{height:300px}
-  .orb-b{width:74px;height:74px}
-  .orb-b.on{width:90px;height:90px}
-  .orb-core img{width:82px;height:82px}
-  .map-commute{width:158px}
-  .map-legend{width:172px}
+  #app .xl-stage{padding:38px 20px 24px;min-height:calc(100vh - 120px)}
+  #app .xs-hi{font-size:34px}
+  #app .xs-ip{width:138px;height:138px;margin:18px 0 0}
+  #app .xs-ip img{width:120px;height:120px}
+  #app .xs-pills{position:static;top:auto;left:auto;right:auto;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin-top:20px}
+  #app .xs-pills .xs-pill:nth-child(2),#app .xs-pills.right .xs-pill:nth-child(2){margin:0}
+  #app .xs-mid{margin-top:24px}
+  #app .chat-panel{height:auto;min-height:560px}
+  #app .msgs{max-height:60vh}
+  #app .arch-port{grid-template-columns:206px minmax(0,1fr) minmax(0,330px)}
+  #app .orb{height:300px}
+  #app .orb-b{width:74px;height:74px}
+  #app .orb-b.on{width:90px;height:90px}
+  #app .orb-core img{width:82px;height:82px}
+  #app .map-commute{width:158px}
+  #app .map-legend{width:172px}
 }
 @media (max-width:980px){
-  .course-row{grid-template-columns:1fr}
-  .res-grid,.app-grid{grid-template-columns:repeat(2,1fr)}
-  .wb-hero{flex-direction:column;align-items:flex-start;gap:16px}
-  .wh-r{align-self:flex-end}
-  .branch-grid{grid-template-columns:1fr}
-  .wb-right .mini-stats{grid-template-columns:repeat(2,1fr)}
-  .xl-stage{padding:30px 14px 20px}
-  .xs-hi{font-size:27px}
-  .xs-tag{font-size:10.5px;letter-spacing:.2em;text-align:center}
-  .xs-pill{font-size:11.5px;padding:8px 13px}
-  .xs-pill .icon{width:13px;height:13px}
-  .xs-data{grid-template-columns:1fr;gap:8px;margin-top:20px}
-  .xs-data button{padding:9px 12px}
-  .xl-composer.big .xc-box input{height:44px;font-size:13.5px}
-  .xc-foot{flex-direction:column;align-items:flex-start;gap:8px}
-  .skill-pop{width:100%}
-  .demo-rail{align-items:flex-start}
-  .dr-l{flex-wrap:wrap}
-  .arch-port{grid-template-columns:1fr}
-  .ap-l{position:static}
-  .ai-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:10px}
-  .ai-tabs button{border-left:none;border-radius:9px;padding:9px 10px;margin:0}
-  .ai-tabs button.on{margin:0;border-radius:9px}
-  .ai-tabs button em{display:none}
-  .orb{height:300px}
-  .dc-ind{grid-template-columns:1fr}
-  .as-top{flex-direction:column;align-items:flex-start;gap:10px}
-  .dc-line{flex-direction:column;align-items:flex-start;gap:10px}
-  .map-layers{max-width:64%}
-  .map-commute{display:none}
-  .map-legend{width:152px;font-size:9.5px}
+  #app .course-row{grid-template-columns:1fr}
+  #app .res-grid,#app .app-grid{grid-template-columns:repeat(2,1fr)}
+  #app .wb-hero{flex-direction:column;align-items:flex-start;gap:16px}
+  #app .wh-r{align-self:flex-end}
+  #app .branch-grid{grid-template-columns:1fr}
+  #app .wb-right .mini-stats{grid-template-columns:repeat(2,1fr)}
+  #app .xl-stage{padding:30px 14px 20px}
+  #app .xs-hi{font-size:27px}
+  #app .xs-tag{font-size:10.5px;letter-spacing:.2em;text-align:center}
+  #app .xs-pill{font-size:11.5px;padding:8px 13px}
+  #app .xs-pill .icon{width:13px;height:13px}
+  #app .xs-data{grid-template-columns:1fr;gap:8px;margin-top:20px}
+  #app .xs-data button{padding:9px 12px}
+  #app .xl-composer.big .xc-box input{height:44px;font-size:13.5px}
+  #app .xc-foot{flex-direction:column;align-items:flex-start;gap:8px}
+  #app .skill-pop{width:100%}
+  #app .demo-rail{align-items:flex-start}
+  #app .dr-l{flex-wrap:wrap}
+  #app .arch-port{grid-template-columns:1fr}
+  #app .ap-l{position:static}
+  #app .ai-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:10px}
+  #app .ai-tabs button{border-left:none;border-radius:9px;padding:9px 10px;margin:0}
+  #app .ai-tabs button.on{margin:0;border-radius:9px}
+  #app .ai-tabs button em{display:none}
+  #app .orb{height:300px}
+  #app .dc-ind{grid-template-columns:1fr}
+  #app .as-top{flex-direction:column;align-items:flex-start;gap:10px}
+  #app .dc-line{flex-direction:column;align-items:flex-start;gap:10px}
+  #app .map-layers{max-width:64%}
+  #app .map-commute{display:none}
+  #app .map-legend{width:152px;font-size:9.5px}
 }/* ================= v8 · Figma 1:1 还原（首页 13:6505 / 学伴 15:9893 / 侧栏 19:2832 / 顶栏 19:2893） ================= */
 /* ---------- 壳：侧栏 232 + 深色外框 + 奶油圆角容器 ---------- */
 .side{width:232px}
@@ -1260,35 +1262,35 @@ button.node-row:hover .icon{color:var(--moss)}
 .xl-skill-b p{font-size:11px;color:#93A198;line-height:1.55}
 .xl-skill>.icon{width:14px;height:14px;color:#C9C2AB;flex:none}
 
-/* ---------- v8 响应式（覆盖旧 media query） ---------- */
+/* ---------- v8 响应式（覆盖旧 media query；同样只作用于旧壳 #app） ---------- */
 @media (max-width:1500px){
-  .wb-grid{grid-template-columns:minmax(0,1fr) 360px}
-  .v8a-b b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;line-height:1.35}
-  .v8c-egret{width:96px;height:110px}
-  .v8c-head{padding-left:112px;gap:8px}
-  .v8c-head span{font-size:10.5px}
-  .xl-egret{width:420px}
-  .xl-mid{gap:32px}
-  .xl-mid .xs-pills{width:auto}
+  #app .wb-grid{grid-template-columns:minmax(0,1fr) 360px}
+  #app .v8a-b b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;line-height:1.35}
+  #app .v8c-egret{width:96px;height:110px}
+  #app .v8c-head{padding-left:112px;gap:8px}
+  #app .v8c-head span{font-size:10.5px}
+  #app .xl-egret{width:420px}
+  #app .xl-mid{gap:32px}
+  #app .xl-mid .xs-pills{width:auto}
 }
 @media (max-width:1280px){
-  .wb-grid{grid-template-columns:1fr}
-  .v8-apps{grid-template-columns:repeat(3,1fr)}
-  .xl-stage.v8{padding:40px 20px 28px}
-  .xs-hi.v8{font-size:34px}
-  .xl-mid{flex-direction:column;gap:20px}
-  .xl-mid .xs-pills{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;width:100%;gap:10px}
-  .xl-mid .xs-pills .xs-pill{margin:0}
-  .xl-egret{width:min(420px,80vw);max-width:none}
-  .xl-skills{grid-template-columns:1fr}
-  .v8-composer{min-height:140px}
+  #app .wb-grid{grid-template-columns:1fr}
+  #app .v8-apps{grid-template-columns:repeat(3,1fr)}
+  #app .xl-stage.v8{padding:40px 20px 28px}
+  #app .xs-hi.v8{font-size:34px}
+  #app .xl-mid{flex-direction:column;gap:20px}
+  #app .xl-mid .xs-pills{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;width:100%;gap:10px}
+  #app .xl-mid .xs-pills .xs-pill{margin:0}
+  #app .xl-egret{width:min(420px,80vw);max-width:none}
+  #app .xl-skills{grid-template-columns:1fr}
+  #app .v8-composer{min-height:140px}
 }
 @media (max-width:980px){
-  .v8-apps{grid-template-columns:repeat(2,1fr)}
-  .xs-hi.v8{font-size:27px}
-  .xs-tag.v8{font-size:12px;letter-spacing:.1em;text-align:center}
-  .v8c-head{padding-left:118px}
-  .v8c-egret{width:96px;height:110px}
-  .v8c-foot{flex-direction:column;align-items:flex-start;gap:10px}
-  .v8c-acts{align-self:flex-end}
+  #app .v8-apps{grid-template-columns:repeat(2,1fr)}
+  #app .xs-hi.v8{font-size:27px}
+  #app .xs-tag.v8{font-size:12px;letter-spacing:.1em;text-align:center}
+  #app .v8c-head{padding-left:118px}
+  #app .v8c-egret{width:96px;height:110px}
+  #app .v8c-foot{flex-direction:column;align-items:flex-start;gap:10px}
+  #app .v8c-acts{align-self:flex-end}
 }

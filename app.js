@@ -144,7 +144,7 @@ function enterRole(role) {
     }
   }, 620);
 }
-function logout() { S.loggedIn = false; save(); closeDrop(); closeModal(); closeDrawer(); renderLogin(); }
+function logout() { S.loggedIn = false; save(); closeDrop(); closeModal(); closeDrawer(); if (window.D2D) D2D.hide(); renderLogin(); }
 
 /* ---------- 侧栏 / 顶栏 ---------- */
 function renderSide() {
@@ -171,7 +171,12 @@ function toggleDrop() {
   const items = Object.keys(ROLES).map(k => { const r = ROLES[k]; const curR = k === S.role;
     return '<button class="ditem" ' + (curR ? 'disabled' : 'data-switch="' + k + '"') + '>' + IC(r.icon) + r.label + ' · ' + r.name + (curR ? '<small>当前</small>' : '<small style="background:var(--paper);color:var(--mist)">切换</small>') + '</button>'; }).join('');
   d.innerHTML = '<div class="dhead"><b>' + ROLES[S.role].name + '</b><span>' + ROLES[S.role].sub + '</span></div>' + items + '<div class="dsep"></div><button class="ditem danger" data-logout>' + IC('logout') + '退出登录</button>';
-  const b = $('#avaBtn').getBoundingClientRect();
+  /* 锚点：d2d 壳接管时用舞台内的头像组件（旧 #avaBtn 已 visibility:hidden）；
+     #drop 挂到 body 下，否则随 #app 一起被隐藏 */
+  const on = document.body.classList.contains('d2d-on');
+  const anchor = (on && document.querySelector('.d2d-tb-user')) || $('#avaBtn');
+  if (d.parentNode !== document.body) document.body.appendChild(d);
+  const b = anchor.getBoundingClientRect();
   d.style.position = 'fixed'; d.style.top = (b.bottom + 8) + 'px'; d.style.right = (window.innerWidth - b.right) + 'px'; d.style.left = 'auto';
   d.classList.add('on');
 }
@@ -182,9 +187,13 @@ function go(page) {
   if (!NAVS[S.role].some(n => n.id === page)) return;
   cur = page;
   $('#pageTitle').textContent = PAGES[page].t; $('#pageCrumb').textContent = PAGES[page].c;
-  /* 学生端「学习首页 / 小鹭学伴」走 Figma 1:1 还原层 */
-  if (window.D2D && S.role === 'student' && (page === 'today' || page === 'chat')) {
-    $('#page').innerHTML = ''; syncTop(); closeDrop(); D2D.render(page); return;
+  /* 学生端六页统一走 Figma 壳：侧栏 / 顶栏（大标题 + 头像组件）参数贯穿全部二级页。
+     三年路径 / 岗位地图 / 资源中心先构建旧原型内容，再由 D2D 物理搬进统一壳的 body。 */
+  if (window.D2D && S.role === 'student') {
+    const p = $('#page');
+    if (page === 'today' || page === 'chat' || page === 'archive') p.innerHTML = '';
+    else { p.innerHTML = BUILD[page](); hydrateIcons(); }
+    syncTop(); closeDrop(); D2D.render(page); return;
   }
   if (window.D2D) D2D.hide();
   const p = $('#page'); p.innerHTML = BUILD[page]();
@@ -405,11 +414,11 @@ document.addEventListener('click', e => {
   const t = e.target;
   const hit = sel => t.closest(sel);
   let el;
-  if (!hit('#drop') && !hit('#avaBtn')) closeDrop();
+  if (!hit('#drop') && !hit('#avaBtn') && !hit('.d2d-tb-user')) closeDrop();
   if (el = hit('[data-role]')) return enterRole(el.dataset.role);
   if (el = hit('[data-switch]')) return enterRole(el.dataset.switch);
   if (hit('[data-logout]')) return logout();
-  if (hit('#avaBtn')) return toggleDrop();
+  if (hit('#avaBtn') || hit('.d2d-tb-user')) return toggleDrop();
   if (el = hit('[data-page]')) return go(el.dataset.page);
   if (hit('.mask') && t.classList.contains('mask')) return closeModal();
   if (hit('.x[data-mclose]')) return closeModal();

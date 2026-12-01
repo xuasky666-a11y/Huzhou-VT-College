@@ -15,18 +15,32 @@
 }
 
 /* ---------- 舞台壳 ---------- */
-#d2dApp{position:fixed;inset:0;z-index:150;display:none;background:var(--d-ink);overflow-y:auto;overflow-x:hidden;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+/* 壳固定：舞台自身不滚动 → 侧栏 / 顶栏永不随滚轮位移，滚动只发生在 .d2d-body 内 */
+#d2dApp{position:fixed;inset:0;z-index:150;display:none;background:var(--d-ink);overflow:hidden;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 #d2dApp.on{display:block}
-#d2dApp::-webkit-scrollbar{width:9px}
-#d2dApp::-webkit-scrollbar-track{background:#0C1F1A}
-#d2dApp::-webkit-scrollbar-thumb{background:#2c4a3e;border-radius:8px;border:2px solid #0C1F1A}
-#d2dApp::-webkit-scrollbar-thumb:hover{background:#3d6353}
 .d2d-wrap{position:relative;width:100%;overflow:hidden}
 .d2d-stage{width:1920px;position:absolute;top:0;left:50%;transform-origin:top center;background:var(--d-ink)}
 .d2d-stage *{box-sizing:border-box}
 .d2d-scroll{position:absolute;left:244px;top:12px;width:1664px;border-radius:30px;background:var(--d-paper);overflow:hidden}
 .d2d-top{position:absolute;left:24px;top:16px;width:1616px;height:44px}
-.d2d-body{position:absolute;left:24px;top:75px;width:1616px}
+.d2d-body{position:absolute;left:24px;top:75px;width:1616px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.d2d-body::-webkit-scrollbar{width:0;height:0}
+.d2d-body.nofx{overflow:hidden}
+/* 自制滚动条（舞台语言：墨绿轨 + 苔绿拇指），原生条零占位以保 1616 内容宽 */
+.d2d-sbar{position:absolute;width:6px;border-radius:6px;background:rgba(12,31,26,.07);cursor:pointer;transition:opacity .2s ease}
+.d2d-sbar-t{position:absolute;left:0;top:0;width:6px;border-radius:6px;background:#B7C6B8;transition:background .16s ease}
+.d2d-sbar:hover .d2d-sbar-t{background:#8FA891}
+/* 旧原型页物理搬迁：#page 内容宽 1616 == .d2d-body 宽，抵消其自身 padding */
+.d2d-legacy{position:absolute;left:-24px;top:-12px;width:1664px}
+.d2d-legacy #page{position:static;display:block;width:1664px;max-height:none;height:auto;overflow:visible;padding:12px 24px 28px;scroll-behavior:auto}
+/* 旧原型按视口算高的块换成舞台高（--d2dH 由 setH 写入），保证缩放后比例不变 */
+.d2d-legacy .joblist{max-height:calc(var(--d2dH,100vh) - 250px)}
+.d2d-legacy .xl-stage{min-height:calc(var(--d2dH,100vh) - 132px)}
+/* 旧原型内滚区的滚动条也迁到舞台语言（与 .d2d-sbar 同色同宽） */
+.d2d-legacy ::-webkit-scrollbar{width:6px;height:6px}
+.d2d-legacy ::-webkit-scrollbar-track{background:rgba(12,31,26,.07);border-radius:6px}
+.d2d-legacy ::-webkit-scrollbar-thumb{background:#B7C6B8;border-radius:6px;border:none}
+.d2d-legacy ::-webkit-scrollbar-thumb:hover{background:#8FA891}
 
 /* ---------- 通用原子 ---------- */
 .di{position:absolute;display:block;pointer-events:none}
@@ -183,6 +197,54 @@
 .skc-w{box-shadow:inset 0 0 0 .5px #FFFFFF,0 0 0 .5px #FFFFFF}
 .skc-cf{box-shadow:inset 0 0 0 .5px #E5DFCF,0 0 0 .5px #E5DFCF}
 
+/* ============================================================
+   成长档案 34:3602（左卡 34:3713 / 中列 34:3817 / 右列 34:4068）
+   渐变串由 _d2d/fills_css.py 按 Figma gradientTransform 现算
+   ============================================================ */
+/* 左卡顶部 34:3714：180° 九段，#E3EDEE a1 → #F5F3EA a0 @49.2422% */
+.d2d-altop{position:absolute;background-image:linear-gradient(180deg,rgba(227,237,238,1) 0%,rgba(229,238,238,.875) 6.1553%,rgba(232,239,237,.75) 12.3105%,rgba(234,239,237,.625) 18.4658%,rgba(236,240,236,.5) 24.6211%,rgba(238,241,236,.375) 30.7763%,rgba(241,242,235,.25) 36.9316%,rgba(243,242,235,.125) 43.0869%,rgba(245,243,234,0) 49.2422%)}
+/* 左卡导航 34:3739（激活态 90° 绿渐变；未激活无填充） */
+.d2d-anav{position:absolute;left:10px;width:200px;height:44px;border-radius:8px;cursor:pointer}
+.d2d-anav.on{background-image:linear-gradient(90deg,#009A44 0%,#1D7A5B 100%)}
+.d2d-anav-ic{-webkit-mask-size:18px 18px;mask-size:18px 18px;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+/* 小鹭助手 34:3806：底 178.9351° 黄→绿，上叠黑 .12 */
+.d2d-aassist{position:absolute;border-radius:40px;cursor:pointer;background-color:#DBD400;background-image:linear-gradient(rgba(0,0,0,.12),rgba(0,0,0,.12)),linear-gradient(178.9351deg,#DBD400 -255.0523%,#009A44 87.0326%)}
+.d2d-aset{position:absolute;border-radius:40px;cursor:pointer}
+/* 学年下拉 34:3819 */
+.d2d-add{position:absolute;border-radius:12px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E3DDCB;cursor:pointer}
+/* 维度气泡 34:3881（常态）/ 34:3843（金色高亮）：radial 轴对齐，手柄正交故直写 px */
+.d2d-abub{position:absolute;width:86px;height:86px;border-radius:43px;cursor:pointer;
+  background-image:radial-gradient(83.9987px 83.9987px at 29.2400px 24.0800px,rgba(255,255,255,1) 0%,rgba(249,251,252,1) 12.5%,rgba(244,248,248,1) 25%,rgba(238,244,245,1) 37.5%,rgba(232,240,241,1) 50%,rgba(227,237,238,1) 62.5%,rgba(220,233,234,1) 75%,rgba(214,228,230,1) 87.5%,rgba(207,224,226,1) 100%);
+  box-shadow:inset 0 0 0 1px #BCD6CF,inset 0 -6px 12px rgba(47,111,126,.1),0 8px 18px rgba(47,111,126,.18)}
+.d2d-abub.on{border-radius:52px;overflow:hidden;
+  background-image:radial-gradient(83.9987px 83.9987px at 29.2400px 24.0800px,rgba(255,255,255,1) 0%,rgba(253,251,247,1) 12.5%,rgba(251,248,240,1) 25%,rgba(249,244,232,1) 37.5%,rgba(248,241,224,1) 50%,rgba(245,236,215,1) 62.5%,rgba(240,228,198,1) 75%,rgba(235,219,181,1) 87.5%,rgba(230,211,164,1) 100%);
+  box-shadow:inset 0 0 0 1px #C19A3D,0 10px 24px rgba(193,154,61,.3)}
+/* 上一维 34:3889 / 下一维 34:3895 */
+.d2d-apn{position:absolute;border-radius:99px;background:#FFFEFC;box-shadow:inset 0 0 0 1px #E3DDCB;cursor:pointer}
+.d2d-apn.on{background:#1E946C;box-shadow:none}
+/* A 家族卡头右上详情凹角 34:5934（radii 仅左下 24） */
+.d2d-adet{position:absolute;border-radius:0 0 0 24px;background:#F5EED8;cursor:pointer}
+.d2d-adet2{position:absolute;cursor:pointer}
+/* B 家族卡头横条 34:4415：170.3673° */
+.d2d-ahead{position:absolute;background-image:linear-gradient(170.3673deg,#E3EDEE 7.735%,#F5F3EA 92.265%);box-shadow:inset 0 0 0 1px #E3DDCB}
+/* AI 条 34:4238 / 34:5913 / 38:7311：fills 三层直接叠（不预合成，免舍入）
+   --fa 填充角向 / --sa 描边角向（Figma 二者手柄不同，必须分离）
+   描边环预合成：#009A44→白.8→黑.06 = #C0DDCD；#FFB300→白.8→黑.06 = #F0E1C0 */
+.d2d-ai{position:absolute;overflow:hidden;
+  background-image:linear-gradient(rgba(0,0,0,.02),rgba(0,0,0,.02)),linear-gradient(rgba(255,255,255,.92),rgba(255,255,255,.92)),linear-gradient(var(--fa),#009A44 0%,#FFB300 243.7883%)}
+.d2d-ai::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;border-radius:inherit;padding:1px;background-image:linear-gradient(var(--sa),#C0DDCD,#F0E1C0);pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+/* 浅色 AI 块 34:4311 / 4400 / 4489 / 4595 */
+.d2d-aib{position:absolute;border-radius:10px;background-image:linear-gradient(var(--a),#E3EDEE 7.735%,#F6EEDA 92.265%);box-shadow:inset 0 0 0 1px #E3DDCB}
+.d2d-aibc{position:absolute;border-radius:5px;background:rgba(255,253,246,.7)}
+/* 特征标签 38:7333 */
+.d2d-atag{position:absolute;border-radius:6px;background:rgba(255,255,255,.8);box-shadow:inset 0 0 0 1px #FFFFFF}
+/* 列容器：右列恒内部滚动；中列够高时不裁切（保 orbit 上溢由内卡收边） */
+.d2d-acol2{position:absolute;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.d2d-acol2::-webkit-scrollbar{width:0;height:0}
+.d2d-asub{position:absolute;overflow:visible;scrollbar-width:none}
+.d2d-asub::-webkit-scrollbar{width:0;height:0}
+.dt.pre{white-space:pre-line}
+
 /* ---------- 交互反馈 ---------- */
 .d2d-tile,.d2d-prow,.d2d-cc,.d2d-nrow,.d2d-frow,.d2d-wkrow,.d2d-sk,.d2d-cap,.d2d-chip,.d2d-btn,.d2d-sh-more,.d2d-nav,.d2d-tb-msg,.d2d-tb-user,.d2d-ib,.d2d-tbtn{transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
 .d2d-tile:hover,.d2d-nrow:hover,.d2d-frow:hover,.d2d-wkrow:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px #F7F0DF,0 10px 24px -12px rgba(12,31,26,.28)}
@@ -195,6 +257,13 @@
 .d2d-nav:hover{background-color:rgba(255,255,255,.05)}
 .d2d-nav.on:hover{background-color:transparent}
 .d2d-tb-msg:hover,.d2d-tb-user:hover{filter:brightness(.97)}
+/* 成长档案交互反馈 */
+.d2d-anav,.d2d-abub,.d2d-apn,.d2d-add,.d2d-adet,.d2d-adet2,.d2d-aassist,.d2d-aset{transition:filter .18s ease,box-shadow .18s ease,transform .18s ease}
+.d2d-anav:hover{background-color:rgba(0,154,68,.06)}
+.d2d-anav.on:hover{background-color:transparent;filter:brightness(1.06)}
+.d2d-abub:hover{transform:translateY(-2px)}
+.d2d-apn:hover,.d2d-add:hover,.d2d-aset:hover,.d2d-adet:hover,.d2d-adet2:hover{filter:brightness(.97)}
+.d2d-aassist:hover{filter:brightness(1.06)}
 #d2dToast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(20px);z-index:300;background:rgba(12,31,26,.94);color:#F5F1E2;font-family:var(--d-sans);font-size:14px;line-height:20px;padding:11px 20px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;box-shadow:0 12px 32px -12px rgba(0,0,0,.5)}
 #d2dToast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 /* 静态验收模式：冻结一切过渡 */
@@ -204,8 +273,21 @@
 #d2dApp.cap::-webkit-scrollbar{width:0;height:0}
 html.cap,html.cap body{height:auto!important;overflow:visible!important;scrollbar-width:none}
 html.cap::-webkit-scrollbar,html.cap body::-webkit-scrollbar{width:0;height:0}
+/* capture 下 body 交给文档流：高度由内容决定，不再内部滚动 */
+#d2dApp.cap .d2d-body{height:auto!important;overflow:visible}
+/* capture 下旧原型里按视口算高的内滚区一律放开，再由 capFitLists 按整卡边界收口 */
+#d2dApp.cap .d2d-legacy .joblist{max-height:none;overflow:visible}
+#d2dApp.cap .d2d-legacy .msgs{max-height:none!important}
 /* d2d 接管时隐藏旧壳，避免双滚动条 */
 body.d2d-on #app,body.d2d-on #login{visibility:hidden}
+/* 旧壳浮层提到 d2d 舞台（z150）之上：抽屉 / 弹窗 / 身份下拉 / 引导 / 登录 */
+body.d2d-on #drop{z-index:230}
+body.d2d-on #drawerRoot .dmask{z-index:210}
+body.d2d-on #drawerRoot .drawer{z-index:215}
+body.d2d-on #modalRoot .mask{z-index:220}
+body.d2d-on #toast{z-index:240}
+body.d2d-on #veil{z-index:250}
+body.d2d-on #login{z-index:260}
 /* flex 子项禁收缩：容器宽取树值，文字自然宽溢出不影响左缘（左缘=pad+icon+gap 精确） */
 .d2d-chip>.di,.d2d-chip>.dt,.d2d-btn>.di,.d2d-btn>.dt,.d2d-cap>.di,.d2d-cap>.dt,
 .d2d-tbtn>.di,.d2d-tbtn>.dt,.d2d-cc .ir>.di,.d2d-cc .ir>.dt,.d2d-cc .ft>.di,.d2d-cc .ft>.dt,
