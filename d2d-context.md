@@ -329,3 +329,14 @@
 - **不劫持导航**：完成 `data-wdone` 才 `go('path')`+toast；X/遮罩 `data-mclose` 只 `closeModal()`，深链 `?page=career` 关闭后仍停 career。`enterRole` 学生分支保留 `if(!S.wizard)`（登录/切角色口径，非刷新），侧栏「重走首次引导」照旧。
 - **验收**：已完成态加载必现且重置 step1；三步全通（选 j2→step3 注入岗位名→完成落 path、S.job=j2、toast）；刷新再现；深链覆盖+关闭不劫持；清 storage 登录选学生必现；单文件刷新必现、egret data URI、破图 0；开发版+单文件控制台 0。无新增渲染文案（仅注释）→ 字体子集无需重跑。单文件 18721KB。截图 `_d2d/shot/v12.1-wizard-*.png`。
 - **教训**：演示/汇报类「首次引导」若被持久化标记或壳启动默认值挡掉，会静默消失；要「每次刷新必现」应在唯一启动入口无条件触发，而非依赖可被历史状态污染的布尔标记。
+
+## 14. v12.2 三步引导弹窗新稿 1:1（12-02，Figma 38:8546 / 44:3367 / 44:4837）
+
+- **诉求**：设计师重画三步弹窗，逐稿 1:1 替换旧实现；新壳 880×660 @(520,210)（wz2 画板 1920×968、modal y154 → 对比整图 dy=56，内部相对几何与 wz1/wz3 一致）。
+- **资产**：32 张 wz-* 切图 @2x（含第三步 8 张：wz-n3-on 44:5239、wz-s1-on 44:5650、wz-s2..s6-off 44:5657/5664/5671/5678/5685、wz-spark 44:5839；以及 on 条 wz-bar-on 44:3550）。六层卡底（金 + 白 .95 + 黑 .01 + 三径向）沿用 SVD 椭圆换算（`_d2d/wz_fit.py radial_css`），t-path 三层参数独立量取。
+- **坑1（渐变 handle 归一化）**：`gradientHandlePositions` 的 x 乘节点宽、y 乘节点高；265×10 细条上「看似水平」的 handle 实为对角渐变（225.6deg），手写三层 CSS 拟合端点仍差 24–32。**终解：直接切图该矩形节点**（fills 含白 .2 已 baked），CSS 只留 `background-size:100% 100%`。教训：细长节点的多层渐变不要手拟合，切图成本远低于像素收敛成本。
+- **坑2（INNER_SHADOW paint order）**：Figma 内阴影绘于**所有子层之上**；CSS 父级 `box-shadow:inset` 绘于子元素背景**之下** → on 条边缘/顶底增亮全丢（实测等于裸切图）。改 `.wz2-st.on::after{position:absolute;inset:0;box-shadow:inset 0 0 16px rgba(255,255,255,.5)}` 覆层后 21 点网格 worst d6。教训：Figma 效果层级与 CSS paint order 不一致时，用覆层伪元素对齐顺序。
+- **坑3（tint 冲淡墨色）**：`.wz2-tint` 绝对定位光晕层 paint order 高于静态文字 → 900 标题实测 #2F432E/#3D4827（ref #19271A/#19281B），且深像素数偏少；hero 文字因 `.hb` 本身 absolute 幸免。修：`.wz2-intro .ir,.wz2-intro .pt,.wz2-intro p{position:relative}`。教训：卡底光晕覆层与文字同容器时，文字必须 positioned；墨色异常先查 paint order 再查字体。
+- **坑4（截图时机假象）**：font-display:swap 下未等 `document.fonts.ready` 就截图，回退字形会让墨色/笔画统计假性偏细，一度误判为子集缺字（实际 fontcheck MISS 0、woff2 渲染比 700 更粗）。教训：字体相关像素取证前必须 await fonts.ready + 短 settle。
+- **验收**：几何全中；墨色 d≤4；bar worst d6；整幅 mean 2.7–2.8、>16 占 3.7–4.2%（文字抗锯齿/emoji）；交互闭环全过（刷新必现/X/跳过/回退/j2 注入/完成 path+toast/探索 chat+toast/重走 handler）；1440/1280 居中无裁切；fontcheck 八档 0；单文件 17407KB 离线全绿、控制台 0。截图 `_d2d/shot/v12.2-*.png`、并排 `cmp-wz1/2/3.png`。
+- **既有缺口（记录不修）**：学生端 D2D 壳隐藏旧壳 → 侧栏「重走首次引导」不可见（Figma 侧栏无此控件）；刷新必现口径已覆盖演示需求。

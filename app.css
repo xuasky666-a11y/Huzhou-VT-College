@@ -605,6 +605,117 @@ input,textarea,select{font-family:var(--sans);font-size:14px;color:var(--txt)}
 .wz-note{background:var(--goldbg);border:1px solid #e4d3a8;border-radius:10px;padding:11px 14px;font-size:12px;color:#7a6a3a;display:flex;gap:9px}
 .wz-note .icon{width:15px;height:15px;color:var(--gold2);flex:none;margin-top:1px}
 
+/* ---------- v12.2 · 三步引导新壳（Figma 38:8546 / 44:3367 · 880×660） ---------- */
+#modalRoot .mask.wz2-mask{backdrop-filter:blur(12px)}
+.modal.WZ{--mw:880px;height:660px;border-radius:24px;background:#FFFCF7;border:1px solid #F5EAD2;box-shadow:0 24px 64px rgba(12,31,26,.35)}
+.wz2-head{flex:none;height:74px;display:flex;align-items:center;gap:12px;padding:24px 30px}
+.wz2-head b{font-family:var(--serif);font-weight:900;font-size:22px;line-height:26.4px;color:#19291F}
+.wz2-x{margin-left:auto;width:24px;height:24px;border-radius:6px;display:grid;place-items:center;transition:.15s}
+.wz2-x:hover{background:rgba(12,31,26,.06)}
+.wz2-x img{width:24px;height:24px}
+.wz2-main{flex:1;min-height:0;padding:16px 30px 0;display:flex;flex-direction:column}
+.wz2-steps{flex:none;display:flex;gap:12px;height:70px}
+.wz2-st{position:relative;flex:1;display:flex;flex-direction:column;gap:6px;border-radius:4px 4px 12px 12px;overflow:hidden}
+.wz2-st .bar{flex:none;height:10px;border-radius:20px;background:#E2E7E5}
+.wz2-st .in{flex:1;display:flex;align-items:center;justify-content:center;gap:12px;padding:12px}
+.wz2-st .num{width:30px;height:30px}
+.wz2-st b{font-size:18px;line-height:21.6px;font-weight:500;color:#8A9289}
+.wz2-st.on{background:linear-gradient(180deg,#E9F6EC,#F5FAEB)}
+/* Figma INNER_SHADOW 绘于所有子层之上：CSS 父级 inset shadow 会被子元素背景盖住，故用 ::after 覆层 */
+.wz2-st.on::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 16px rgba(255,255,255,.5);pointer-events:none}
+.wz2-st.on .bar{background-color:transparent;background-size:100% 100%;background-repeat:no-repeat}
+.wz2-st.on b{font-weight:700;color:#007B36}
+.wz2-body{flex:1;min-height:0}
+.wz2-body.b1{margin-top:30px}
+.wz2-body.b2,.wz2-body.b3{margin-top:20px}
+/* 六层卡底：金底 + 白 .95 + 黑 .01 + 三径向（旋转层实现，同 .d2d-chat  precedent） */
+.wz2-hero,.wz2-intro{position:relative;border:1px solid #F5EAD2;background-color:#FFB300;background-image:linear-gradient(rgba(0,0,0,.01),rgba(0,0,0,.01)),linear-gradient(rgba(255,255,255,.95),rgba(255,255,255,.95))}
+.wz2-tint{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.wz2-tint i{position:absolute}
+.t-hero .g{left:-208.4px;top:-57.5px;width:416.8px;height:355px;transform:rotate(146.11deg);background:radial-gradient(closest-side,rgba(255,179,0,.42) 0%,rgba(255,188,32,.3675) 12.5%,rgba(255,198,64,.315) 25%,rgba(255,208,96,.2625) 37.5%,rgba(255,217,128,.21) 50%,rgba(255,226,159,.1575) 62.5%,rgba(255,236,191,.105) 75%,rgba(255,246,223,.0525) 87.5%,rgba(255,255,255,0) 100%)}
+.t-intro .g{left:-218.9px;top:-52.3px;width:437.8px;height:360.6px;transform:rotate(155.15deg);background:radial-gradient(closest-side,rgba(255,179,0,.42) 0%,rgba(255,188,32,.3675) 12.5%,rgba(255,198,64,.315) 25%,rgba(255,208,96,.2625) 37.5%,rgba(255,217,128,.21) 50%,rgba(255,226,159,.1575) 62.5%,rgba(255,236,191,.105) 75%,rgba(255,246,223,.0525) 87.5%,rgba(255,255,255,0) 100%)}
+.t-hero .y,.t-intro .y,.t-path .y{left:-1044.5px;width:2370.4px;background:radial-gradient(closest-side,rgba(219,212,0,.22) 0%,rgba(224,217,32,.1925) 11.27%,rgba(228,223,64,.165) 22.55%,rgba(232,228,96,.1375) 33.82%,rgba(237,234,128,.11) 45.1%,rgba(242,239,159,.0825) 56.37%,rgba(246,244,191,.055) 67.65%,rgba(250,250,223,.0275) 78.92%,rgba(255,255,255,0) 90.2%,rgba(255,255,255,0) 100%)}
+.t-hero .y{top:-114.2px;height:228.4px}
+.t-intro .y{top:-121.8px;height:243.6px}
+.t-path .y{top:-124.7px;height:249.4px}
+.t-hero .e,.t-intro .e,.t-path .e{left:161.2px;width:1035px;background:radial-gradient(closest-side,rgba(0,154,68,.1) 0%,rgba(32,167,91,.0875) 12.5%,rgba(64,179,115,.075) 25%,rgba(96,192,138,.0625) 37.5%,rgba(128,204,162,.05) 50%,rgba(159,217,185,.0375) 62.5%,rgba(191,230,208,.025) 75%,rgba(223,242,232,.0125) 87.5%,rgba(255,255,255,0) 100%)}
+.t-hero .e{top:-236.5px;height:473px}
+.t-intro .e{top:-252.3px;height:504.6px}
+.t-path .e{top:-258.2px;height:516.3px}
+.t-path .g{left:-223.2px;top:-49.9px;width:446.4px;height:361.9px;transform:rotate(157.6deg);background:radial-gradient(closest-side,rgba(255,179,0,.42) 0%,rgba(255,188,32,.3675) 12.5%,rgba(255,198,64,.315) 25%,rgba(255,208,96,.2625) 37.5%,rgba(255,217,128,.21) 50%,rgba(255,226,159,.1575) 62.5%,rgba(255,236,191,.105) 75%,rgba(255,246,223,.0525) 87.5%,rgba(255,255,255,0) 100%)}
+/* 第一步 */
+.wz2-s1{padding-top:16px;display:flex;flex-direction:column;gap:16px}
+.wz2-hero{height:120px;border-radius:20px}
+.wz2-hero .egret{position:absolute;left:25.2px;top:-24.2px;width:174.8px;height:142.2px;pointer-events:none}
+.wz2-hero .hb{position:absolute;left:200px;right:0;top:0;bottom:0;display:flex;align-items:center;gap:12px;padding:30px}
+.wz2-hero .ht{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px}
+.wz2-hero .nm{font-family:var(--serif);font-weight:700;font-size:22px;line-height:26.4px;letter-spacing:1.32px;background:linear-gradient(90deg,#263C2E,#4B3828);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wz2-hero .ht p{font-size:15px;line-height:18px;letter-spacing:.15px;color:#758878}
+.wz2-explore{flex:none;display:flex;align-items:center;gap:2px;height:36px;padding:8px 20px;border:none;border-radius:50px;background:#009A44;color:#FFFDF5;font-size:14px;font-weight:700;cursor:pointer;transition:.15s}
+.wz2-explore:hover{background:#00873C}
+.wz2-explore img{width:15px;height:15px}
+.wz2-feats{display:flex;gap:16px}
+.wz2-feat{flex:1;height:214px;border-radius:20px;border:1px solid #F5EAD2;background:#FCF8EF;padding:24px;display:flex;flex-direction:column;gap:20px}
+.wz2-feat>img{width:32px;height:32px}
+.wz2-feat>div{display:flex;flex-direction:column;gap:16px}
+.wz2-feat b{font-size:20px;line-height:24px;font-weight:700;color:#19281F}
+.wz2-feat p{font-size:15px;line-height:24px;color:#657367}
+/* 第二步 */
+.wz2-s2{display:flex;flex-direction:column;gap:18px}
+.wz2-intro{height:128px;border-radius:24px;padding:18px 30px;display:flex;flex-direction:column;gap:10px}
+/* 文字需 positioned 才能压在绝对定位的 tint 光晕层之上（否则墨色被冲淡） */
+.wz2-intro .ir,.wz2-intro .pt,.wz2-intro p{position:relative}
+.wz2-intro .ir{display:flex;align-items:center;gap:8px;height:32px}
+.wz2-intro .ava{width:32px;height:32px;border-radius:50%}
+.wz2-intro .ir b{font-size:19px;line-height:22.8px;font-weight:900;letter-spacing:.76px;color:#19281F}
+.wz2-skip{margin-left:auto;display:flex;align-items:center;gap:2px;padding:0;border:none;background:none;color:#457656;font-size:14px;line-height:16.8px;cursor:pointer}
+.wz2-skip:hover{color:#007B36}
+.wz2-skip img{width:12px;height:12px}
+.wz2-intro p{font-size:16px;line-height:24px;color:#3D453E}
+.wz2-intro em{font-style:normal;color:#009A44}
+.wz2-jobs{display:flex;gap:16px}
+.wz2-job{position:relative;flex:1;height:236px;border-radius:20px;border:1px solid #F5EAD2;background:#FCF8EF;padding:0;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.wz2-job:hover{border-color:#9CCBA8}
+.wz2-job .jp{position:absolute;pointer-events:none}
+.wz2-job .jt{position:relative;display:flex;justify-content:flex-end;height:70px;padding:24px 24px 0}
+.wz2-job .sc{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.wz2-job .sc b{font-family:var(--serif);font-weight:700;font-size:24px;line-height:24px;color:#265B3C}
+.wz2-job .sc span{font-size:12px;line-height:14.4px;color:#586E5E}
+.wz2-job .jb{position:relative;z-index:1;height:164px;border-radius:0 0 20px 20px;padding:24px;display:flex;flex-direction:column;gap:14px;background:linear-gradient(180deg,rgba(252,248,240,0) 0%,#FCF8F0 10%,#FCF8F0 100%)}
+.wz2-job .jb>b{font-size:20px;line-height:24px;font-weight:700;color:#19281F}
+.wz2-job .jm{display:flex;flex-direction:column;gap:6px}
+.wz2-job .jm span{display:flex;align-items:center;gap:8px;font-size:14px;line-height:22.4px;color:#657367}
+.wz2-job .jm img{width:16px;height:16px}
+/* 选中态设计稿未画：按设计语言推导（绿描边 + 外晕 + 角标勾） */
+.wz2-job.on{border-color:#009A44;box-shadow:0 0 0 3px rgba(0,154,68,.14)}
+.wz2-job .ck{position:absolute;top:-10px;right:-10px;z-index:2;width:24px;height:24px;border-radius:50%;background:#009A44;border:2px solid #FFFCF7;display:none;place-items:center;color:#fff}
+.wz2-job.on .ck{display:grid}
+.wz2-job .ck .icon{width:12px;height:12px}
+/* 第三步（Figma 44:4837） */
+.wz2-s3{display:flex;flex-direction:column;gap:16px}
+.wz2-intro.p3{height:131px;padding:24px 30px}
+.wz2-intro.p3 .pt{font-size:19px;line-height:22.8px;font-weight:900;letter-spacing:.76px;color:#19281F}
+.wz2-sems{display:flex;gap:16px}
+.wz2-sem{flex:1;height:143px;border-radius:20px;border:1px solid #F5EAD2;background:#FCF8EF;padding:24px 10px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.wz2-sem .sn{width:30px;height:30px}
+.wz2-sem .sb{display:flex;flex-direction:column;align-items:center;gap:8px}
+.wz2-sem b{font-size:18px;line-height:22px;font-weight:700;color:#19281F}
+.wz2-sem .sb span{font-size:14px;line-height:17px;color:#657367}
+.wz2-note2{flex:none;height:68px;border-radius:12px;border:1px solid #F0E2C0;background:#FAF4E6;padding:12px;display:flex;gap:8px}
+.wz2-note2 img{flex:none;width:16px;height:16px;margin-top:3px}
+.wz2-note2 span{font-size:14px;line-height:21px;color:#7E6939}
+/* 底栏 */
+.wz2-foot{flex:none;height:98px;display:flex;align-items:center;justify-content:flex-end;gap:20px;padding:30px}
+.wz2-btn{display:flex;align-items:center;gap:3px;height:38px;border:none;font-size:16px;line-height:22.4px;cursor:pointer;transition:.15s}
+.wz2-btn img{width:14px;height:14px}
+.wz2-btn.grad{border-radius:52px;background:linear-gradient(28deg,#009A44 0%,#009A44 23%,#29A537 60%,#55B129 100%);color:#fff;font-weight:900}
+.wz2-btn.grad:hover{filter:brightness(1.06)}
+.wz2-btn.grad.prev{padding:8px 24px 8px 18px}
+.wz2-btn.grad.next{padding:8px 18px 8px 24px}
+.wz2-btn.plain{padding:8px 24px 8px 20px;background:#fff;border:1px solid #E5E4EB;border-radius:30px;color:#1C1B26;font-weight:500}
+.wz2-btn.plain img{width:16px;height:16px}
+.wz2-btn.plain:hover{border-color:#C9C8D4}
+
 /* ---------- v4 · 学习工作台 ---------- */
 .wb-hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:26px;background-image:var(--topo),linear-gradient(120deg,var(--ink) 0%,var(--ink2) 55%,#1a3a30 100%);border-radius:16px;color:#e9e4d2;padding:22px 26px;margin-bottom:16px;overflow:hidden;box-shadow:var(--sh)}
 .wb-hero::after{content:"";position:absolute;inset:0;background:radial-gradient(520px 240px at 88% 0%,rgba(193,154,61,.18),transparent 62%);pointer-events:none}

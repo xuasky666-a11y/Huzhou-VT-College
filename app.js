@@ -463,41 +463,73 @@ function tourStop(done) {
   syncTourBtn();
   if (done) toast('巡览完成 · 六学期课程共 ' + tourCum(5) + ' 学分', 'route');
 }
-/* ---------- 首次引导（固定 L 弹窗 · 三步内容显隐 · 底色不消失） ---------- */
+/* ---------- 首次引导（v12.2 新壳 · Figma 38:8546 / 44:3367 / 44:4837） ---------- */
 let wz = { step: 1, job: null };
+/* 单文件里 assets/d2d 已内联为 __D2D_ASSETS 查表；开发版回落到相对路径 */
+function wzImg(n) { return (window.__D2D_ASSETS && window.__D2D_ASSETS[n]) || ('assets/d2d/' + n + '.png'); }
+const WZ_FEATS = [
+  ['wz-feat-monitor', '看清三年怎么走', '六个学期的课排成一条山径，哪些是学校规定的、哪些是你自己选的，一眼分清。'],
+  ['wz-feat-pin', '找到环太湖的岗位', '湖州及周边的真实岗位样例信息，匹配度是如何计算的的，摊开给你看。'],
+  ['wz-feat-note', '记住你做过的事', '练习、观察、实习都写进成长档案，毕业时核对的是事实，不是感觉。']
+];
+/* 岗位图上溢卡片：left/top/width/height（相对卡片 padding box，Figma 逐张量取） */
+const WZ_JOBIMG = { j1: [27.7, -11.6, 77.6, 156.8], j2: [29.9, -10.2, 73.4, 160], j3: [35.7, -9.1, 62.2, 151.8] };
+function wzTint(cls) { return '<span class="wz2-tint ' + cls + '"><i class="g"></i><i class="y"></i><i class="e"></i></span>'; }
 function openWizard() {
   wz = { step: 1, job: null };
-  openModal({ size: 'L', icon: 'spark', tone: 'gold', title: '欢迎来到一鹭同行', sub: '学生端 · 首次引导（三步，约 1 分钟）',
-    headExtra: '<div class="steps" id="wzSteps"></div>',
-    body: '<div class="wz-body" id="wzBody"></div>',
-    foot: '<span id="wzFoot" style="display:contents"></span>' });
+  $('#modalRoot').innerHTML = '<div class="mask wz2-mask"><div class="modal WZ">' +
+    '<div class="wz2-head"><b>欢迎来到一鹭同行智慧学习平台</b><button class="x wz2-x" data-mclose aria-label="关闭引导"><img src="' + wzImg('wz-close') + '" alt=""></button></div>' +
+    '<div class="wz2-main"><div class="wz2-steps" id="wzSteps"></div><div class="wz2-body" id="wzBody"></div></div>' +
+    '<div class="wz2-foot" id="wzFoot"></div></div></div>';
   renderWizard();
 }
 function renderWizard() {
-  const steps = ['认识小鹭', '选个方向', '看看路径'].map((t, i) => {
-    const n = i + 1, cls = n === wz.step ? 'on' : n < wz.step ? 'done' : '';
-    return '<div class="st ' + cls + '"><i>' + (n < wz.step ? '✓' : n) + '</i>' + t + (n < 3 ? '<span class="bar"></span>' : '') + '</div>';
+  const names = ['认识小鹭', '选个方向', '看看路径'];
+  $('#wzSteps').innerHTML = names.map((t, i) => {
+    const n = i + 1, on = n === wz.step;
+    return '<div class="wz2-st' + (on ? ' on' : '') + '"><i class="bar"' + (on ? ' style="background-image:url(' + wzImg('wz-bar-on') + ')"' : '') + '></i><span class="in"><img class="num" src="' + wzImg('wz-n' + n + (on ? '-on' : '-off')) + '" alt=""><b>' + t + '</b></span></div>';
   }).join('');
-  let body = '', foot = '';
+  let body = '', foot = '', bcls = 'b1';
   if (wz.step === 1) {
-    body = '<div class="wz-hero"><img src="assets/egret.png" alt=""><div><h4>你好，我是小鹭</h4><p>接下来三年，我陪你把课上好、把方向找清楚、把做过的事记下来。我只说能核实的事，不说空话。</p></div></div>' +
-      '<div class="wz-feats"><div>' + IC('route') + '<span><b>看清三年怎么走</b><span>六个学期的课排成一条山径，哪些是学校规定的、哪些是你自己选的，一眼分清。</span></span></div><div>' + IC('pin') + '<span><b>找到环太湖的岗位</b><span>湖州及周边的真实岗位样例，匹配度怎么算的，摊开给你看。</span></span></div><div>' + IC('idcard') + '<span><b>记住你做过的事</b><span>练习、观察、实习都写进成长档案，毕业时核对的是事实，不是感觉。</span></span></div></div>' +
-      '<div class="wz-note">' + IC('shield') + '<span>成绩与认定以教务 / 学院为准；缺的数据我会标「待对接」，不填 0、不猜测。</span></div>';
-    foot = '<button class="btn btn-p" data-wnext>下一步' + IC('arrow') + '</button>';
+    body = '<div class="wz2-s1"><div class="wz2-hero">' + wzTint('t-hero') +
+      '<img class="egret" src="' + wzImg('wz-egret') + '" alt="">' +
+      '<div class="hb"><div class="ht"><b class="nm">7*24小时在线的专属 智能学伴</b><p>AI 智能学伴小鹭为您保驾护航，随时为你解答教学问题～</p></div>' +
+      '<button class="wz2-explore" data-wexplore>前往探索<img src="' + wzImg('wz-explore') + '" alt=""></button></div></div>' +
+      '<div class="wz2-feats">' + WZ_FEATS.map(f => '<div class="wz2-feat"><img src="' + wzImg(f[0]) + '" alt=""><div><b>' + f[1] + '</b><p>' + f[2] + '</p></div></div>').join('') + '</div></div>';
+    foot = '<button class="wz2-btn grad prev" data-wback><img src="' + wzImg('wz-arrow-l14') + '" alt="">上一步</button>' +
+      '<button class="wz2-btn grad next" data-wnext>下一步<img src="' + wzImg('wz-arrow-r14') + '" alt=""></button>';
   } else if (wz.step === 2) {
-    body = '<p style="font-size:13px;margin-bottom:6px">我们整理了湖州及周边 <b>10 个真实岗位样例</b>，按你专业已开的课算了匹配度。先挑一个感兴趣的方向——<b>不确定也没关系，入学后随时能换。</b></p><p class="muted" style="margin-bottom:14px">下面是匹配度最高的三个：</p>' +
-      '<div class="wz-jobs">' + JOBS.slice(0, 3).map(j => '<button class="wz-job' + (wz.job === j.id ? ' on' : '') + '" data-wjob="' + j.id + '"><span class="radio">' + IC('check') + '</span><span><b>' + j.name + '</b><span class="wm"><span>' + IC('pin') + j.area + '</span><span>' + IC('briefcase') + j.size + '</span><span>' + IC('award') + j.salary + '</span></span></span><span class="fit"><b>' + score(j) + '</b><span>推荐度</span></span></button>').join('') + '</div>' +
-      '<div class="wz-note" style="margin-top:14px">' + IC('info') + '推荐度＝课程匹配 × 方向权重。权重还没定稿，仅供探索参考，不是录取或就业承诺。</div>';
-    foot = '<button class="btn btn-o left" data-wskip>先不选，入学后再说</button><button class="btn btn-o" data-wback>上一步</button><button class="btn btn-p" data-wnext>下一步' + IC('arrow') + '</button>';
+    bcls = 'b2';
+    body = '<div class="wz2-s2"><div class="wz2-intro">' + wzTint('t-intro') +
+      '<div class="ir"><img class="ava" src="' + wzImg('wz-avatar') + '" alt=""><b>智能岗位推荐</b>' +
+      '<button class="wz2-skip" data-wskip>先不选，入学后再说<img src="' + wzImg('wz-arrow-r12') + '" alt=""></button></div>' +
+      '<p>我们整理了湖州及周边 10 个 <em>真实岗位样例</em>，按你专业已开的课算了匹配度。先挑一个感兴趣的方向——不确定也没关系，入学后随时能换，下面是 <em>匹配度最高</em> 的三个👇：</p></div>' +
+      '<div class="wz2-jobs">' + JOBS.slice(0, 3).map((j, i) => {
+        const g = WZ_JOBIMG[j.id];
+        return '<button class="wz2-job' + (wz.job === j.id ? ' on' : '') + '" data-wjob="' + j.id + '">' +
+          '<img class="jp" src="' + wzImg('wz-job' + (i + 1)) + '" alt="" style="left:' + g[0] + 'px;top:' + g[1] + 'px;width:' + g[2] + 'px;height:' + g[3] + 'px">' +
+          '<span class="jt"><span class="sc"><b>' + score(j) + '</b><span>推荐度</span></span></span>' +
+          '<span class="jb"><b>' + j.name + '</b><span class="jm">' +
+          '<span><img src="' + wzImg('wz-meta-pin') + '" alt="">工作地点：' + j.area + '</span>' +
+          '<span><img src="' + wzImg('wz-meta-bag') + '" alt="">公司规模：' + j.size + '</span>' +
+          '<span><img src="' + wzImg('wz-meta-coin') + '" alt="">薪酬：' + j.salary + '</span>' +
+          '</span></span><span class="ck">' + IC('check') + '</span></button>';
+      }).join('') + '</div></div>';
+    foot = '<button class="wz2-btn plain" data-wback><img src="' + wzImg('wz-arrow-l16') + '" alt="">上一步</button>' +
+      '<button class="wz2-btn grad next" data-wnext>下一步<img src="' + wzImg('wz-arrow-r14') + '" alt=""></button>';
   } else {
-    const jn = wz.job ? JOBS.find(j => j.id === wz.job).name : '你感兴趣的方向';
-    body = '<h4 style="font-family:var(--serif);font-size:18px;margin-bottom:4px">你的三年这样走</h4><p class="muted">六个学期，两个岔口。我会提前提醒你每个岔口要选什么。</p>' +
-      '<div class="wz-path">' + SEMESTERS.map(s => '<div class="wp' + (s.cur ? ' cur' : '') + '"><i>' + s.id + '</i><b>' + s.title + '</b><span>' + s.courses.length + ' 门课</span></div>').join('') + '</div>' +
-      '<div class="wz-note">' + IC('spark') + '<span><b>绿色</b>是学校规定的课，<b>金色</b>是你为「' + jn + '」多走的路。换方向时，规定的课和你已写下的记录都不动。第 3 学期限选四选二、第 5 学期路线分流，是两个岔口。</span></div>';
-    foot = '<button class="btn btn-o" data-wback>上一步</button><button class="btn btn-g" data-wdone>进入我的三年' + IC('arrow') + '</button>';
+    bcls = 'b3';
+    const j = wz.job ? JOBS.find(x => x.id === wz.job) : null;
+    body = '<div class="wz2-s3"><div class="wz2-intro p3">' + wzTint('t-path') +
+      '<b class="pt">' + (j ? '路径已经按「' + j.name + '」重排好了，你的三年这样走' : '路径已经按你的专业排好了，你的三年这样走') + '</b>' +
+      '<p>第 3 学期的专业限选、第 4 学期的方向课、第 5 学期的分流路线，以及证书、竞赛、实践三条支线，都会按这个方向重排。公共基础课、毕业实践和已经写下的记录不动。之后随时可以换。</p></div>' +
+      '<div class="wz2-sems">' + SEMESTERS.map(s => '<div class="wz2-sem"><img class="sn" src="' + wzImg('wz-s' + s.id + (s.cur ? '-on' : '-off')) + '" alt=""><span class="sb"><b>' + s.title + '</b><span>' + s.courses.length + ' 门课</span></span></div>').join('') + '</div>' +
+      '<div class="wz2-note2"><img src="' + wzImg('wz-spark') + '" alt=""><span>绿色是学校规定的课，金色是你为「你感兴趣的方向」多走的路。换方向时，规定的课和你已写下的记录都不动。第 3 学期限选四选二、第 5 学期路线分流，是两个岔口。</span></div></div>';
+    foot = '<button class="wz2-btn plain" data-wback><img src="' + wzImg('wz-arrow-l16') + '" alt="">上一步</button>' +
+      '<button class="wz2-btn grad next" data-wdone>进入学习路径<img src="' + wzImg('wz-arrow-r14') + '" alt=""></button>';
   }
-  $('#wzSteps').innerHTML = steps;
-  $('#wzBody').innerHTML = '<div class="wz-swap">' + body + '</div>';
+  const b = $('#wzBody'); b.className = 'wz2-body ' + bcls;
+  b.innerHTML = '<div class="wz-swap">' + body + '</div>';
   $('#wzFoot').innerHTML = foot;
 }
 
@@ -546,6 +578,7 @@ document.addEventListener('click', e => {
   if (hit('[data-tour]')) return tour.on ? tourStop() : tourStart();
   if (el = hit('[data-sem]')) return semDetail(+el.dataset.sem);
   if (hit('[data-cond]')) return condDrawer();
+  if (hit('[data-wexplore]')) { S.wizard = true; save(); closeModal(); go('chat'); return toast('已带你来到小鹭学伴，随时问我', 'spark'); }
   if (el = hit('[data-wjob]')) { wz.job = el.dataset.wjob; return renderWizard(); }
   if (hit('[data-wskip]')) { wz.job = null; wz.step = 3; return renderWizard(); }
   if (hit('[data-wnext]')) { wz.step = Math.min(3, wz.step + 1); return renderWizard(); }
