@@ -674,23 +674,45 @@ input,textarea,select{font-family:var(--sans);font-size:14px;color:var(--txt)}
 .wz2-intro p{font-size:16px;line-height:24px;color:#3D453E}
 .wz2-intro em{font-style:normal;color:#009A44}
 .wz2-jobs{display:flex;gap:16px}
-.wz2-job{position:relative;flex:1;height:236px;border-radius:20px;border:1px solid #F5EAD2;background:#FCF8EF;padding:0;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s}
-.wz2-job:hover{border-color:#9CCBA8}
-.wz2-job .jp{position:absolute;pointer-events:none}
+/* 岗位卡两态（Figma 44:3367 新稿）：默认=冷奶油+圆徽+绿字+内浅环；选中=暖奶油+上溢裸图+金字+外渐变环+右下 scoop 勾 */
+.wz2-job{position:relative;flex:1;height:234px;border-radius:20px;background:#FCF9F0;padding:0;text-align:left;cursor:pointer;box-shadow:inset 0 0 0 1px #F4EAD3;transition:background-color .15s}
+.wz2-job::before{content:'';position:absolute;inset:-1px;border-radius:21px;padding:1px;background:linear-gradient(135deg,#EFD8A8,#F5EAD2);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;opacity:0;transition:opacity .15s;pointer-events:none}
+.wz2-job:hover::before,.wz2-job.on::before{opacity:1}
+.wz2-job.on{background:#FCF5E3;box-shadow:none}
+.wz2-job .jcir{position:absolute;left:24px;top:24px;width:46px;height:46px;border-radius:50%;background:#FFF;overflow:hidden;box-shadow:0 0 0 1px #F4EDDC;transition:opacity .15s;pointer-events:none}
+.wz2-job .jcir img{position:absolute}
+.wz2-job .jp{position:absolute;pointer-events:none;opacity:0;transition:opacity .15s}
+.wz2-job.on .jp{opacity:1}
+.wz2-job.on .jcir{opacity:0}
 .wz2-job .jt{position:relative;display:flex;justify-content:flex-end;height:70px;padding:24px 24px 0}
 .wz2-job .sc{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .wz2-job .sc b{font-family:var(--serif);font-weight:700;font-size:24px;line-height:24px;color:#265B3C}
 .wz2-job .sc span{font-size:12px;line-height:14.4px;color:#586E5E}
-.wz2-job .jb{position:relative;z-index:1;height:164px;border-radius:0 0 20px 20px;padding:24px;display:flex;flex-direction:column;gap:14px;background:linear-gradient(180deg,rgba(252,248,240,0) 0%,#FCF8F0 10%,#FCF8F0 100%)}
-.wz2-job .jb>b{font-size:20px;line-height:24px;font-weight:700;color:#19281F}
+.wz2-job.on .sc b,.wz2-job.on .sc span{color:#7F5900}
+.wz2-job .jb{position:relative;z-index:1;height:164px;border-radius:0 0 20px 20px;padding:24px;display:flex;flex-direction:column;gap:14px;background:linear-gradient(180deg,rgba(252,248,240,0) 0%,rgba(252,248,240,0) 11%,#FCF8F0 20%,#FCF8F0 100%)}
+.wz2-job.on .jb{background:linear-gradient(180deg,rgba(255,247,229,0) 0%,rgba(255,247,229,0) 11%,#FFF7E5 20%,#FFF7E5 100%)}
+.wz2-job .jb>b{font-size:20px;line-height:24px;font-weight:600;color:#19281F}
+.wz2-job.on .jb>b{color:#7F5900}
 .wz2-job .jm{display:flex;flex-direction:column;gap:6px}
 .wz2-job .jm span{display:flex;align-items:center;gap:8px;font-size:14px;line-height:22.4px;color:#657367}
+.wz2-job.on .jm span{color:#7F755C}
 .wz2-job .jm img{width:16px;height:16px}
-/* 选中态设计稿未画：按设计语言推导（绿描边 + 外晕 + 角标勾） */
-.wz2-job.on{border-color:#009A44;box-shadow:0 0 0 3px rgba(0,154,68,.14)}
-.wz2-job .ck{position:absolute;top:-10px;right:-10px;z-index:2;width:24px;height:24px;border-radius:50%;background:#009A44;border:2px solid #FFFCF7;display:none;place-items:center;color:#fff}
-.wz2-job.on .ck{display:grid}
-.wz2-job .ck .icon{width:12px;height:12px}
+.wz2-job .jm .ms{display:none}
+.wz2-job.on .jm .md{display:none}
+.wz2-job.on .jm .ms{display:block}
+.wz2-job .ck{position:absolute;right:0;bottom:0;width:76px;height:76px;display:none;pointer-events:none;z-index:2}
+.wz2-job.on .ck{display:block}
+/* 加载中间页（Figma 41:11203）：壳内奶油区覆层，居中奔跑 GIF + 文案 + 240×16 进度条 + 百分比 */
+.pload{position:absolute;left:0;right:0;top:76px;bottom:0;background:#F5F3EA;border-radius:0 0 30px 30px;z-index:6;transition:opacity .24s}
+.pload.out{opacity:0}
+.pload-in{width:280px;margin:246px auto 0;display:flex;flex-direction:column;align-items:center;gap:30px}
+.pload-in .run{width:240px;height:240px}
+.pl-b{display:flex;flex-direction:column;align-items:center;gap:16px}
+.pl-t{font-size:16px;line-height:21px;color:#004D22}
+.pl-row{display:flex;align-items:center;gap:8px;width:280px}
+.pl-track{position:relative;width:240px;height:16px;border-radius:40px;background:#EDE3CC;overflow:hidden}
+.pl-fill{position:absolute;left:0;top:0;bottom:0;width:0%;border-radius:40px;background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.2) 93%,rgba(255,255,255,.4) 100%),linear-gradient(90deg,#F59301,#FFB300);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.pl-pct{width:32px;font-size:16px;line-height:21px;font-weight:400;color:#7F5900}
 /* 第三步（Figma 44:4837） */
 .wz2-s3{display:flex;flex-direction:column;gap:16px}
 .wz2-intro.p3{height:131px;padding:24px 30px}

@@ -466,7 +466,7 @@ function tourStop(done) {
 /* ---------- 首次引导（v12.2 新壳 · Figma 38:8546 / 44:3367 / 44:4837） ---------- */
 let wz = { step: 1, job: null };
 /* 单文件里 assets/d2d 已内联为 __D2D_ASSETS 查表；开发版回落到相对路径 */
-function wzImg(n) { return (window.__D2D_ASSETS && window.__D2D_ASSETS[n]) || ('assets/d2d/' + n + '.png'); }
+function wzImg(n) { const k = n.replace(/\.(png|gif)$/, ''); return (window.__D2D_ASSETS && window.__D2D_ASSETS[k]) || ('assets/d2d/' + (/\.(png|gif)$/.test(n) ? n : n + '.png')); }
 const WZ_FEATS = [
   ['wz-feat-monitor', '看清三年怎么走', '六个学期的课排成一条山径，哪些是学校规定的、哪些是你自己选的，一眼分清。'],
   ['wz-feat-pin', '找到环太湖的岗位', '湖州及周边的真实岗位样例信息，匹配度是如何计算的的，摊开给你看。'],
@@ -474,6 +474,10 @@ const WZ_FEATS = [
 ];
 /* 岗位图上溢卡片：left/top/width/height（相对卡片 padding box，Figma 逐张量取） */
 const WZ_JOBIMG = { j1: [27.7, -11.6, 77.6, 156.8], j2: [29.9, -10.2, 73.4, 160], j3: [35.7, -9.1, 62.2, 151.8] };
+/* 默认态圆徽内图：left/top/width/height（相对 46 圆徽，Figma 44:5458 / 47:5919 / 47:5938 量取） */
+const WZ_JOBCIR = { j1: [-1.2, 4.2, 50.8, 102.6], j2: [-2.1, 2.6, 50.2, 109.4], j3: [1.6, 4.4, 42.5, 103.7] };
+/* 推荐度从大到小取前三；进入第二步未选时默认选中第一名 */
+function wzJobs() { return JOBS.slice().sort((a, b) => score(b) - score(a)).slice(0, 3); }
 function wzTint(cls) { return '<span class="wz2-tint ' + cls + '"><i class="g"></i><i class="y"></i><i class="e"></i></span>'; }
 function openWizard() {
   wz = { step: 1, job: null };
@@ -496,24 +500,24 @@ function renderWizard() {
       '<div class="hb"><div class="ht"><b class="nm">7*24小时在线的专属 智能学伴</b><p>AI 智能学伴小鹭为您保驾护航，随时为你解答教学问题～</p></div>' +
       '<button class="wz2-explore" data-wexplore>前往探索<img src="' + wzImg('wz-explore') + '" alt=""></button></div></div>' +
       '<div class="wz2-feats">' + WZ_FEATS.map(f => '<div class="wz2-feat"><img src="' + wzImg(f[0]) + '" alt=""><div><b>' + f[1] + '</b><p>' + f[2] + '</p></div></div>').join('') + '</div></div>';
-    foot = '<button class="wz2-btn grad prev" data-wback><img src="' + wzImg('wz-arrow-l14') + '" alt="">上一步</button>' +
-      '<button class="wz2-btn grad next" data-wnext>下一步<img src="' + wzImg('wz-arrow-r14') + '" alt=""></button>';
+    foot = '<button class="wz2-btn grad next" data-wnext>下一步<img src="' + wzImg('wz-arrow-r14') + '" alt=""></button>';
   } else if (wz.step === 2) {
     bcls = 'b2';
     body = '<div class="wz2-s2"><div class="wz2-intro">' + wzTint('t-intro') +
       '<div class="ir"><img class="ava" src="' + wzImg('wz-avatar') + '" alt=""><b>智能岗位推荐</b>' +
       '<button class="wz2-skip" data-wskip>先不选，入学后再说<img src="' + wzImg('wz-arrow-r12') + '" alt=""></button></div>' +
       '<p>我们整理了湖州及周边 10 个 <em>真实岗位样例</em>，按你专业已开的课算了匹配度。先挑一个感兴趣的方向——不确定也没关系，入学后随时能换，下面是 <em>匹配度最高</em> 的三个👇：</p></div>' +
-      '<div class="wz2-jobs">' + JOBS.slice(0, 3).map((j, i) => {
-        const g = WZ_JOBIMG[j.id];
+      '<div class="wz2-jobs">' + wzJobs().map((j, i) => {
+        const g = WZ_JOBIMG[j.id], c = WZ_JOBCIR[j.id];
         return '<button class="wz2-job' + (wz.job === j.id ? ' on' : '') + '" data-wjob="' + j.id + '">' +
+          '<span class="jcir"><img src="' + wzImg('wz-job' + (i + 1)) + '" alt="" style="left:' + c[0] + 'px;top:' + c[1] + 'px;width:' + c[2] + 'px;height:' + c[3] + 'px"></span>' +
           '<img class="jp" src="' + wzImg('wz-job' + (i + 1)) + '" alt="" style="left:' + g[0] + 'px;top:' + g[1] + 'px;width:' + g[2] + 'px;height:' + g[3] + 'px">' +
           '<span class="jt"><span class="sc"><b>' + score(j) + '</b><span>推荐度</span></span></span>' +
           '<span class="jb"><b>' + j.name + '</b><span class="jm">' +
-          '<span><img src="' + wzImg('wz-meta-pin') + '" alt="">工作地点：' + j.area + '</span>' +
-          '<span><img src="' + wzImg('wz-meta-bag') + '" alt="">公司规模：' + j.size + '</span>' +
-          '<span><img src="' + wzImg('wz-meta-coin') + '" alt="">薪酬：' + j.salary + '</span>' +
-          '</span></span><span class="ck">' + IC('check') + '</span></button>';
+          '<span><img class="md" src="' + wzImg('wz-meta-pin-g') + '" alt=""><img class="ms" src="' + wzImg('wz-meta-pin') + '" alt="">工作地点：' + j.area + '</span>' +
+          '<span><img class="md" src="' + wzImg('wz-meta-bag-g') + '" alt=""><img class="ms" src="' + wzImg('wz-meta-bag') + '" alt="">公司规模：' + j.size + '</span>' +
+          '<span><img class="md" src="' + wzImg('wz-meta-coin-g') + '" alt=""><img class="ms" src="' + wzImg('wz-meta-coin') + '" alt="">薪酬：' + j.salary + '</span>' +
+          '</span></span><img class="ck" src="' + wzImg('wz-job-check') + '" alt=""></button>';
       }).join('') + '</div></div>';
     foot = '<button class="wz2-btn plain" data-wback><img src="' + wzImg('wz-arrow-l16') + '" alt="">上一步</button>' +
       '<button class="wz2-btn grad next" data-wnext>下一步<img src="' + wzImg('wz-arrow-r14') + '" alt=""></button>';
@@ -531,6 +535,28 @@ function renderWizard() {
   const b = $('#wzBody'); b.className = 'wz2-body ' + bcls;
   b.innerHTML = '<div class="wz-swap">' + body + '</div>';
   $('#wzFoot').innerHTML = foot;
+}
+
+/* ---------- 引导完成 → 加载中间页（41:11203）：奔跑 GIF + 进度条，至少 2s 再落三年路径 ---------- */
+function startPathLoad() {
+  const scroll = document.querySelector('.d2d-scroll');
+  if (!scroll) { toast('引导完成，这是你的三年路径', 'route'); return; }
+  const old = document.getElementById('pload'); if (old) old.remove();
+  const ov = document.createElement('div');
+  ov.className = 'pload'; ov.id = 'pload';
+  ov.innerHTML = '<div class="pload-in"><img class="run" src="' + wzImg('wz-run.gif') + '" alt="">' +
+    '<div class="pl-b"><div class="pl-t">正在加载中，请稍候.....</div>' +
+    '<div class="pl-row"><span class="pl-track"><i class="pl-fill"></i></span><b class="pl-pct">0%</b></div></div></div>';
+  scroll.appendChild(ov);
+  const fill = ov.querySelector('.pl-fill'), pct = ov.querySelector('.pl-pct'), t0 = performance.now();
+  (function tick(now) {
+    const p = Math.min(1, (now - t0) / 2000); /* GIF 一圈约 2s：网络再快也跑满 */
+    fill.style.width = (p * 100).toFixed(1) + '%';
+    pct.textContent = Math.round(p * 100) + '%';
+    if (p < 1) return requestAnimationFrame(tick);
+    ov.classList.add('out');
+    setTimeout(() => { ov.remove(); toast('引导完成，这是你的三年路径', 'route'); }, 240);
+  })(t0);
 }
 
 /* ---------- 来信 / 换岗位 ---------- */
@@ -579,13 +605,18 @@ document.addEventListener('click', e => {
   if (el = hit('[data-sem]')) return semDetail(+el.dataset.sem);
   if (hit('[data-cond]')) return condDrawer();
   if (hit('[data-wexplore]')) { S.wizard = true; save(); closeModal(); go('chat'); return toast('已带你来到小鹭学伴，随时问我', 'spark'); }
-  if (el = hit('[data-wjob]')) { wz.job = el.dataset.wjob; return renderWizard(); }
+  if (el = hit('[data-wjob]')) {
+    /* 就地切换选中态：不重渲染，避免入场动效重跑（闪烁） */
+    wz.job = el.dataset.wjob;
+    document.querySelectorAll('.wz2-job').forEach(b => b.classList.toggle('on', b.dataset.wjob === wz.job));
+    return;
+  }
   if (hit('[data-wskip]')) { wz.job = null; wz.step = 3; return renderWizard(); }
-  if (hit('[data-wnext]')) { wz.step = Math.min(3, wz.step + 1); return renderWizard(); }
-  if (hit('[data-wback]')) { wz.step = Math.max(1, wz.step - 1); return renderWizard(); }
+  if (hit('[data-wnext]')) { wz.step = Math.min(3, wz.step + 1); if (wz.step === 2 && !wz.job) wz.job = wzJobs()[0].id; return renderWizard(); }
+  if (hit('[data-wback]')) { wz.step = Math.max(1, wz.step - 1); if (wz.step === 2 && !wz.job) wz.job = wzJobs()[0].id; return renderWizard(); }
   if (hit('[data-wdone]')) {
     S.wizard = true; if (wz.job) S.job = wz.job; save(); closeModal(); syncTop(); go('path');
-    toast('引导完成，这是你的三年路径', 'route');
+    startPathLoad();
     return;
   }
   if (hit('#bell')) return toast('没有新的通知', 'bell');

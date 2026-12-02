@@ -340,3 +340,16 @@
 - **坑4（截图时机假象）**：font-display:swap 下未等 `document.fonts.ready` 就截图，回退字形会让墨色/笔画统计假性偏细，一度误判为子集缺字（实际 fontcheck MISS 0、woff2 渲染比 700 更粗）。教训：字体相关像素取证前必须 await fonts.ready + 短 settle。
 - **验收**：几何全中；墨色 d≤4；bar worst d6；整幅 mean 2.7–2.8、>16 占 3.7–4.2%（文字抗锯齿/emoji）；交互闭环全过（刷新必现/X/跳过/回退/j2 注入/完成 path+toast/探索 chat+toast/重走 handler）；1440/1280 居中无裁切；fontcheck 八档 0；单文件 17407KB 离线全绿、控制台 0。截图 `_d2d/shot/v12.2-*.png`、并排 `cmp-wz1/2/3.png`。
 - **既有缺口（记录不修）**：学生端 D2D 壳隐藏旧壳 → 侧栏「重走首次引导」不可见（Figma 侧栏无此控件）；刷新必现口径已覆盖演示需求。
+
+## 15. v12.3 弹窗四项修正 + 加载中间页（12-02，Figma 38:8546 / 44:3367 / 41:11203）
+
+- **诉求**：step1 底栏去「上一步」；step2 岗位卡两态按新稿 + 默认选中最高分 + 降序 + 点选不重跑入场动效；三步完成后先跑加载中间页（奔跑 GIF + 进度条，≥2s）再落 path。
+- **实现要点**：`wzJobs()` 降序；`wnext` 进 step2 空选置首项；`data-wjob` 只 `classList.toggle('on')`（不重渲染 → `.wz-swap` 同节点、动画 currentTime 延续）；`wdone` → `startPathLoad()` 挂 `#pload` 覆层，rAF `p=t/2000` 保底 2s，淡出 .24s 后 `go('path')`。GIF 源 = 工作区 `切图/跑步.gif`（Figma 节点 41:11203 内的 image 填充实为静态帧，动态源须另取），重编码 480×480 → `assets/d2d/wz-run.gif`（2.9MB，单文件 data URI 后仍可动，帧间截图差异验证）。
+- **坑1（ref/impl 尺度不对称制造假字重差）**：ref 导出 @2x 而 impl 截 @1x 时，LANCZOS 缩 ref 到 1x 会系统压细笔画，墨量差被放大（一度误判 +49%）。CDP `Emulation.setDeviceMetricsOverride(deviceScaleFactor:2)` 会被 Playwright 截图管线重置（仍 1920×1080）；`Page.captureScreenshot` 在 `browser_run_code_unsafe` 的 VM 里无法落盘（无 require/fs、动态 import 报 ERR_VM_DYNAMIC_IMPORT_CALLBACK_MISSING）。**终解：`page.context().browser().newContext({viewport:1920×1080, deviceScaleFactor:2})` 新 context 跑全流程** → 真 3840×2160，与 ref 同尺度零重采样对稿（`_d2d/cmp3b.py`）。新 context localStorage 全新 → 弹窗必现，顺带覆盖启动口径。
+- **坑2（scoop 勾被 stacking 盖住）**：`.jb{position:relative;z-index:1;不透明渐变底}` 会盖住无 z-index 的 `.ck`（scoop）与 `.jp`（裸 bust）→ 选中卡绿勾整块不渲染（区域全为卡底色）。`.ck` 加 `z-index:2` 解决。**但 `.jp` 不能提 z2**：见坑3。教训：不透明覆层 + 无 z-index 兄弟 = 静默消失；查「资产正确但不显示」先查 paint order。
+- **坑3（bust 渐隐属覆层而非图片）**：把 `.jp` 提到 z2 后选中卡露出全身躯干压住标题/meta。实测 ref 列剖面 y90 diff294 → y95 185 → y100 57 → y105 0，且 Figma 节点渲染导出与旧切图 meandiff 0.00 → 稿里的渐隐是 `.jb` 覆层渐变在 y88–103 截断造成的，图片自带渐隐在更下方（y100–140）。正解：`.jp` 留在 `.jb` 之下，`.jb` 两态渐变 stop 校准 `0% / 11% 透明 → 20% 实色`。教训：切图「看起来带渐隐」不等于渐隐在资产里；先量 ref 剖面再决定改资产还是改覆层。
+- **坑4（Figma PuHuiTi 字重映射偏移）**：同尺度墨量 AB（DOM 临时改 font-weight 后重截）：稿 spec 700 的标题渲染落在 CSS 500(4487) 与 600(4915) 之间、ref 4632；平移对齐残差 700→30.1 / 600→24.0 / 500→25.9 → 取 **600**。wz1 的 900 标题 impl 墨量 +19%（同向偏重），500 标签 +4%（正常）。结论：Figma 对 PuHuiTi 3.0 的 700/900 渲染比 CSS 标准映射轻约一档，400/500 正常。岗位卡标题按像素校准 600；900 族为全局历史问题本轮不扩散。
+- **坑5（meta 两态色靠实测不靠推导）**：默认态 meta 文字+图标众数色 (101,115,103)=#657367 绿灰（此前推导 #7E7660 错），选中态 (127,117,92)=#7F755C。单 img 无法换色 → 每行双 img（`.md` 绿灰 `-g` 资产 / `.ms` 金灰基色）按态 display 切换（display:none 不占 flex gap）；图标 PNG 保 alpha 重着色生成两套。
+- **坑6（默认卡对比对象）**：ref 44:3367 右模态的卡1 是**默认态 job1(107)**，不是 job2；拿 impl 选中态卡2(95) 去比会因文本不同产生 mean≈30 的假残差。默认卡须取 impl「sel2 截图里的卡1」。
+- **验收**：同尺度 @2x 六组 mean：wz1 6.67 / wz2 整幅 13.38 / sel2 卡 20.43 / sel3 卡 16.72 / 默认卡 29.13（含 1px 亚像素偏移，平移对齐后 11.15）/ 加载页掩 GIF+百分比 0.09。色值全同（meta 两态、标题 #19281F、scoop 绿 41,170,98）；标题墨量 +7%。交互：step1 底栏仅下一步、默认 j1·107 降序、sameNode=true/animTime=300、ck disp=block、backKeep、step3 注入、gifAnim=true、loadMs 2419–2762、afterPage=path、errs=0。单文件 21373KB，file:// 离线复跑全绿（GIF data URI 动、破图 0）。截图 `_d2d/shot/v12.3b-*.png`、并排 `cmp3b-*.png`、`zoom-ck.png`。
+- **残余（记录不修）**：三卡 flex 分数宽 → 每卡内容 0–1px 亚像素偏移（最佳对齐 dx/dy 逐卡 0–2@2x 不等）；对齐后残差为 AA/字重级。
