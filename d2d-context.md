@@ -319,3 +319,13 @@
 - **12 节点语义**：NODES 是「当前学年」引擎（8 月报到前→6 月毕业季只覆盖一学年），故金点尺只落在学年一段，不跨三年铺——避免假装时间轴。
 - **巡览**：`tour{on,i,t,cum,raf}`；3.2s/站自动推进，`trWalkD(i)` 重设 `#t2Walk/#t2Flow` 的 d；浮层 left 用百分比 + .45s 过渡；累计学分 rAF 450ms 计数；←/→/Esc 走全局 keydown（tour 优先于 Escape 关弹窗）；`go()`/`setJob()` 自动 `tourStop()` 还原。**教训：自动播放类状态必须在路由与数据重排入口统一停止，否则浮层挂到新页。**
 - **验收**：三档视口六页 docH==innerH、地图零横溢、六卡零溢出、对齐 0；巡览/键盘/停止/换岗位 j1→j3→j1 全通过；节点/卡片下钻、n7 来信、hover 双向联动正确；破图 0、控制台 0；字体 1469 字八档缺字 0；单文件 18721KB 离线同跑全绿。截图 `_d2d/shot/v12-*.png`。
+
+## 13. v12.1 还原三步首次引导弹窗（12-02，每次刷新必现）
+
+- **诉求**：用户「首次进入的三步引导弹窗没了，还原它，做到每次刷新都出现」——imperative 执行许可。
+- **根因（弹窗本体一直在，被启动门槛挡掉）**：`openWizard`/`renderWizard`（三步：认识小鹭/选个方向/看看路径）从未删除。两处门槛：① `init()` 的 d2d 分支 `S.wizard = true` 强制置真 → 线上学生壳永不弹；② `S.wizard` 持久化 localStorage，完成过就走 `if (!S.wizard)` 不再弹。
+- **修复（只动 init()）**：删 d2d 分支的 `S.wizard = true`；学生启动改无条件 `setTimeout(openWizard, 400)`，不看历史标记。`openWizard` 自身重置 `wz={step:1,job:null}`。**关键结构事实**：`go()` 对 `S.role==='student'` 恒走 `D2D.render`（与 `?d2d=1` 无关），故 `init()` 是学生端唯一刷新入口，一处改即全覆盖；`?d2d=1` 仅负责免登录直进。
+- **层级**：弹窗 mask 沿用 `body.d2d-on #modalRoot .mask{z-index:220}`（d2d.css 既有），盖舞台 150 之上；`#modalRoot` 在 body 级（index.html 46 行），不在 `.d2d-legacy` 内，故不受舞台 transform 缩放影响、fixed 相对视口。
+- **不劫持导航**：完成 `data-wdone` 才 `go('path')`+toast；X/遮罩 `data-mclose` 只 `closeModal()`，深链 `?page=career` 关闭后仍停 career。`enterRole` 学生分支保留 `if(!S.wizard)`（登录/切角色口径，非刷新），侧栏「重走首次引导」照旧。
+- **验收**：已完成态加载必现且重置 step1；三步全通（选 j2→step3 注入岗位名→完成落 path、S.job=j2、toast）；刷新再现；深链覆盖+关闭不劫持；清 storage 登录选学生必现；单文件刷新必现、egret data URI、破图 0；开发版+单文件控制台 0。无新增渲染文案（仅注释）→ 字体子集无需重跑。单文件 18721KB。截图 `_d2d/shot/v12.1-wizard-*.png`。
+- **教训**：演示/汇报类「首次引导」若被持久化标记或壳启动默认值挡掉，会静默消失；要「每次刷新必现」应在唯一启动入口无条件触发，而非依赖可被历史状态污染的布尔标记。

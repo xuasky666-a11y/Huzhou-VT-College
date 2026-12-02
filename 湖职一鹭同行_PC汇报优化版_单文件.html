@@ -3901,13 +3901,14 @@ document.addEventListener('keydown', e => {
 function init() {
   hydrateIcons();
   const qs = new URLSearchParams(location.search);
-  if (qs.get('d2d') === '1') { S.role = 'student'; S.loggedIn = true; S.wizard = true; }
+  if (qs.get('d2d') === '1') { S.role = 'student'; S.loggedIn = true; }
   if (S.loggedIn) {
     $('#login').style.display = 'none'; $('#app').classList.add('on');
     renderSide(); syncTop(); go(NAVS[S.role][0].id);
     if (qs.get('d2d') === '1' && qs.get('page')) go(qs.get('page'));
     if (S.role === 'student') {
-      if (!S.wizard) setTimeout(openWizard, 400);
+      /* 汇报口径：每次刷新都重走三步首次引导，不看 S.wizard 历史标记 */
+      setTimeout(openWizard, 400);
     }
   } else renderLogin();
 }
