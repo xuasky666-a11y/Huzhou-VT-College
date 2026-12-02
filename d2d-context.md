@@ -290,3 +290,20 @@
 - 并排图用**上下堆叠**（`out=(W, h*2+gap)`）比左右拼接更稳，左右拼接容易把参照图裁掉。
 - 老壳身份菜单：触发器 `#avaBtn`，切换项 `#drop [data-switch="admin|mentor|student"]`（**不是** `data-role`）；
   d2d 壳导航是 `[data-nav]`（**不是** `[data-page]`）。
+
+### 11.7 二级页品牌标记：手写 SVG 偏离与切图回收（12-02 答疑轮）
+
+- **症状**：首页 `secHead` 用设计师切图 `assets/d2d/section-icon.png`（20×20），而 path/career/res 三页标题前是
+  `app.css:1092` `.phead h3::before` 的**手写内联 SVG**（18×18）：三块三色 `#2E9E5B/#3DBE6E/#B9E6C9`、左上块 rx=0、
+  L 形排布；切图实为两实块同色 `#29AA62` + 浅块 `#A3DBBC`、阶梯错位、三块全圆角。**六页标记不是同一枚图形**。
+- **根因**：v9/v10 把旧原型三页搬进 d2d 壳时，旧 DOM 的 `.phead h3` 没有图片插槽，为不改旧构建函数用 `::before`
+  手写 SVG「模仿」品牌标记——捷径违反「切图优先」纪律。首页因按树 19:2170 重建而拿到真切图。
+- **修法（用户勾选 A）**：`d2d.css` 作用域覆盖（ specificity 高于 app.css，且 d2d.css 后加载）：
+  `.d2d-legacy .phead h3{gap:8px}`；`.d2d-legacy .phead h3::before{align-self:flex-start;margin-top:8px;width:20px;height:20px;background:url("assets/d2d/section-icon.png") no-repeat center/contain}`。
+  `margin-top:8 = round((35.2−20)/2)` 把标记钉整像素（flex 居中会落 y+7.6 的半像素，产生重采样边缘差）。
+  作用域限 `.d2d-legacy` → 教师/教务旧壳不受影响；`_build_single.py:44` 已内联 d2d.css 的 `assets/d2d/*.png`，零打包改动。
+- **验收**：首页标记 (292,242) 与 res 标记 (293,120) 的 20×20 区域差 **mean 0.067 / max 1 / >24 = 0**（开发版与单文件双跑）；
+  对切图 alpha 合成底 `#FFFDF7` 后 mean 2.48 / max 21（浏览器 40→20 下采样抗锯齿，首页同值 2.50）；
+  `crop/sbs-mark.png` 三联目视同形；六页 smoke / 滚动淡入 / 壳稳定 / 破图 0 / 控制台 0 消息；单文件 18660KB。
+- **教训**：搬旧壳时「没有插槽」不是自绘的理由——要么补插槽插切图，要么用作用域 CSS 引切图；
+  任何「模仿品牌图形」的手写 SVG/CSS 都算偏离，须在设计对账时按资产逐枚核（取色 + bbox + 圆角 + 尺寸 + gap）。
