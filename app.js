@@ -185,6 +185,7 @@ function closeDrop() { $('#drop').classList.remove('on'); }
 /* ---------- 路由 ---------- */
 function go(page) {
   if (!NAVS[S.role].some(n => n.id === page)) return;
+  if (tour.on) tourStop();
   cur = page;
   $('#pageTitle').textContent = PAGES[page].t; $('#pageCrumb').textContent = PAGES[page].c;
   /* 学生端六页统一走 Figma 壳：侧栏 / 顶栏（大标题 + 头像组件）参数贯穿全部二级页。
@@ -282,8 +283,6 @@ function nodesDrawer() {
 }
 
 /* ---------- 三年路径 ---------- */
-const STATIONS = [{ x: 120, y: 268 }, { x: 300, y: 300 }, { x: 480, y: 256 }, { x: 660, y: 296 }, { x: 840, y: 250 }, { x: 1020, y: 290 }];
-const START = { x: 28, y: 300 }, END = { x: 1092, y: 258 };
 function catmull(pts) {
   let d = 'M' + pts[0].x + ' ' + pts[0].y;
   for (let i = 0; i < pts.length - 1; i++) {
@@ -292,52 +291,125 @@ function catmull(pts) {
   }
   return d;
 }
-function pill(x, y, text, gold) {
-  const w = text.length * 10 + 14;
-  return '<g><rect x="' + (x - w / 2) + '" y="' + (y - 9) + '" width="' + w + '" height="18" rx="9" fill="' + (gold ? '#f6eeda' : '#fffdf6') + '" stroke="' + (gold ? '#c19a3d' : '#5d8a6a') + '" stroke-width="1.1"/><text x="' + x + '" y="' + (y + 3.5) + '" text-anchor="middle" font-size="10" fill="' + (gold ? '#a8842e' : '#166349') + '">' + text + '</text></g>';
+/* ---------- 三年路径 · v12 路径图 ----------
+   双线语义：规定＝连续墨绿实线脊线（未走段淡实线），自主＝金虚线支线岔出脊线；
+   节点四态 + 学期站牌卡（基线对齐）+ 学年刻度 + 本学年 12 服务节点落点 + 巡览模式。
+   坐标空间固定 1576×620（= 旧壳 #page 1616 − panel padding 40），SVG 与 HTML 卡共用同一套列心。 */
+const TR_W = 1576, TR_H = 620, TR_GAP = 16, TR_COL = (TR_W - TR_GAP * 5) / 6;
+const TR_Y = [150, 158, 146, 156, 144, 152];
+const TR_TOP = 196, TR_CARD_H = 320;
+const trX = i => i * (TR_COL + TR_GAP) + TR_COL / 2;
+const TR_BANDS = [0, 2 * TR_COL + 1.5 * TR_GAP, 4 * TR_COL + 3.5 * TR_GAP, TR_W];
+const TR_YEARS = ['学年一 · 基础与认知', '学年二 · 核心与分流', '学年三 · 诊断与上岗'];
+/* 12 节点属「当前学年」引擎：落在学年一脊线段下的节点尺上，不跨三年假装时间 */
+let tour = { on: false, i: 0, t: null, cum: 0, raf: 0 };
+function trGolds(i) { const p = jp(), n = i + 1; return n === 3 ? p.fork3 : n === 4 ? p.s4add.map(c => c.name) : n === 5 ? p.s5set.map(c => c.name) : []; }
+function trMatched() { const p = jp(); return p.s4add.map(c => c.name).concat(p.s5set.map(c => c.name)); }
+function trWalkD(upto) {
+  const pts = [{ x: 18, y: 158 }].concat(TR_Y.map((y, i) => ({ x: trX(i), y })), [{ x: 1540, y: 146 }]);
+  return catmull(pts.slice(0, 2 + upto));
 }
 function buildTrail() {
-  const p = jp();
-  const full = catmull([START].concat(STATIONS, [END]));
-  const walked = catmull([START, STATIONS[0]]);
-  let svg = '<svg viewBox="0 60 1160 440" xmlns="http://www.w3.org/2000/svg">';
+  const pts = [{ x: 18, y: 158 }].concat(TR_Y.map((y, i) => ({ x: trX(i), y })), [{ x: 1540, y: 146 }]);
+  const full = catmull(pts), walked = trWalkD(tour.on ? tour.i : 0);
+  let svg = '<svg viewBox="0 0 ' + TR_W + ' ' + TR_H + '" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">';
   svg += '<defs><linearGradient id="walk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#166349"/><stop offset="1" stop-color="#5d8a6a"/></linearGradient></defs>';
-  svg += '<circle cx="1080" cy="96" r="22" fill="#c19a3d" opacity=".22"/><circle cx="1080" cy="96" r="32" fill="none" stroke="#c19a3d" opacity=".18"/>';
-  svg += '<g fill="none" stroke="#9dc0a4" stroke-width="1.4" opacity=".5"><path d="M60 140c40-46 90-46 130 0"/><path d="M80 140c30-32 70-32 100 0"/><path d="M100 140c20-18 50-18 70 0"/><path d="M880 140c40-46 90-46 130 0"/><path d="M900 140c30-32 70-32 100 0"/><path d="M920 140c20-18 50-18 70 0"/><path d="M430 120c30-34 70-34 100 0"/><path d="M450 120c20-22 50-22 70 0"/></g>';
-  svg += '<g fill="#fffdf6" opacity=".85"><ellipse cx="320" cy="86" rx="46" ry="13"/><ellipse cx="352" cy="77" rx="30" ry="10"/><ellipse cx="700" cy="80" rx="40" ry="11"/></g>';
-  svg += '<g opacity=".6"><path d="M390 470v-12M760 462v-12M60 452v-12" stroke="#7d9c86" stroke-width="2"/><path d="M379 460l11-18 11 18zM749 452l11-18 11 18zM49 442l11-18 11 18z" fill="#8fb79c"/></g>';
-  svg += '<ellipse cx="1010" cy="452" rx="150" ry="34" fill="#e3edee" stroke="#2f6f7e" stroke-opacity=".3"/><ellipse cx="1010" cy="452" rx="112" ry="24" fill="none" stroke="#2f6f7e" stroke-opacity=".22"/><ellipse cx="1010" cy="452" rx="74" ry="14" fill="none" stroke="#2f6f7e" stroke-opacity=".18"/><path d="M950 450c8-5 16-5 24 0s16 5 24 0M1010 460c8-5 16-5 24 0s16 5 24 0" stroke="#2f6f7e" stroke-opacity=".4" fill="none"/><text x="1010" y="456" text-anchor="middle" font-size="12" fill="#2f6f7e" opacity=".7" font-family="Songti SC,serif">太 湖</text>';
-  svg += '<path d="' + full + '" fill="none" stroke="#166349" stroke-opacity=".4" stroke-width="3" stroke-dasharray="7 7" stroke-linecap="round"/>';
-  svg += '<path d="' + walked + '" fill="none" stroke="url(#walk)" stroke-width="6" stroke-linecap="round"/>';
-  svg += '<path d="' + walked + '" fill="none" stroke="#c19a3d" stroke-width="2" stroke-dasharray="1 13" stroke-linecap="round" style="animation:dashmove 1.2s linear infinite"/>';
-  svg += '<circle cx="28" cy="300" r="5" fill="#166349"/><text x="28" y="282" text-anchor="middle" font-size="11" fill="#166349">入学</text>';
-  svg += '<path d="M1092 258v-32" stroke="#a8842e" stroke-width="2.5"/><path d="M1092 226c10-5 18 4 30 0v14c-12 4-20-5-30 0z" fill="#c19a3d"/><text x="1092" y="276" text-anchor="middle" font-size="11" fill="#a8842e">毕业</text>';
-  STATIONS.forEach((st, i) => {
-    const sem = SEMESTERS[i], n = i + 1;
-    const golds = n === 3 ? p.fork3 : n === 4 ? p.s4add.map(c => c.name) : n === 5 ? p.s5set.map(c => c.name) : [];
-    golds.forEach((g, k) => { svg += pill(st.x, st.y - 56 - k * 21, g, true); });
-    if (n === 3 || n === 5) svg += '<rect x="' + (st.x - 5) + '" y="' + (st.y - 26) + '" width="10" height="10" transform="rotate(45 ' + st.x + ' ' + (st.y - 21) + ')" fill="#c19a3d"/>';
-    if (n === 1) {
-      svg += '<image href="assets/egret.png" x="' + (st.x - 26) + '" y="' + (st.y - 118) + '" width="52" height="52"/>';
-      svg += '<rect x="' + (st.x - 32) + '" y="' + (st.y - 64) + '" width="64" height="18" rx="9" fill="#c19a3d"/><text x="' + st.x + '" y="' + (st.y - 51) + '" text-anchor="middle" font-size="10" fill="#fffdf6">你在这里</text>';
-      svg += '<circle cx="' + st.x + '" cy="' + st.y + '" r="21" fill="none" stroke="#c19a3d" stroke-width="1.5" opacity=".6"><animate attributeName="r" values="18;24;18" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;.1;.6" dur="2.4s" repeatCount="indefinite"/></circle>';
+  /* 学年分段底纹 */
+  for (let k = 0; k < 3; k++) svg += '<rect x="' + TR_BANDS[k] + '" y="170" width="' + (TR_BANDS[k + 1] - TR_BANDS[k]) + '" height="' + (TR_H - 178) + '" fill="#166349" opacity="' + (k === 1 ? '.028' : '.045') + '"/>';
+  /* 远景装饰：云 / 山 / 树 / 太湖 / 西塞山，全部低 opacity 退为远景层 */
+  svg += '<g fill="#fffdf6" opacity=".55"><ellipse cx="300" cy="34" rx="46" ry="12"/><ellipse cx="332" cy="26" rx="30" ry="9"/><ellipse cx="760" cy="30" rx="40" ry="10"/></g>';
+  svg += '<g fill="none" stroke="#9dc0a4" stroke-width="1.4" opacity=".3"><path d="M60 96c40-46 90-46 130 0"/><path d="M80 96c30-32 70-32 100 0"/><path d="M620 84c30-34 70-34 100 0"/><path d="M640 84c20-22 50-22 70 0"/><path d="M1180 92c40-46 90-46 130 0"/><path d="M1200 92c30-32 70-32 100 0"/></g>';
+  svg += '<g opacity=".45"><path d="M390 606v-12M760 600v-12M1120 604v-12" stroke="#7d9c86" stroke-width="2"/><path d="M379 596l11-18 11 18zM749 590l11-18 11 18zM1109 594l11-18 11 18z" fill="#8fb79c"/></g>';
+  svg += '<g opacity=".14" fill="#166349"><path d="M0 612c30-40 60-64 96-64s66 24 96 64z"/><path d="M60 612c22-28 44-44 70-44s48 16 70 44z" opacity=".7"/></g>';
+  svg += '<text x="24" y="606" font-size="12" fill="#5f6f66" opacity=".8">西塞山 · 起点</text>';
+  svg += '<path d="M1540 168C1542 240 1318 260 1318 340L1318 500C1318 540 1340 552 1395 556" fill="none" stroke="#2f6f7e" stroke-opacity=".3" stroke-width="1.6"/>';
+  svg += '<ellipse cx="1395" cy="584" rx="150" ry="28" fill="#e3edee" stroke="#2f6f7e" stroke-opacity=".3"/><ellipse cx="1395" cy="584" rx="112" ry="20" fill="none" stroke="#2f6f7e" stroke-opacity=".22"/><ellipse cx="1395" cy="584" rx="74" ry="12" fill="none" stroke="#2f6f7e" stroke-opacity=".18"/><path d="M1335 582c8-5 16-5 24 0s16 5 24 0M1395 592c8-5 16-5 24 0s16 5 24 0" stroke="#2f6f7e" stroke-opacity=".4" fill="none"/><text x="1395" y="588" text-anchor="middle" font-size="12" fill="#2f6f7e" opacity=".75" font-family="Songti SC,serif">太 湖</text><text x="1395" y="606" text-anchor="middle" font-size="12" fill="#2f6f7e" opacity=".6">环太湖岗位带</text>';
+  /* 规定脊线：连续实线（未走段淡实线，语义与图例一致） */
+  svg += '<path d="' + full + '" fill="none" stroke="#166349" stroke-opacity=".42" stroke-width="3" stroke-linecap="round"/>';
+  svg += '<path id="t2Walk" d="' + walked + '" fill="none" stroke="url(#walk)" stroke-width="6" stroke-linecap="round"/>';
+  svg += '<path id="t2Flow" d="' + walked + '" fill="none" stroke="#c19a3d" stroke-width="2" stroke-dasharray="1 13" stroke-linecap="round" style="animation:dashmove 1.2s linear infinite"/>';
+  svg += '<circle cx="18" cy="158" r="5" fill="#166349"/><text x="18" y="140" text-anchor="middle" font-size="12" fill="#166349">入学</text>';
+  svg += '<path d="M1540 146v-34" stroke="#a8842e" stroke-width="2.5"/><path d="M1540 112c10-5 18 4 30 0v14c-12 4-20-5-30 0z" fill="#c19a3d"/><text x="1540" y="170" text-anchor="middle" font-size="12" fill="#a8842e">毕业</text>';
+  /* 学年标签 + 学期刻度 */
+  for (let k = 0; k < 3; k++) svg += '<text x="' + ((TR_BANDS[k] + TR_BANDS[k + 1]) / 2) + '" y="186" text-anchor="middle" font-size="12" font-weight="600" fill="#5f6f66">' + TR_YEARS[k] + '</text>';
+  TR_Y.forEach((y, i) => { svg += '<path d="M' + trX(i) + ' 176v8" stroke="#d3ccb6" stroke-width="1.4"/>'; });
+  /* 本学年 12 服务节点尺（学年一段） */
+  svg += '<path d="M30 166H505" stroke="#c19a3d" stroke-opacity=".35" stroke-width="1.4"/>';
+  svg += '<text x="30" y="182" font-size="12" fill="#a8842e">本学年 12 服务节点</text>';
+  NODES.forEach((n, k) => {
+    const x = 30 + k * (475 / 11);
+    const fill = n.state === 'done' ? '#c19a3d' : '#fffdf6';
+    const op = n.state === 'next' ? '.55' : '1';
+    svg += '<g class="t2-ndot" data-letter="' + n.id + '" opacity="' + op + '"><title>' + n.m + ' · ' + n.label + '（' + n.when + '）</title><circle cx="' + x + '" cy="166" r="4" fill="' + fill + '" stroke="#c19a3d" stroke-width="1.6"/>' +
+      (n.state === 'now' ? '<circle cx="' + x + '" cy="166" r="6" fill="none" stroke="#c19a3d" stroke-width="1.2"><animate attributeName="r" values="5;9;5" dur="2.2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;.1;.7" dur="2.2s" repeatCount="indefinite"/></circle>' : '') + '</g>';
+  });
+  /* 自主发展支线：金虚线从脊线岔出，连到节点上方的模块 / 方向课簇 */
+  [2, 3, 4].forEach(i => {
+    const gs = trGolds(i); if (!gs.length) return;
+    svg += '<path d="M' + trX(i) + ' ' + (TR_Y[i] - 20) + 'C' + trX(i) + ' ' + (TR_Y[i] - 40) + ' ' + trX(i) + ' 140 ' + trX(i) + ' 124" fill="none" stroke="#c19a3d" stroke-width="1.8" stroke-dasharray="5 5" stroke-linecap="round"/>';
+  });
+  svg += '<path d="M' + (trX(4) + 78) + ' 58H1372" fill="none" stroke="#c19a3d" stroke-width="1.6" stroke-dasharray="5 5" stroke-linecap="round"/>';
+  svg += '<text x="' + ((trX(4) + 78 + 1372) / 2) + '" y="30" text-anchor="middle" font-size="12" fill="#a8842e">自主发展 → 目标岗位</text>';
+  /* 学期站点：四态节点（在修实心＋呼吸 / 岔口金菱 / 未开始空心） */
+  TR_Y.forEach((y, i) => {
+    const s = SEMESTERS[i], x = trX(i), n = i + 1;
+    if (s.fork) svg += '<rect x="' + (x + 12) + '" y="' + (y - 24) + '" width="9" height="9" transform="rotate(45 ' + (x + 16.5) + ' ' + (y - 19.5) + ')" fill="#c19a3d"><title>' + s.fork + '</title></rect>';
+    if (s.cur) {
+      svg += '<image href="assets/egret.png" x="' + (x - 24) + '" y="' + (y - 108) + '" width="48" height="48"/>';
+      svg += '<rect x="' + (x - 32) + '" y="' + (y - 58) + '" width="64" height="18" rx="9" fill="#c19a3d"/><text x="' + x + '" y="' + (y - 45) + '" text-anchor="middle" font-size="10" fill="#fffdf6">你在这里</text>';
+      svg += '<circle cx="' + x + '" cy="' + y + '" r="21" fill="none" stroke="#c19a3d" stroke-width="1.5" opacity=".6"><animate attributeName="r" values="18;26;18" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;.1;.6" dur="2.4s" repeatCount="indefinite"/></circle>';
     }
-    svg += '<circle cx="' + st.x + '" cy="' + st.y + '" r="15" fill="' + (n === 1 ? '#166349' : '#fffdf6') + '" stroke="#166349" stroke-width="2.5"/><text x="' + st.x + '" y="' + (st.y + 5) + '" text-anchor="middle" font-size="14" font-family="Songti SC,serif" fill="' + (n === 1 ? '#f5f1e2' : '#166349') + '">' + n + '</text>';
-    svg += '<text x="' + st.x + '" y="' + (st.y + 30) + '" text-anchor="middle" font-size="11" font-weight="600" fill="#22312b">第' + n + '学期 · ' + sem.title + '</text>';
-    sem.courses.forEach((c, k) => { svg += pill(st.x, st.y + 44 + k * 21, c.name, false); });
-    const cred = sem.courses.reduce((s, c) => s + c.credits, 0), bw = 52, by = st.y + 44 + sem.courses.length * 21 + 2;
-    svg += '<g><title>第' + n + '学期共 ' + cred + ' 学分</title><rect x="' + (st.x - 50) + '" y="' + by + '" width="' + bw + '" height="4" rx="2" fill="#e3ddcb"/><rect x="' + (st.x - 50) + '" y="' + by + '" width="' + Math.min(bw, cred / 20 * bw) + '" height="4" rx="2" fill="#5d8a6a"/><text x="' + (st.x + 8) + '" y="' + (by + 4.5) + '" font-size="9.5" fill="#93a198">' + cred + ' 学分</text></g>';
+    svg += '<g class="trail2-node" data-node="' + i + '" data-sem="' + n + '"><title>第' + n + '学期 · ' + s.title + '（点击查看学期详情）</title>' +
+      '<circle class="nd" cx="' + x + '" cy="' + y + '" r="15" fill="' + (s.cur ? '#166349' : '#fffdf6') + '" stroke="' + (s.cur ? '#166349' : s.fork ? '#a8842e' : '#166349') + '" stroke-width="2.5" stroke-opacity="' + (s.cur || s.fork ? '1' : '.55') + '"/>' +
+      '<text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" font-size="14" font-family="Songti SC,serif" fill="' + (s.cur ? '#f5f1e2' : '#166349') + '">' + n + '</text></g>';
   });
   svg += '</svg>';
   return svg;
+}
+function trRing(earned, total) {
+  const C = 2 * Math.PI * 14, f = total ? Math.min(1, earned / total) : 0;
+  return '<svg viewBox="0 0 34 34" class="t2-ring"><circle cx="17" cy="17" r="14" fill="none" stroke="#e3ddcb" stroke-width="4"/>' +
+    '<circle cx="17" cy="17" r="14" fill="none" stroke="#166349" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (C * f) + ' ' + C + '" transform="rotate(-90 17 17)"/>' +
+    '<text x="17" y="21" text-anchor="middle" font-size="11" font-weight="700" fill="#166349">' + Math.round(f * 100) + '</text></svg>';
+}
+function trCards() {
+  const matched = trMatched(), p = jp();
+  return SEMESTERS.map((s, i) => {
+    const total = s.courses.reduce((a, c) => a + c.credits, 0);
+    const earned = s.cur ? STU.creditsEarned : 0;
+    const st = s.cur ? '<span class="chip chip-g">在修</span>' : s.fork ? '<span class="chip chip-gold">岔口</span>' : '<span class="chip chip-mist">未开始</span>';
+    const chips = s.courses.map(c => {
+      const hit = matched.indexOf(c.name) >= 0;
+      return '<span class="t2-chip' + (hit ? ' hit' : '') + (c.state === '在修' ? ' on' : '') + '" title="' + c.name + ' · ' + c.credits + ' 学分 · ' + c.cat + (hit ? ' · 支撑当前岗位' : '') + '">' + c.name + '</span>';
+    }).join('');
+    return '<div class="trail2-card" data-node="' + i + '" data-sem="' + s.id + '">' +
+      '<div class="t2-ch"><b>第' + s.id + '学期 · ' + s.title + '</b>' + st + '</div>' +
+      '<div class="t2-cr">' + trRing(earned, total) + '<span><b>应修 ' + total + ' 学分</b><i>已修 ' + earned + ' · ' + s.courses.length + ' 门课</i></span></div>' +
+      '<div class="t2-cs">' + chips + '</div>' +
+      (s.fork ? '<div class="t2-fork">' + IC('swap') + '<span>' + s.fork + '</span></div>' : '') +
+      '<div class="t2-focus">' + IC('target') + '<span>' + p.focus[s.id] + '</span></div>' +
+      '<div class="t2-sum">' + s.summary + '</div></div>';
+  }).join('');
+}
+function trClusters() {
+  return [2, 3, 4].map(i => {
+    const gs = trGolds(i); if (!gs.length) return '';
+    return '<div class="t2-cluster" style="left:' + (trX(i) / TR_W * 100) + '%">' + gs.map(g => '<span class="t2-gpill">' + g + '</span>').join('') + '</div>';
+  }).join('');
 }
 function buildPath() {
   const j = job(), p = jp();
   const map = '<div class="panel map-panel"><div class="phead map-head"><h3>三年课程地图</h3>' +
     '<span class="target-mini">' + IC('briefcase') + '<b>' + j.name + '</b></span>' +
     '<button class="btn btn-o btn-sm" data-jobmodal>' + IC('swap') + '换岗位</button>' +
-    '<span class="rule"></span><div class="legend"><span><i></i>学校规定</span><span><i class="dash"></i>自主发展</span><span><i class="stone"></i>学期站点</span></div></div>' +
-    '<div class="map-wrap">' + buildTrail() + '</div><div class="map-hint">' + IC('swap') + '窄屏可横向滑动看完整六学期</div></div>';
+    '<button class="btn btn-o btn-sm" data-tour>' + IC('play') + '播放三年</button>' +
+    '<span class="rule"></span><div class="legend"><span><i></i>学校规定</span><span><i class="dash"></i>自主发展</span><span><i class="stone"></i>学期站点</span><span><i class="dot"></i>服务节点</span></div></div>' +
+    '<div class="map-wrap"><div class="trail2">' + buildTrail() +
+    '<div class="t2-job">' + IC('briefcase') + '<span><b>' + j.name + '</b><i>推荐度 ' + score(j) + ' · ' + p.route + '</i></span></div>' +
+    trClusters() +
+    '<div class="t2-cards">' + trCards() + '</div>' +
+    '<div class="t2-pop" id="t2Pop" hidden></div>' +
+    '</div></div><div class="map-hint">' + IC('swap') + '窄屏可横向滑动看完整六学期</div></div>';
   const rows = SEMESTERS.map(s => {
     const cred = s.courses.reduce((a, c) => a + c.credits, 0);
     const st = s.cur ? '<span class="chip chip-g">在修</span>' : s.fork ? '<span class="chip chip-gold">岔口</span>' : '<span class="chip chip-mist">未开始</span>';
@@ -354,6 +426,43 @@ function buildPath() {
   return map + table + '<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)">' + credits + branches + '</div>';
 }
 
+/* ---------- 巡览：沿脊线逐站自动叙事（汇报动线用） ---------- */
+function tourCum(i) { let s = 0; for (let k = 0; k <= i; k++) s += SEMESTERS[k].courses.reduce((a, c) => a + c.credits, 0); return s; }
+function syncTourBtn() { const b = document.querySelector('[data-tour]'); if (b) b.innerHTML = tour.on ? IC('x') + '停止巡览' : IC('play') + '播放三年'; }
+function tourApply() {
+  const cards = $$('.trail2-card'), pop = $('#t2Pop');
+  cards.forEach((c, k) => { c.classList.toggle('dim', k !== tour.i); c.classList.toggle('spot', k === tour.i); });
+  const d = trWalkD(tour.i);
+  const w = $('#t2Walk'), f = $('#t2Flow'); if (w) w.setAttribute('d', d); if (f) f.setAttribute('d', d);
+  if (!pop) return;
+  const s = SEMESTERS[tour.i], p = jp(), target = tourCum(tour.i);
+  pop.hidden = false;
+  pop.style.left = (Math.max(8, Math.min(TR_W - 316, trX(tour.i) - 154)) / TR_W * 100) + '%';
+  pop.innerHTML = '<div class="t2-ph"><b>第' + s.id + '学期 · ' + s.title + '</b><span>' + (tour.i + 1) + ' / 6</span></div>' +
+    '<p>' + s.summary + '</p><p class="f">' + IC('target') + '<span>' + p.focus[s.id] + '</span></p>' +
+    '<div class="t2-pc"><b id="t2Cum">' + tour.cum + '</b><span>课程累计学分</span></div>' +
+    '<div class="t2-pf"><button class="btn btn-o btn-sm" data-tour-prev><span class="flip">' + IC('arrow') + '</span>上一站</button><button class="btn btn-o btn-sm" data-tour-next>下一站' + IC('arrow') + '</button><button class="btn btn-g btn-sm" data-tour-stop>停止</button></div>';
+  const el = $('#t2Cum'), from = tour.cum, t0 = performance.now();
+  cancelAnimationFrame(tour.raf);
+  const step = now => {
+    const k = Math.min(1, (now - t0) / 450);
+    el.textContent = (from + (target - from) * k).toFixed(1).replace(/\.0$/, '');
+    if (k < 1) tour.raf = requestAnimationFrame(step); else tour.cum = target;
+  };
+  tour.raf = requestAnimationFrame(step);
+}
+function tourTimer() { clearInterval(tour.t); tour.t = setInterval(() => { if (tour.i >= 5) { tourStop(true); return; } tour.i++; tourApply(); }, 3200); }
+function tourStart() { tour.on = true; tour.i = 0; tour.cum = 0; tourApply(); tourTimer(); syncTourBtn(); }
+function tourStep(d) { if (!tour.on) return; tour.i = Math.max(0, Math.min(5, tour.i + d)); tourApply(); tourTimer(); }
+function tourStop(done) {
+  clearInterval(tour.t); cancelAnimationFrame(tour.raf);
+  tour.on = false; tour.t = null; tour.cum = 0;
+  const pop = $('#t2Pop'); if (pop) pop.hidden = true;
+  $$('.trail2-card').forEach(c => c.classList.remove('dim', 'spot'));
+  const d = trWalkD(0), w = $('#t2Walk'), f = $('#t2Flow'); if (w) w.setAttribute('d', d); if (f) f.setAttribute('d', d);
+  syncTourBtn();
+  if (done) toast('巡览完成 · 六学期课程共 ' + tourCum(5) + ' 学分', 'route');
+}
 /* ---------- 首次引导（固定 L 弹窗 · 三步内容显隐 · 底色不消失） ---------- */
 let wz = { step: 1, job: null };
 function openWizard() {
@@ -431,6 +540,10 @@ document.addEventListener('click', e => {
   if (el = hit('[data-letter-act]')) { S.letterSeen = true; save(); closeModal(); return go(el.dataset.letterAct); }
   if (hit('[data-jobmodal]')) return jobModal();
   if (el = hit('[data-setjob]')) return setJob(el.dataset.setjob);
+  if (hit('[data-tour-stop]')) return tourStop();
+  if (hit('[data-tour-next]')) return tourStep(1);
+  if (hit('[data-tour-prev]')) return tourStep(-1);
+  if (hit('[data-tour]')) return tour.on ? tourStop() : tourStart();
   if (el = hit('[data-sem]')) return semDetail(+el.dataset.sem);
   if (hit('[data-cond]')) return condDrawer();
   if (el = hit('[data-wjob]')) { wz.job = el.dataset.wjob; return renderWizard(); }
@@ -447,7 +560,18 @@ document.addEventListener('click', e => {
   /* 学校端 / 学伴 / 档案 / 岗位 的事件在 app-pages.js 注册 */
   if (window.pageClick) window.pageClick(e);
 });
+/* 站牌卡 ↔ 脊线节点 hover 联动：指哪边，两边一起亮 */
+document.addEventListener('pointerover', e => {
+  if (!e.target.closest) return;
+  const c = e.target.closest('.trail2-card'), n = e.target.closest('.trail2-node');
+  const i = c ? c.dataset.node : n ? n.dataset.node : null;
+  if (i === null && !c && !n && !e.target.closest('.trail2')) return;
+  $$('.trail2-card').forEach(x => x.classList.toggle('hot', x.dataset.node === i));
+  $$('.trail2-node').forEach(x => x.classList.toggle('hot', x.dataset.node === i));
+});
 document.addEventListener('keydown', e => {
+  if (tour.on && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); return tourStep(e.key === 'ArrowRight' ? 1 : -1); }
+  if (tour.on && e.key === 'Escape') return tourStop();
   if (e.key === 'Escape') { closeModal(); closeDrawer(); closeDrop(); }
   if (e.key === 'Enter') {
     if (e.target.id === 'wbChatInput' && window.xlSend) { const v = e.target.value.trim(); e.target.value = ''; xlSend(v); }
