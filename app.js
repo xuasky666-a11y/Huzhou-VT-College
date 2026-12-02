@@ -486,7 +486,16 @@ function openWizard() {
     '<div class="wz2-main"><div class="wz2-steps" id="wzSteps"></div><div class="wz2-body" id="wzBody"></div></div>' +
     '<div class="wz2-foot" id="wzFoot"></div></div></div>';
   renderWizard();
+  fitWizard();
 }
+// 弹窗恒居视口正中心：视口不足 880×660+56 时整壳等比缩放（transform-origin:center，中心不动）
+function fitWizard() {
+  const el = document.querySelector('.modal.WZ');
+  if (!el) return;
+  const s = Math.min(1, (window.innerWidth - 56) / 880, (window.innerHeight - 56) / 660);
+  el.style.setProperty('--wzs', s);
+}
+window.addEventListener('resize', fitWizard);
 function renderWizard() {
   const names = ['认识小鹭', '选个方向', '看看路径'];
   $('#wzSteps').innerHTML = names.map((t, i) => {

@@ -353,3 +353,10 @@
 - **坑6（默认卡对比对象）**：ref 44:3367 右模态的卡1 是**默认态 job1(107)**，不是 job2；拿 impl 选中态卡2(95) 去比会因文本不同产生 mean≈30 的假残差。默认卡须取 impl「sel2 截图里的卡1」。
 - **验收**：同尺度 @2x 六组 mean：wz1 6.67 / wz2 整幅 13.38 / sel2 卡 20.43 / sel3 卡 16.72 / 默认卡 29.13（含 1px 亚像素偏移，平移对齐后 11.15）/ 加载页掩 GIF+百分比 0.09。色值全同（meta 两态、标题 #19281F、scoop 绿 41,170,98）；标题墨量 +7%。交互：step1 底栏仅下一步、默认 j1·107 降序、sameNode=true/animTime=300、ck disp=block、backKeep、step3 注入、gifAnim=true、loadMs 2419–2762、afterPage=path、errs=0。单文件 21373KB，file:// 离线复跑全绿（GIF data URI 动、破图 0）。截图 `_d2d/shot/v12.3b-*.png`、并排 `cmp3b-*.png`、`zoom-ck.png`。
 - **残余（记录不修）**：三卡 flex 分数宽 → 每卡内容 0–1px 亚像素偏移（最佳对齐 dx/dy 逐卡 0–2@2x 不等）；对齐后残差为 AA/字重级。
+
+## 16. v12.4 弹窗恒居视口中心 + 矮视口整壳缩放（12-02）
+
+- **诉求**：弹窗居画面显示区域正中心，浏览器高度变化时自适应保持中心。
+- **取证先于改**：mask 本就 `fixed inset:0 + flex center`，七档视口实测中心偏差 0 → 「不居中」观感的真因是 `.modal{max-height:calc(100vh - 56px)}` 在 vh<716 时裁掉 660 壳（640 高实测壳高 584、底栏被切、按钮不可达）。教训：用户报「位置不对」先量 rect 中心与裁切，别直接改定位。
+- **修复**：`.modal.WZ{max-width:none;max-height:none;flex:none;transform:scale(var(--wzs,1));transform-origin:center center}`；`fitWizard()` = min(1,(vw−56)/880,(vh−56)/660)，openWizard 末尾 + resize 监听。**坑**：通用 `@keyframes pop` 的 `to{transform:scale(1) translateY(0)}` 带 `both` fill 会永久覆盖元素 transform → 缩放变量失效；为 WZ 单写 `wzpop`（from scale(calc(var(--wzs)*.96)) → to scale(var(--wzs))）。flex 居中下 item 大于容器时 center 对齐双向等量溢出 → 未缩放盒中心仍=视口中心，再绕中心缩放即恒居中。
+- **验收**：八档视口 dxC/dyC 全 0、footIn 全 true；1280×640 全流程（s=.8848）+ 加载中 resize 覆层自适应；@2x 对稿四组数值与 v12.3 逐位相同（s=1 无像素回归）；单文件 21374KB 离线矮视口全流程 errs=0。截图 `v12.4-short-*.png`、`v12.4b-*.png`。
