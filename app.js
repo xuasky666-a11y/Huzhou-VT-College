@@ -552,7 +552,8 @@ function renderWizard() {
       '<button class="wz2-btn grad next" data-wdone>进入学习路径<img src="' + wzImg('wz-arrow-r14') + '" alt=""></button>';
   }
   const b = $('#wzBody'); b.className = 'wz2-body ' + bcls;
-  b.innerHTML = '<div class="wz-swap">' + body + '</div>';
+  /* 换步方向性：前进从右推入、回退从左推入（只动效参数，节点结构与文案不变） */
+  b.innerHTML = '<div class="wz-swap' + (wz.dir < 0 ? ' back' : '') + '">' + body + '</div>';
   $('#wzFoot').innerHTML = foot;
 }
 
@@ -636,9 +637,9 @@ document.addEventListener('click', e => {
     document.querySelectorAll('.wz2-job').forEach(b => b.classList.toggle('on', b.dataset.wjob === wz.job));
     return;
   }
-  if (hit('[data-wskip]')) { wz.job = null; wz.step = 3; return renderWizard(); }
-  if (hit('[data-wnext]')) { wz.step = Math.min(3, wz.step + 1); if (wz.step === 2 && !wz.job) wz.job = wzJobs()[0].id; return renderWizard(); }
-  if (hit('[data-wback]')) { wz.step = Math.max(1, wz.step - 1); if (wz.step === 2 && !wz.job) wz.job = wzJobs()[0].id; return renderWizard(); }
+  if (hit('[data-wskip]')) { wz.job = null; wz.step = 3; wz.dir = 1; return renderWizard(); }
+  if (hit('[data-wnext]')) { wz.step = Math.min(3, wz.step + 1); wz.dir = 1; if (wz.step === 2 && !wz.job) wz.job = wzJobs()[0].id; return renderWizard(); }
+  if (hit('[data-wback]')) { wz.step = Math.max(1, wz.step - 1); wz.dir = -1; if (wz.step === 2 && !wz.job) wz.job = wzJobs()[0].id; return renderWizard(); }
   if (hit('[data-wdone]')) {
     S.wizard = true; if (wz.job) S.job = wz.job; save(); closeModal(); syncTop(); go('path');
     startPathLoad();

@@ -575,6 +575,7 @@ input,textarea,select{font-family:var(--sans);font-size:14px;color:var(--txt)}
 .steps .st .bar{flex:1;height:1.5px;background:var(--line)}
 .wz-body{min-height:400px}
 .wz-swap{animation:wzswap .3s both}
+.wz-swap.back{animation-name:wzswapback}
 .wz-hero{display:flex;gap:18px;align-items:center;margin-bottom:18px}
 .wz-hero img{width:92px;height:92px;object-fit:contain;animation:bob 3s ease-in-out infinite}
 .wz-hero h4{font-family:var(--serif);font-size:19px;margin-bottom:4px}
@@ -715,13 +716,15 @@ input,textarea,select{font-family:var(--sans);font-size:14px;color:var(--txt)}
 /* 加载中间页（Figma 41:11203）：壳内奶油区覆层，居中奔跑 GIF + 文案 + 240×16 进度条 + 百分比 */
 .pload{position:absolute;left:0;right:0;top:76px;bottom:0;background:#F5F3EA;border-radius:0 0 30px 30px;z-index:6;transition:opacity .24s}
 .pload.out{opacity:0}
-.pload-in{width:280px;margin:246px auto 0;display:flex;flex-direction:column;align-items:center;gap:30px}
+.pload-in{width:280px;margin:246px auto 0;display:flex;flex-direction:column;align-items:center;gap:30px;animation:ploadin .34s cubic-bezier(.22,.61,.36,1) backwards}
 .pload-in .run{width:240px;height:240px}
 .pl-b{display:flex;flex-direction:column;align-items:center;gap:16px}
 .pl-t{font-size:16px;line-height:21px;color:#004D22}
 .pl-row{display:flex;align-items:center;gap:8px;width:280px}
 .pl-track{position:relative;width:240px;height:16px;border-radius:40px;background:#EDE3CC;overflow:hidden}
-.pl-fill{position:absolute;left:0;top:0;bottom:0;width:0%;border-radius:40px;background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.2) 93%,rgba(255,255,255,.4) 100%),linear-gradient(90deg,#F59301,#FFB300);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.pl-fill{position:absolute;left:0;top:0;bottom:0;width:0%;border-radius:40px;background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.2) 93%,rgba(255,255,255,.4) 100%),linear-gradient(90deg,#F59301,#FFB300);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);overflow:hidden}
+/* 进度微光：只在已填充段内扫过，2s 加载期约两遍，结束随覆层一起淡出 */
+.pl-fill::after{content:'';position:absolute;top:0;bottom:0;left:0;width:40%;pointer-events:none;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.5) 50%,rgba(255,255,255,0) 100%);animation:plsheen 1.15s linear infinite}
 .pl-pct{width:32px;font-size:16px;line-height:21px;font-weight:400;color:#7F5900}
 /* 第三步（Figma 44:4837） */
 .wz2-s3{display:flex;flex-direction:column;gap:16px}
@@ -1052,6 +1055,9 @@ button.node-row:hover .icon{color:var(--moss)}
 @keyframes blink{0%,100%{opacity:.3}50%{opacity:1}}
 @keyframes dashmove{to{stroke-dashoffset:-26}}
 @keyframes wzswap{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@keyframes wzswapback{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+@keyframes ploadin{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes plsheen{from{transform:translateX(-110%)}to{transform:translateX(320%)}}
 /* 对齐修正 */
 .chip{vertical-align:middle}
 .nav{padding:11px 12px}
@@ -1490,6 +1496,35 @@ button.node-row:hover .icon{color:var(--moss)}
   #app .v8c-foot{flex-direction:column;align-items:flex-start;gap:10px}
   #app .v8c-acts{align-self:flex-end}
 }
+
+/* ============================================================
+   动效补强（v13）：登录错峰 / 按压反馈 / 键盘焦点 / 弱动效兜底
+   全部为瞬时态或有限入场，不改任何静帧几何、配色与文案
+   ============================================================ */
+/* 登录页：三条价值点在品牌区之后逐条浮起，备注最后淡入 */
+.login-feats>div{animation:rise .5s cubic-bezier(.22,.61,.36,1) backwards}
+.login-feats>div:nth-child(1){animation-delay:.42s}
+.login-feats>div:nth-child(2){animation-delay:.54s}
+.login-feats>div:nth-child(3){animation-delay:.66s}
+.login-note{animation:fadein .6s .82s backwards}
+.role-card:active{transform:translateX(6px) scale(.985);transition-duration:.09s}
+/* 引导弹窗：卡片 hover 只加投影不动几何（保住已校准的像素），按下才有位移 */
+.wz2-job{transition:background-color .15s,box-shadow .18s ease,transform .18s ease}
+.wz2-job:hover{box-shadow:0 0 0 1px #F5EAD2,0 12px 26px -16px rgba(12,31,26,.34)}
+.wz2-job.on:hover{box-shadow:0 12px 26px -16px rgba(127,89,0,.34)}
+.wz2-job:active{transform:scale(.988);transition-duration:.09s}
+.wz2-btn:active,.wz2-explore:active{transform:scale(.965);transition-duration:.09s}
+.wz2-skip:active{opacity:.66}
+.wz2-feat{transition:transform .18s ease,box-shadow .18s ease}
+.wz2-feat:hover{transform:translateY(-2px);box-shadow:0 12px 24px -18px rgba(12,31,26,.3)}
+/* 旧壳通用控件：按压回弹 + 键盘焦点描边（鼠标点击不留痕） */
+.btn:active,.nav:active,.ditem:active{transform:scale(.975)}
+#app :focus-visible,#login :focus-visible,#drop :focus-visible,
+#modalRoot :focus-visible,#drawerRoot :focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+/* 弱动效偏好：全站动画/过渡压到 1ms 单次，无限循环（极光/双环/白鹭浮动/流光）即刻静止 */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:1ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:1ms!important;scroll-behavior:auto!important}
+}
 </style>
 <style>
 /* ============================================================
@@ -1771,8 +1806,8 @@ button.node-row:hover .icon{color:var(--moss)}
 .d2d-aassist:hover{filter:brightness(1.06)}
 #d2dToast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(20px);z-index:300;background:rgba(12,31,26,.94);color:#F5F1E2;font-family:var(--d-sans);font-size:14px;line-height:20px;padding:11px 20px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;box-shadow:0 12px 32px -12px rgba(0,0,0,.5)}
 #d2dToast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-/* 静态验收模式：冻结一切过渡 */
-#d2dApp.static *{transition:none!important}
+/* 静态验收模式：冻结一切过渡与动画（静帧对稿口径） */
+#d2dApp.static *{transition:none!important;animation:none!important}
 /* 截图 harness（?capture=1）：改文档级滚动 + 滚动条零占位，保证舞台精确 1920 宽、可整页截 */
 #d2dApp.cap{position:absolute;top:0;left:0;right:auto;bottom:auto;width:100%;height:auto;overflow:visible;scrollbar-width:none}
 #d2dApp.cap::-webkit-scrollbar{width:0;height:0}
@@ -1797,6 +1832,55 @@ body.d2d-on #login{z-index:260}
 .d2d-chip>.di,.d2d-chip>.dt,.d2d-btn>.di,.d2d-btn>.dt,.d2d-cap>.di,.d2d-cap>.dt,
 .d2d-tbtn>.di,.d2d-tbtn>.dt,.d2d-cc .ir>.di,.d2d-cc .ir>.dt,.d2d-cc .ft>.di,.d2d-cc .ft>.dt,
 .d2d-meta>.di,.d2d-meta>.dt,.d2d-cc .st>.dt{flex:none}
+
+/* ============================================================
+   动效层（v13）—— 只加「入场归位 / 滚动揭示 / 瞬时交互」三类
+   红线：① 全部 finite，无新增无限循环（舞台是 Figma 1:1 汇报稿）
+        ② animation 一律 backwards 填充：结束后回到基础样式，
+           既不锁死 transform（hover 抬升照常），也不留合成层污染像素
+        ③ capture / static / prefers-reduced-motion 三档完全不启动
+   ============================================================ */
+@keyframes d2drise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes d2dfade{from{opacity:0}to{opacity:1}}
+@keyframes d2dside{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@keyframes d2dcard{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes d2dnav{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+
+/* 壳入场：侧栏左推入、奶油卡上浮，导航逐条错峰（--i 由 JS 写） */
+#d2dApp.mo .d2d-side{animation:d2dside .34s cubic-bezier(.22,.61,.36,1) backwards}
+#d2dApp.mo .d2d-scroll{animation:d2dcard .38s cubic-bezier(.22,.61,.36,1) backwards}
+#d2dApp.mo .d2d-side>.di{animation:d2dfade .4s .06s backwards}
+#d2dApp.mo .d2d-nav{animation:d2dnav .3s cubic-bezier(.22,.61,.36,1) backwards;animation-delay:calc(60ms + var(--i,0)*28ms)}
+#d2dApp.mo .d2d-top>.dt{animation:d2dfade .34s .1s backwards}
+#d2dApp.mo .d2d-term{animation:d2dfade .4s .22s backwards}
+/* 内容块入场：单块 .3s，错峰 22ms（索引封顶 6）→ 整段编排 ≤ .55s */
+#d2dApp.mo .d2d-in{animation:d2drise .3s cubic-bezier(.22,.61,.36,1) backwards;animation-delay:calc(100ms + var(--i,0)*22ms)}
+/* 块内叶卡级联：面板先落位，卡片再依次浮起（--d 基准延迟由 JS 写） */
+#d2dApp.mo .d2d-cas{animation:d2drise .28s cubic-bezier(.22,.61,.36,1) backwards;animation-delay:calc(var(--d,0ms) + var(--i,0)*24ms)}
+/* 滚动揭示：屏外块先隐，进入视口淡入归位；归位后 JS 摘类，hover / 像素回到基础态。
+   隐藏态只动 opacity、绝不带 transform —— 任何位移都会把块底边推离原位，
+   令 scrollHeight 临时 ±12px，滚动条拇指与「滚到底」的落点跟着漂（整页截图会错位）。
+   位移感交给块内叶卡的级联浮起（.d2d-cas），二者叠加即有层次又零布局副作用 */
+#d2dApp.mo .d2d-rv{opacity:0}
+#d2dApp.mo .d2d-rv.d2d-rv-in{opacity:1;transition:opacity .45s cubic-bezier(.22,.61,.36,1)}
+
+/* 按压反馈：瞬时态，松手即回，不影响任何静帧 */
+.d2d-tile:active,.d2d-prow:active,.d2d-cc:active,.d2d-nrow:active,.d2d-frow:active,.d2d-wkrow:active,
+.d2d-sk:active,.d2d-cap:active,.d2d-abub:active{transform:translateY(0) scale(.985);transition-duration:.08s}
+.d2d-btn:active,.d2d-sh-more:active,.d2d-tbtn:active,.d2d-ib:active{transform:scale(.955);transition-duration:.08s}
+.d2d-anav:active,.d2d-apn:active,.d2d-add:active,.d2d-aset:active,.d2d-adet:active,.d2d-adet2:active{transform:scale(.985);transition-duration:.08s}
+.d2d-nav:not(.on):hover{transform:translateX(3px)}
+.d2d-nav:not(.on):active{transform:translateX(3px) scale(.99);transition-duration:.08s}
+/* 自绘滚动条：hover 加深轨、拖拽加深拇指（沿用舞台墨绿 / 苔绿语言） */
+.d2d-sbar:hover{background:rgba(12,31,26,.12)}
+.d2d-sbar:active .d2d-sbar-t{background:#6E8A72}
+/* 键盘焦点：只在 focus-visible 时描边，鼠标点击不留痕 */
+#d2dApp :focus-visible{outline:2px solid #009A44;outline-offset:2px}
+/* 弱动效偏好：新动效全部关停，揭示态直接到位（JS 侧亦不启动编排） */
+@media (prefers-reduced-motion:reduce){
+  #d2dApp *,#d2dApp *::before,#d2dApp *::after{animation-duration:1ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}
+  #d2dApp.mo .d2d-rv{opacity:1!important;transform:none!important}
+}
 </style>
 </head>
 <body>
@@ -2478,6 +2562,116 @@ window.__D2D_ASSETS={"arch-arrow11":"data:image/png;base64,iVBORw0KGgoAAAANSUhEU
   };
   var CAP = location.search.indexOf('capture=1') >= 0;
   var SH = null;
+
+  /* ============================================================
+     动效编排（v13）：入场错峰 + 滚动揭示 + 三年路径描线
+     只写 opacity / transform，全部 finite + backwards 填充 → 归位后与静帧逐像素一致。
+     capture（整页截图）/ static（静帧对稿）/ reduced-motion / 无 IO 四档一律不启动。
+     ============================================================ */
+  var MO = !CAP && location.search.indexOf('static=1') < 0 && !!window.IntersectionObserver &&
+    !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var rvIO = null, rvT = [];
+  function moClean() {
+    if (rvIO) { rvIO.disconnect(); rvIO = null; }
+    rvT.forEach(clearTimeout); rvT = [];
+    /* 旧原型 #page 是物理搬迁（节点复用），残留的动效类必须摘干净再换页 */
+    [].forEach.call(document.querySelectorAll('.d2d-in,.d2d-rv,.d2d-cas'), function (e) {
+      e.classList.remove('d2d-in', 'd2d-rv', 'd2d-rv-in', 'd2d-cas');
+      e.style.removeProperty('--i'); e.style.removeProperty('--d');
+    });
+  }
+  /* 级联叶卡选择器：旧原型列表卡 + 舞台内的 tile / row / 课程卡 / 技能卡 / 胶囊 / 档案气泡 */
+  var CAS = '.jobcard,.res-card,.trail2-card,.d2d-tile,.d2d-prow,.d2d-cc,.d2d-nrow,.d2d-frow,.d2d-wkrow,.d2d-sk,.d2d-cap,.d2d-abub';
+  function outermost(list) {
+    return list.filter(function (e) { return !list.some(function (o) { return o !== e && o.contains(e); }); });
+  }
+  function moCas(el, base) {
+    var kids = outermost([].slice.call(el.querySelectorAll(CAS))).slice(0, 6);
+    kids.forEach(function (k, j) {
+      k.style.setProperty('--i', j);
+      k.style.setProperty('--d', base + 'ms');
+      k.classList.add('d2d-cas');
+    });
+  }
+  /* 归位后摘掉动效类与内联变量：合成层销毁、hover 抬升恢复、像素回到基础态 */
+  function moSettle(el, ms) {
+    rvT.push(setTimeout(function () {
+      el.classList.remove('d2d-in', 'd2d-rv', 'd2d-rv-in');
+      el.style.removeProperty('--i');
+      [].forEach.call(el.querySelectorAll('.d2d-cas'), function (k) {
+        k.classList.remove('d2d-cas'); k.style.removeProperty('--i'); k.style.removeProperty('--d');
+      });
+    }, ms));
+  }
+  function enterMotion(S, page) {
+    /* 弱动效偏好下连 SMIL（路径 now 节点脉冲）也一并暂停，CSS 媒体查询管不到它 */
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      [].forEach.call(S.app.querySelectorAll('svg'), function (s) { if (s.pauseAnimations) try { s.pauseAnimations(); } catch (e) {} });
+    }
+    if (!MO) return;
+    moClean();
+    S.app.classList.add('mo');
+    [].forEach.call(S.side.querySelectorAll('.d2d-nav'), function (n, i) { n.style.setProperty('--i', i); });
+    var b = S.body, units = [];
+    if (page === 'today') units = [].slice.call(b.querySelectorAll(':scope > div > *'));
+    else if (page === 'chat') units = [].slice.call(b.querySelectorAll('.d2d-stg > *')).filter(function (e) { return !e.classList.contains('d2d-stg-bg'); });
+    else if (page === 'archive') units = [].slice.call(b.children);
+    else {
+      var lg = b.querySelector('.d2d-legacy #page');
+      if (lg) units = [].slice.call(lg.querySelectorAll('.panel,.career-grid>*,.res-grid>*,.grid>*,.trail2-card,.jobcard,.res-card'));
+    }
+    units = outermost(units);
+    /* 首屏判定：只要有一像素落在视口内就走入场，绝不把「已可见的卡」藏起来等滚动 */
+    var sr = S.scr.getBoundingClientRect(), fold = sr.top + sr.height - 1, n = 0;
+    rvIO = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var el = en.target;
+        rvIO.unobserve(el);
+        el.classList.add('d2d-rv-in');
+        moCas(el, 60);
+        moSettle(el, 760);
+      });
+    }, { root: S.scr, rootMargin: '0px 0px -6% 0px', threshold: 0.01 });
+    units.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (!r.width && !r.height) return;
+      if (r.top < fold) {
+        var i = Math.min(n++, 6);
+        el.style.setProperty('--i', i);
+        el.classList.add('d2d-in');
+        moCas(el, 100 + i * 22 + 80);
+        moSettle(el, 900);
+      } else {
+        el.classList.add('d2d-rv');
+        rvIO.observe(el);
+      }
+    });
+    if (page === 'path') moWalk(S);
+  }
+  /* 三年路径：已走脊线按真实路径长描线，金色流光待描完再淡入；
+     时长按线长自适应（已走段仅 107px 时 380ms，走满三年时封顶 900ms），
+     结束后清掉内联 dash 参数，恢复稿面的连续实线 */
+  function moWalk(S) {
+    var w = S.body.querySelector('#t2Walk');
+    if (!w || !w.getTotalLength || !w.animate) return;
+    var len = 0; try { len = w.getTotalLength(); } catch (e) { return; }
+    if (!len) return;
+    var dur = Math.max(380, Math.min(900, Math.round(len * 1.1))), delay = 160;
+    var f = S.body.querySelector('#t2Flow');
+    w.style.strokeDasharray = len + 'px ' + len + 'px';
+    w.style.strokeDashoffset = '0px';
+    var an = w.animate([{ strokeDashoffset: len + 'px' }, { strokeDashoffset: '0px' }],
+      { duration: dur, delay: delay, easing: 'cubic-bezier(.33,.7,.3,1)', fill: 'backwards' });
+    function done() { w.style.strokeDasharray = ''; w.style.strokeDashoffset = ''; }
+    an.onfinish = done;
+    rvT.push(setTimeout(done, delay + dur + 400));
+    if (f) {
+      f.style.opacity = '0';
+      rvT.push(setTimeout(function () { f.style.transition = 'opacity .3s ease'; f.style.opacity = '1'; }, delay + dur + 40));
+      rvT.push(setTimeout(function () { f.style.transition = ''; f.style.opacity = ''; }, delay + dur + 440));
+    }
+  }
 
   /* 旧原型页物理搬迁：#page 内容宽 = 1664 − 24×2 = 1616 = .d2d-body 宽 → 零布局损伤。
      restorePage 必须在 app.innerHTML='' 之前，否则 #page 随旧壳一起被销毁。 */
@@ -3396,6 +3590,7 @@ window.__D2D_ASSETS={"arch-arrow11":"data:image/png;base64,iVBORw0KGgoAAAANSUhEU
   function render(page) {
     var app = document.getElementById('d2dApp');
     if (!app) return;
+    moClean();   /* 换页先断 IO / 清计时器，避免旧舞台的揭示回调落到新节点上 */
     /* cap 类必须先挂：旧原型内滚区的放开规则依赖它，否则舞台高会按未放开的内容算 */
     if (CAP) { app.classList.add('cap'); document.documentElement.classList.add('cap'); }
     var S = buildShell(page);
@@ -3433,11 +3628,13 @@ window.__D2D_ASSETS={"arch-arrow11":"data:image/png;base64,iVBORw0KGgoAAAANSUhEU
     fit();
     if (S.bar) S.bar.sync();
     if (S.bars) S.bars.forEach(function (b) { b.sync(); });
+    enterMotion(S, page);   /* 量测须在 fit() 之后：舞台缩放已落定，首屏判定才准 */
   }
   function hide() {
     var app = document.getElementById('d2dApp');
+    moClean();
     restorePage();
-    if (app) { app.classList.remove('on', 'cap'); app.innerHTML = ''; }
+    if (app) { app.classList.remove('on', 'cap', 'mo'); app.innerHTML = ''; }
     document.documentElement.classList.remove('cap');
     document.body.style.height = '';
     document.body.classList.remove('d2d-on');
@@ -4004,7 +4201,8 @@ function renderWizard() {
       '<button class="wz2-btn grad next" data-wdone>进入学习路径<img src="' + wzImg('wz-arrow-r14') + '" alt=""></button>';
   }
   const b = $('#wzBody'); b.className = 'wz2-body ' + bcls;
-  b.innerHTML = '<div class="wz-swap">' + body + '</div>';
+  /* 换步方向性：前进从右推入、回退从左推入（只动效参数，节点结构与文案不变） */
+  b.innerHTML = '<div class="wz-swap' + (wz.dir < 0 ? ' back' : '') + '">' + body + '</div>';
   $('#wzFoot').innerHTML = foot;
 }
 
@@ -4088,9 +4286,9 @@ document.addEventListener('click', e => {
     document.querySelectorAll('.wz2-job').forEach(b => b.classList.toggle('on', b.dataset.wjob === wz.job));
     return;
   }
-  if (hit('[data-wskip]')) { wz.job = null; wz.step = 3; return renderWizard(); }
-  if (hit('[data-wnext]')) { wz.step = Math.min(3, wz.step + 1); if (wz.step === 2 && !wz.job) wz.job = wzJobs()[0].id; return renderWizard(); }
-  if (hit('[data-wback]')) { wz.step = Math.max(1, wz.step - 1); if (wz.step === 2 && !wz.job) wz.job = wzJobs()[0].id; return renderWizard(); }
+  if (hit('[data-wskip]')) { wz.job = null; wz.step = 3; wz.dir = 1; return renderWizard(); }
+  if (hit('[data-wnext]')) { wz.step = Math.min(3, wz.step + 1); wz.dir = 1; if (wz.step === 2 && !wz.job) wz.job = wzJobs()[0].id; return renderWizard(); }
+  if (hit('[data-wback]')) { wz.step = Math.max(1, wz.step - 1); wz.dir = -1; if (wz.step === 2 && !wz.job) wz.job = wzJobs()[0].id; return renderWizard(); }
   if (hit('[data-wdone]')) {
     S.wizard = true; if (wz.job) S.job = wz.job; save(); closeModal(); syncTop(); go('path');
     startPathLoad();

@@ -178,6 +178,116 @@
   var CAP = location.search.indexOf('capture=1') >= 0;
   var SH = null;
 
+  /* ============================================================
+     动效编排（v13）：入场错峰 + 滚动揭示 + 三年路径描线
+     只写 opacity / transform，全部 finite + backwards 填充 → 归位后与静帧逐像素一致。
+     capture（整页截图）/ static（静帧对稿）/ reduced-motion / 无 IO 四档一律不启动。
+     ============================================================ */
+  var MO = !CAP && location.search.indexOf('static=1') < 0 && !!window.IntersectionObserver &&
+    !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var rvIO = null, rvT = [];
+  function moClean() {
+    if (rvIO) { rvIO.disconnect(); rvIO = null; }
+    rvT.forEach(clearTimeout); rvT = [];
+    /* 旧原型 #page 是物理搬迁（节点复用），残留的动效类必须摘干净再换页 */
+    [].forEach.call(document.querySelectorAll('.d2d-in,.d2d-rv,.d2d-cas'), function (e) {
+      e.classList.remove('d2d-in', 'd2d-rv', 'd2d-rv-in', 'd2d-cas');
+      e.style.removeProperty('--i'); e.style.removeProperty('--d');
+    });
+  }
+  /* 级联叶卡选择器：旧原型列表卡 + 舞台内的 tile / row / 课程卡 / 技能卡 / 胶囊 / 档案气泡 */
+  var CAS = '.jobcard,.res-card,.trail2-card,.d2d-tile,.d2d-prow,.d2d-cc,.d2d-nrow,.d2d-frow,.d2d-wkrow,.d2d-sk,.d2d-cap,.d2d-abub';
+  function outermost(list) {
+    return list.filter(function (e) { return !list.some(function (o) { return o !== e && o.contains(e); }); });
+  }
+  function moCas(el, base) {
+    var kids = outermost([].slice.call(el.querySelectorAll(CAS))).slice(0, 6);
+    kids.forEach(function (k, j) {
+      k.style.setProperty('--i', j);
+      k.style.setProperty('--d', base + 'ms');
+      k.classList.add('d2d-cas');
+    });
+  }
+  /* 归位后摘掉动效类与内联变量：合成层销毁、hover 抬升恢复、像素回到基础态 */
+  function moSettle(el, ms) {
+    rvT.push(setTimeout(function () {
+      el.classList.remove('d2d-in', 'd2d-rv', 'd2d-rv-in');
+      el.style.removeProperty('--i');
+      [].forEach.call(el.querySelectorAll('.d2d-cas'), function (k) {
+        k.classList.remove('d2d-cas'); k.style.removeProperty('--i'); k.style.removeProperty('--d');
+      });
+    }, ms));
+  }
+  function enterMotion(S, page) {
+    /* 弱动效偏好下连 SMIL（路径 now 节点脉冲）也一并暂停，CSS 媒体查询管不到它 */
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      [].forEach.call(S.app.querySelectorAll('svg'), function (s) { if (s.pauseAnimations) try { s.pauseAnimations(); } catch (e) {} });
+    }
+    if (!MO) return;
+    moClean();
+    S.app.classList.add('mo');
+    [].forEach.call(S.side.querySelectorAll('.d2d-nav'), function (n, i) { n.style.setProperty('--i', i); });
+    var b = S.body, units = [];
+    if (page === 'today') units = [].slice.call(b.querySelectorAll(':scope > div > *'));
+    else if (page === 'chat') units = [].slice.call(b.querySelectorAll('.d2d-stg > *')).filter(function (e) { return !e.classList.contains('d2d-stg-bg'); });
+    else if (page === 'archive') units = [].slice.call(b.children);
+    else {
+      var lg = b.querySelector('.d2d-legacy #page');
+      if (lg) units = [].slice.call(lg.querySelectorAll('.panel,.career-grid>*,.res-grid>*,.grid>*,.trail2-card,.jobcard,.res-card'));
+    }
+    units = outermost(units);
+    /* 首屏判定：只要有一像素落在视口内就走入场，绝不把「已可见的卡」藏起来等滚动 */
+    var sr = S.scr.getBoundingClientRect(), fold = sr.top + sr.height - 1, n = 0;
+    rvIO = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var el = en.target;
+        rvIO.unobserve(el);
+        el.classList.add('d2d-rv-in');
+        moCas(el, 60);
+        moSettle(el, 760);
+      });
+    }, { root: S.scr, rootMargin: '0px 0px -6% 0px', threshold: 0.01 });
+    units.forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (!r.width && !r.height) return;
+      if (r.top < fold) {
+        var i = Math.min(n++, 6);
+        el.style.setProperty('--i', i);
+        el.classList.add('d2d-in');
+        moCas(el, 100 + i * 22 + 80);
+        moSettle(el, 900);
+      } else {
+        el.classList.add('d2d-rv');
+        rvIO.observe(el);
+      }
+    });
+    if (page === 'path') moWalk(S);
+  }
+  /* 三年路径：已走脊线按真实路径长描线，金色流光待描完再淡入；
+     时长按线长自适应（已走段仅 107px 时 380ms，走满三年时封顶 900ms），
+     结束后清掉内联 dash 参数，恢复稿面的连续实线 */
+  function moWalk(S) {
+    var w = S.body.querySelector('#t2Walk');
+    if (!w || !w.getTotalLength || !w.animate) return;
+    var len = 0; try { len = w.getTotalLength(); } catch (e) { return; }
+    if (!len) return;
+    var dur = Math.max(380, Math.min(900, Math.round(len * 1.1))), delay = 160;
+    var f = S.body.querySelector('#t2Flow');
+    w.style.strokeDasharray = len + 'px ' + len + 'px';
+    w.style.strokeDashoffset = '0px';
+    var an = w.animate([{ strokeDashoffset: len + 'px' }, { strokeDashoffset: '0px' }],
+      { duration: dur, delay: delay, easing: 'cubic-bezier(.33,.7,.3,1)', fill: 'backwards' });
+    function done() { w.style.strokeDasharray = ''; w.style.strokeDashoffset = ''; }
+    an.onfinish = done;
+    rvT.push(setTimeout(done, delay + dur + 400));
+    if (f) {
+      f.style.opacity = '0';
+      rvT.push(setTimeout(function () { f.style.transition = 'opacity .3s ease'; f.style.opacity = '1'; }, delay + dur + 40));
+      rvT.push(setTimeout(function () { f.style.transition = ''; f.style.opacity = ''; }, delay + dur + 440));
+    }
+  }
+
   /* 旧原型页物理搬迁：#page 内容宽 = 1664 − 24×2 = 1616 = .d2d-body 宽 → 零布局损伤。
      restorePage 必须在 app.innerHTML='' 之前，否则 #page 随旧壳一起被销毁。 */
   function restorePage() {
@@ -1095,6 +1205,7 @@
   function render(page) {
     var app = document.getElementById('d2dApp');
     if (!app) return;
+    moClean();   /* 换页先断 IO / 清计时器，避免旧舞台的揭示回调落到新节点上 */
     /* cap 类必须先挂：旧原型内滚区的放开规则依赖它，否则舞台高会按未放开的内容算 */
     if (CAP) { app.classList.add('cap'); document.documentElement.classList.add('cap'); }
     var S = buildShell(page);
@@ -1132,11 +1243,13 @@
     fit();
     if (S.bar) S.bar.sync();
     if (S.bars) S.bars.forEach(function (b) { b.sync(); });
+    enterMotion(S, page);   /* 量测须在 fit() 之后：舞台缩放已落定，首屏判定才准 */
   }
   function hide() {
     var app = document.getElementById('d2dApp');
+    moClean();
     restorePage();
-    if (app) { app.classList.remove('on', 'cap'); app.innerHTML = ''; }
+    if (app) { app.classList.remove('on', 'cap', 'mo'); app.innerHTML = ''; }
     document.documentElement.classList.remove('cap');
     document.body.style.height = '';
     document.body.classList.remove('d2d-on');

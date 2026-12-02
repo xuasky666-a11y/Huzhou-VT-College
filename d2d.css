@@ -277,8 +277,8 @@
 .d2d-aassist:hover{filter:brightness(1.06)}
 #d2dToast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(20px);z-index:300;background:rgba(12,31,26,.94);color:#F5F1E2;font-family:var(--d-sans);font-size:14px;line-height:20px;padding:11px 20px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;box-shadow:0 12px 32px -12px rgba(0,0,0,.5)}
 #d2dToast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-/* 静态验收模式：冻结一切过渡 */
-#d2dApp.static *{transition:none!important}
+/* 静态验收模式：冻结一切过渡与动画（静帧对稿口径） */
+#d2dApp.static *{transition:none!important;animation:none!important}
 /* 截图 harness（?capture=1）：改文档级滚动 + 滚动条零占位，保证舞台精确 1920 宽、可整页截 */
 #d2dApp.cap{position:absolute;top:0;left:0;right:auto;bottom:auto;width:100%;height:auto;overflow:visible;scrollbar-width:none}
 #d2dApp.cap::-webkit-scrollbar{width:0;height:0}
@@ -303,3 +303,52 @@ body.d2d-on #login{z-index:260}
 .d2d-chip>.di,.d2d-chip>.dt,.d2d-btn>.di,.d2d-btn>.dt,.d2d-cap>.di,.d2d-cap>.dt,
 .d2d-tbtn>.di,.d2d-tbtn>.dt,.d2d-cc .ir>.di,.d2d-cc .ir>.dt,.d2d-cc .ft>.di,.d2d-cc .ft>.dt,
 .d2d-meta>.di,.d2d-meta>.dt,.d2d-cc .st>.dt{flex:none}
+
+/* ============================================================
+   动效层（v13）—— 只加「入场归位 / 滚动揭示 / 瞬时交互」三类
+   红线：① 全部 finite，无新增无限循环（舞台是 Figma 1:1 汇报稿）
+        ② animation 一律 backwards 填充：结束后回到基础样式，
+           既不锁死 transform（hover 抬升照常），也不留合成层污染像素
+        ③ capture / static / prefers-reduced-motion 三档完全不启动
+   ============================================================ */
+@keyframes d2drise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes d2dfade{from{opacity:0}to{opacity:1}}
+@keyframes d2dside{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@keyframes d2dcard{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes d2dnav{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+
+/* 壳入场：侧栏左推入、奶油卡上浮，导航逐条错峰（--i 由 JS 写） */
+#d2dApp.mo .d2d-side{animation:d2dside .34s cubic-bezier(.22,.61,.36,1) backwards}
+#d2dApp.mo .d2d-scroll{animation:d2dcard .38s cubic-bezier(.22,.61,.36,1) backwards}
+#d2dApp.mo .d2d-side>.di{animation:d2dfade .4s .06s backwards}
+#d2dApp.mo .d2d-nav{animation:d2dnav .3s cubic-bezier(.22,.61,.36,1) backwards;animation-delay:calc(60ms + var(--i,0)*28ms)}
+#d2dApp.mo .d2d-top>.dt{animation:d2dfade .34s .1s backwards}
+#d2dApp.mo .d2d-term{animation:d2dfade .4s .22s backwards}
+/* 内容块入场：单块 .3s，错峰 22ms（索引封顶 6）→ 整段编排 ≤ .55s */
+#d2dApp.mo .d2d-in{animation:d2drise .3s cubic-bezier(.22,.61,.36,1) backwards;animation-delay:calc(100ms + var(--i,0)*22ms)}
+/* 块内叶卡级联：面板先落位，卡片再依次浮起（--d 基准延迟由 JS 写） */
+#d2dApp.mo .d2d-cas{animation:d2drise .28s cubic-bezier(.22,.61,.36,1) backwards;animation-delay:calc(var(--d,0ms) + var(--i,0)*24ms)}
+/* 滚动揭示：屏外块先隐，进入视口淡入归位；归位后 JS 摘类，hover / 像素回到基础态。
+   隐藏态只动 opacity、绝不带 transform —— 任何位移都会把块底边推离原位，
+   令 scrollHeight 临时 ±12px，滚动条拇指与「滚到底」的落点跟着漂（整页截图会错位）。
+   位移感交给块内叶卡的级联浮起（.d2d-cas），二者叠加即有层次又零布局副作用 */
+#d2dApp.mo .d2d-rv{opacity:0}
+#d2dApp.mo .d2d-rv.d2d-rv-in{opacity:1;transition:opacity .45s cubic-bezier(.22,.61,.36,1)}
+
+/* 按压反馈：瞬时态，松手即回，不影响任何静帧 */
+.d2d-tile:active,.d2d-prow:active,.d2d-cc:active,.d2d-nrow:active,.d2d-frow:active,.d2d-wkrow:active,
+.d2d-sk:active,.d2d-cap:active,.d2d-abub:active{transform:translateY(0) scale(.985);transition-duration:.08s}
+.d2d-btn:active,.d2d-sh-more:active,.d2d-tbtn:active,.d2d-ib:active{transform:scale(.955);transition-duration:.08s}
+.d2d-anav:active,.d2d-apn:active,.d2d-add:active,.d2d-aset:active,.d2d-adet:active,.d2d-adet2:active{transform:scale(.985);transition-duration:.08s}
+.d2d-nav:not(.on):hover{transform:translateX(3px)}
+.d2d-nav:not(.on):active{transform:translateX(3px) scale(.99);transition-duration:.08s}
+/* 自绘滚动条：hover 加深轨、拖拽加深拇指（沿用舞台墨绿 / 苔绿语言） */
+.d2d-sbar:hover{background:rgba(12,31,26,.12)}
+.d2d-sbar:active .d2d-sbar-t{background:#6E8A72}
+/* 键盘焦点：只在 focus-visible 时描边，鼠标点击不留痕 */
+#d2dApp :focus-visible{outline:2px solid #009A44;outline-offset:2px}
+/* 弱动效偏好：新动效全部关停，揭示态直接到位（JS 侧亦不启动编排） */
+@media (prefers-reduced-motion:reduce){
+  #d2dApp *,#d2dApp *::before,#d2dApp *::after{animation-duration:1ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}
+  #d2dApp.mo .d2d-rv{opacity:1!important;transform:none!important}
+}
