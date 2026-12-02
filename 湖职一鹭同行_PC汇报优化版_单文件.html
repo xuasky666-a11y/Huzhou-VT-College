@@ -1328,10 +1328,16 @@ button.node-row:hover .icon{color:var(--moss)}
 .d2d-stage{width:1920px;position:absolute;top:0;left:50%;transform-origin:top center;background:var(--d-ink)}
 .d2d-stage *{box-sizing:border-box}
 .d2d-scroll{position:absolute;left:244px;top:12px;width:1664px;border-radius:30px;background:var(--d-paper);overflow:hidden}
-.d2d-top{position:absolute;left:24px;top:16px;width:1616px;height:44px}
-.d2d-body{position:absolute;left:24px;top:75px;width:1616px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+/* 下滑状态 40:8696：滚动区铺满奶油卡（内容可滚到顶栏带下方），顶栏带磨砂盖在其上 */
+.d2d-body{position:absolute;left:0;top:0;width:1664px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.d2d-bodyin{position:relative;width:1616px;margin:75px 24px 16px}
 .d2d-body::-webkit-scrollbar{width:0;height:0}
 .d2d-body.nofx{overflow:hidden}
+/* 顶栏带 40:9531：77 高、16/24 内边距、奶油→半透奶油纵向渐变 + 60 背景模糊 + 1px 白 .5 底描边。
+   静止时透明（不遮内容），一旦下滑即淡入，让滚上来的内容在带下磨砂淡出 */
+.d2d-topband{position:absolute;left:0;top:0;width:1664px;height:77px;pointer-events:none;opacity:0;transition:opacity .18s ease;background:linear-gradient(180deg,#F5F3EA 0%,#F5F3EA 50.48%,rgba(245,243,234,.5) 100%);-webkit-backdrop-filter:blur(60px);backdrop-filter:blur(60px);border-bottom:1px solid rgba(255,255,255,.5)}
+.d2d-scroll.scrolled .d2d-topband{opacity:1}
+.d2d-top{position:absolute;left:24px;top:16px;width:1616px;height:44px;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 /* 自制滚动条（舞台语言：墨绿轨 + 苔绿拇指），原生条零占位以保 1616 内容宽 */
 .d2d-sbar{position:absolute;width:6px;border-radius:6px;background:rgba(12,31,26,.07);cursor:pointer;transition:opacity .2s ease}
 .d2d-sbar-t{position:absolute;left:0;top:0;width:6px;border-radius:6px;background:#B7C6B8;transition:background .16s ease}
@@ -2385,9 +2391,9 @@ window.__D2D_ASSETS={"arch-arrow11":"data:image/png;base64,iVBORw0KGgoAAAANSUhEU
     SH.l2.style.top = (H - 96) + 'px';
     SH.term.style.top = (H - 79) + 'px';
     SH.scroll.style.height = (H - 24) + 'px';
-    SH.body.style.height = CAP ? '' : (H - 115) + 'px';
+    SH.scr.style.height = CAP ? '' : (H - 24) + 'px';
     if (SH.lg) SH.lg.style.setProperty('--d2dH', H + 'px');
-    if (SH.bar) SH.bar.setH(H - 115);
+    if (SH.bar) SH.bar.setH(H - 117);
     if (SH.onH) SH.onH(H);
   }
 
@@ -2421,11 +2427,13 @@ window.__D2D_ASSETS={"arch-arrow11":"data:image/png;base64,iVBORw0KGgoAAAANSUhEU
     T('2026–2027 学年 第一学期', { x: 35, y: 13.8, s: 12, lh: 14.4, w: 600, col: '#E9E4D2' }, term);
     T('第 12 教学周 · 11 月 30 日', { x: 13, y: 36.9, s: 11, lh: 13.2, w: 400, col: '#A9B8AE' }, term);
 
-    /* 主区：顶栏固定，body 为唯一滚动容器 */
+    /* 主区：顶栏固定，body 为唯一滚动容器（铺满奶油卡，内容可滚到顶栏带下方） */
     var scroll = mk('div', 'd2d-scroll', '', stage);
-    var top = mk('div', 'd2d-top', '', scroll);
-    var body = mk('div', 'd2d-body', '', scroll);
+    var scr = mk('div', 'd2d-body', '', scroll);
+    var body = mk('div', 'd2d-bodyin', '', scr);
     body.id = 'd2dBody';
+    var band = mk('div', 'd2d-topband', '', scroll);
+    var top = mk('div', 'd2d-top', '', scroll);
 
     /* 顶栏（34:5063 与首页 19:2893 逐像素同位：title 16/10、crumb 116/13.6、bell 1454、user 1510/1） */
     T(M.t, { x: 16, y: 10, s: 20, lh: 24, w: 900, f: 's', c: 'dk' }, top);
@@ -2441,9 +2449,13 @@ window.__D2D_ASSETS={"arch-arrow11":"data:image/png;base64,iVBORw0KGgoAAAANSUhEU
     img('chev-down', 86, 15, 12, 12, usr);
 
     SH = { app: app, wrap: wrap, stage: stage, tex: tex, side: side, l2: l2, term: term,
-      scroll: scroll, top: top, body: body, page: page, M: M, H: H, bar: null, onH: null };
+      scroll: scroll, scr: scr, band: band, top: top, body: body, page: page, M: M, H: H, bar: null, onH: null };
     setH(H);
-    if (!CAP) SH.bar = sbar(body, scroll, 1646, 75, H - 115);
+    if (!CAP) SH.bar = sbar(scr, scroll, 1646, 77, H - 117);
+    /* 下滑状态：一旦滚动，顶栏带淡入磨砂，滚上来的内容在带下淡出；侧栏/顶栏本身不动 */
+    scr.addEventListener('scroll', function () {
+      scroll.classList.toggle('scrolled', scr.scrollTop > 0);
+    });
     return SH;
   }
 
@@ -2889,7 +2901,7 @@ window.__D2D_ASSETS={"arch-arrow11":"data:image/png;base64,iVBORw0KGgoAAAANSUhEU
 
   function buildArchive(S) {
     var LH = S.H - 115;
-    S.body.classList.add('nofx');
+    S.scr.classList.add('nofx');
     /* ---- 左卡 34:3713（220 宽，固定于视口区域内，不随内容滚动） ---- */
     var LC = box('bg-g99 sk-e5', 0, 0, 220, LH, S.body, 'border-radius:24px;overflow:hidden');
     box('d2d-altop', 0, 0, 220, 296, LC);
@@ -3221,7 +3233,8 @@ window.__D2D_ASSETS={"arch-arrow11":"data:image/png;base64,iVBORw0KGgoAAAANSUhEU
     app.classList.add('on');
     document.body.classList.add('d2d-on');
     app.scrollTop = 0;
-    S.body.scrollTop = 0;
+    S.scr.scrollTop = 0;
+    S.scroll.classList.remove('scrolled');
     curPage = page;
     bind(app);
     fit();

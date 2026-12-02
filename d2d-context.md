@@ -208,7 +208,7 @@
 | 项 | 结果 |
 |---|---|
 | 门禁1 尺寸对账 | 档案 37/37 OK；左卡 61 行 / col1 177 行 / col2 240 行逐条人工对账 |
-| 门禁2 视觉差 | `archdiff.py` `total>24` 71032 → **20684**（1920×980，≈1.1%） |
+| 门禁2 视觉差 | `archdiff.py` `total>24` 71032 → 20684 → **13940**（1× 直采，见 §10.6） |
 | 门禁3 并排 | `crop/az0..az7.png` 逐张目视：热点全为字形抗锯齿级差异，几何/颜色/字重/图标一致 |
 | 六页 capture | today / path / career / res / archive / chat 整页截图无裁切、壳参数一致 |
 | 运行时 | 1440×900 与 1280×800：六页 `docH == innerHeight`（无页面级滚动），侧栏/顶栏/学期卡 rect 滚动前后完全不变 |
@@ -230,3 +230,63 @@
 - **补字后复测**：`archdiff.py` `total>24` = **13940**（本轮改 1× 直采，去掉 2×→1× 重采样模糊，优于前值 20684，无回归）；
   单文件六页互切 `on` 正确、侧栏恒 232×968、顶栏恒 268/28/1616/44、`docH == innerHeight`、
   `.d2d-body` 滚 600px 后侧栏/顶栏/激活项/学期卡 rect 完全不变、破图 0、控制台 0 消息。
+
+## 11. 下滑状态 40:8696（12-02 第三轮）
+
+### 11.1 画板读参（`figma.py tree 40:8696` + `_d2d/dump_arch.py`）
+
+| 节点 | 参数 | 落地 |
+|---|---|---|
+| `40:8699` Main Content:scroll-content | 1664×1056，r30，`clipsContent:true` | `.d2d-scroll` 不变；滚动容器改为铺满它 |
+| `40:9531` 顶栏带 | 1664×77；fill `linear-gradient(180deg,#F5F3EA a1@0 → a1@0.5048 → a0.5@1)`；effect `BACKGROUND_BLUR r60`；stroke 仅 bottom 1px `#FFFFFF a0.5` INSIDE | `.d2d-topband`（`border-bottom` 复刻单边描边） |
+| `40:8700` Page Header | 1616×44 @24/16，`BACKGROUND_BLUR r16` | `.d2d-top` 补 `backdrop-filter:blur(16px)` |
+| `40:8701` 滚动容器 | y=77、pad 24；两列 y 为负（左 −281.5 / 右 −240.5） | 内容滚到带下方并被磨砂淡出；两列偏移差 41px 属画板摆法 |
+
+### 11.2 结构改造（唯一壳源 `buildShell`）
+
+```
+.d2d-scroll (1664×H−24, r30, overflow:hidden)
+├─ .d2d-body   ← 唯一滚动容器：left0/top0/1664/h=H−24，原生条隐藏
+│  └─ .d2d-bodyin  ← position:relative; width:1616; margin:75px 24px 16px（承接旧内容原点）
+│     └─ 各页内容（绝对坐标一行未改）
+├─ .d2d-topband ← 77px 磨砂带，pointer-events:none，opacity 0→1
+└─ .d2d-top     ← 顶栏 44px，恒在带之上
+```
+
+- `SH` 增 `scr`（滚动容器）与 `band`；`setH` 写 `SH.scr.style.height=(H−24)`（CAP 时留空由内容撑高）。
+- 自制滚动条 `sbar(scr, scroll, 1646, 77, H−117)`。
+- `scr` 的 `scroll` 监听：`scroll.classList.toggle('scrolled', scr.scrollTop>0)`。
+- `buildArchive` 的 `nofx`（禁页面级滚动）改挂 `S.scr`；`render` 末尾重置 `S.scr.scrollTop=0` 并移除 `scrolled`。
+
+### 11.3 关键取舍：为什么带做成「静止透明 / 滚动淡入」
+
+画板是**下滑态**截图，带是不透明的。若静止态也铺这层带，首页 hero 顶部 2px 会被奶油纱罩住，
+静止态门禁反而变差。故按状态分离：静止 `opacity:0`（与首页 13:6505 逐像素一致），
+`scrollTop>0` 淡入到 1（复刻画板磨砂淡出）。实测首页静止整页 `mean` **1.195**（前值 1.231，无回归）。
+
+### 11.4 坐标陷阱（已规避）
+
+把 `.d2d-body` 直接改成铺满卡片 + `padding:75px 24px` 会让**绝对定位子元素以 padding box 为原点**，
+全体上移 −24/−75。必须用内层 `.d2d-bodyin` 以 `margin` 承接原点，
+这样六页（含 legacy 的 `left:-24/top:-12` 补偿）几何零变化。
+
+### 11.5 验收
+
+| 项 | 结果 |
+|---|---|
+| 对画板 | 参照 `_d2d/ref/ref-40-8696.png`；滚 356px 后 hero `y=−269`（画板 −269.5）；带区像素差 **1116/128128 ≈ 0.87%**；`crop/sbs-band.png` 目视一致 |
+| 单文件对画板 | `_d2d/shot/single-scroll.png`（1920×1080 真视口，滚 356）：带区 **1134/128128 ≈ 0.89%**；侧栏区 0.91%、左列 3.52%（字形抗锯齿级）、右列 13.62%（画板两列偏移差 41px 所致，见 §11.1） |
+| 静止态 | 首页整页 `mean` **1.195**；档案 `total>24` **13940**（1× 直采） |
+| 三档 × 六页 | 1920×1080 / 1440×900 / 1280×800：`docH==innerHeight`、`docW==innerWidth`；滚动前后侧栏/顶栏 rect 完全不变 |
+| 带状态 | today/path/career/res 滚后 `opacity=1`；archive/chat 无页面级滚动（恒 0），档案右列内滚 300px 正常 |
+| 窄视口 | 1280：`.career-grid` 仍 `1260px 340px`、`.res-grid` 仍三列 |
+| 交互 | 资源筛选（AI 工具→3 卡）、资源抽屉 z215/遮罩 210/舞台 150、铃铛弹窗 z220、学生↔教务往返回首页且滚动归零 |
+| 单文件 | 18659KB，六页互切 + 滚动淡入 + 内滚 + 抽屉 + 身份往返全通过，破图 0，8 档字体 loaded，`fontcheck.py` 缺字 0，**控制台 0 消息** |
+
+### 11.6 工具备忘（本轮踩到）
+
+- chrome-devtools `take_screenshot.filePath` 与 playwright `browser_take_screenshot.filename` 都会做 workspace-root 校验并可能拒绝；
+  可靠做法：playwright **不传 filename**（产物落 `.playwright-mcp/`）再 `cp` 回 `_d2d/shot/`。
+- 并排图用**上下堆叠**（`out=(W, h*2+gap)`）比左右拼接更稳，左右拼接容易把参照图裁掉。
+- 老壳身份菜单：触发器 `#avaBtn`，切换项 `#drop [data-switch="admin|mentor|student"]`（**不是** `data-role`）；
+  d2d 壳导航是 `[data-nav]`（**不是** `[data-page]`）。

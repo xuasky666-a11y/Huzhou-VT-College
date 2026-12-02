@@ -283,9 +283,9 @@
     SH.l2.style.top = (H - 96) + 'px';
     SH.term.style.top = (H - 79) + 'px';
     SH.scroll.style.height = (H - 24) + 'px';
-    SH.body.style.height = CAP ? '' : (H - 115) + 'px';
+    SH.scr.style.height = CAP ? '' : (H - 24) + 'px';
     if (SH.lg) SH.lg.style.setProperty('--d2dH', H + 'px');
-    if (SH.bar) SH.bar.setH(H - 115);
+    if (SH.bar) SH.bar.setH(H - 117);
     if (SH.onH) SH.onH(H);
   }
 
@@ -319,11 +319,13 @@
     T('2026–2027 学年 第一学期', { x: 35, y: 13.8, s: 12, lh: 14.4, w: 600, col: '#E9E4D2' }, term);
     T('第 12 教学周 · 11 月 30 日', { x: 13, y: 36.9, s: 11, lh: 13.2, w: 400, col: '#A9B8AE' }, term);
 
-    /* 主区：顶栏固定，body 为唯一滚动容器 */
+    /* 主区：顶栏固定，body 为唯一滚动容器（铺满奶油卡，内容可滚到顶栏带下方） */
     var scroll = mk('div', 'd2d-scroll', '', stage);
-    var top = mk('div', 'd2d-top', '', scroll);
-    var body = mk('div', 'd2d-body', '', scroll);
+    var scr = mk('div', 'd2d-body', '', scroll);
+    var body = mk('div', 'd2d-bodyin', '', scr);
     body.id = 'd2dBody';
+    var band = mk('div', 'd2d-topband', '', scroll);
+    var top = mk('div', 'd2d-top', '', scroll);
 
     /* 顶栏（34:5063 与首页 19:2893 逐像素同位：title 16/10、crumb 116/13.6、bell 1454、user 1510/1） */
     T(M.t, { x: 16, y: 10, s: 20, lh: 24, w: 900, f: 's', c: 'dk' }, top);
@@ -339,9 +341,13 @@
     img('chev-down', 86, 15, 12, 12, usr);
 
     SH = { app: app, wrap: wrap, stage: stage, tex: tex, side: side, l2: l2, term: term,
-      scroll: scroll, top: top, body: body, page: page, M: M, H: H, bar: null, onH: null };
+      scroll: scroll, scr: scr, band: band, top: top, body: body, page: page, M: M, H: H, bar: null, onH: null };
     setH(H);
-    if (!CAP) SH.bar = sbar(body, scroll, 1646, 75, H - 115);
+    if (!CAP) SH.bar = sbar(scr, scroll, 1646, 77, H - 117);
+    /* 下滑状态：一旦滚动，顶栏带淡入磨砂，滚上来的内容在带下淡出；侧栏/顶栏本身不动 */
+    scr.addEventListener('scroll', function () {
+      scroll.classList.toggle('scrolled', scr.scrollTop > 0);
+    });
     return SH;
   }
 
@@ -787,7 +793,7 @@
 
   function buildArchive(S) {
     var LH = S.H - 115;
-    S.body.classList.add('nofx');
+    S.scr.classList.add('nofx');
     /* ---- 左卡 34:3713（220 宽，固定于视口区域内，不随内容滚动） ---- */
     var LC = box('bg-g99 sk-e5', 0, 0, 220, LH, S.body, 'border-radius:24px;overflow:hidden');
     box('d2d-altop', 0, 0, 220, 296, LC);
@@ -1119,7 +1125,8 @@
     app.classList.add('on');
     document.body.classList.add('d2d-on');
     app.scrollTop = 0;
-    S.body.scrollTop = 0;
+    S.scr.scrollTop = 0;
+    S.scroll.classList.remove('scrolled');
     curPage = page;
     bind(app);
     fit();

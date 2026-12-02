@@ -22,10 +22,16 @@
 .d2d-stage{width:1920px;position:absolute;top:0;left:50%;transform-origin:top center;background:var(--d-ink)}
 .d2d-stage *{box-sizing:border-box}
 .d2d-scroll{position:absolute;left:244px;top:12px;width:1664px;border-radius:30px;background:var(--d-paper);overflow:hidden}
-.d2d-top{position:absolute;left:24px;top:16px;width:1616px;height:44px}
-.d2d-body{position:absolute;left:24px;top:75px;width:1616px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+/* 下滑状态 40:8696：滚动区铺满奶油卡（内容可滚到顶栏带下方），顶栏带磨砂盖在其上 */
+.d2d-body{position:absolute;left:0;top:0;width:1664px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.d2d-bodyin{position:relative;width:1616px;margin:75px 24px 16px}
 .d2d-body::-webkit-scrollbar{width:0;height:0}
 .d2d-body.nofx{overflow:hidden}
+/* 顶栏带 40:9531：77 高、16/24 内边距、奶油→半透奶油纵向渐变 + 60 背景模糊 + 1px 白 .5 底描边。
+   静止时透明（不遮内容），一旦下滑即淡入，让滚上来的内容在带下磨砂淡出 */
+.d2d-topband{position:absolute;left:0;top:0;width:1664px;height:77px;pointer-events:none;opacity:0;transition:opacity .18s ease;background:linear-gradient(180deg,#F5F3EA 0%,#F5F3EA 50.48%,rgba(245,243,234,.5) 100%);-webkit-backdrop-filter:blur(60px);backdrop-filter:blur(60px);border-bottom:1px solid rgba(255,255,255,.5)}
+.d2d-scroll.scrolled .d2d-topband{opacity:1}
+.d2d-top{position:absolute;left:24px;top:16px;width:1616px;height:44px;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 /* 自制滚动条（舞台语言：墨绿轨 + 苔绿拇指），原生条零占位以保 1616 内容宽 */
 .d2d-sbar{position:absolute;width:6px;border-radius:6px;background:rgba(12,31,26,.07);cursor:pointer;transition:opacity .2s ease}
 .d2d-sbar-t{position:absolute;left:0;top:0;width:6px;border-radius:6px;background:#B7C6B8;transition:background .16s ease}
