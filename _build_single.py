@@ -39,15 +39,16 @@ d2djs = (ROOT / 'd2d-pages.js').read_text(encoding='utf-8')
 amap = []
 for f in sorted((ROOT / 'assets/fonts').glob('*.woff2')):
     d2dcss = d2dcss.replace('assets/fonts/' + f.name, 'data:font/woff2;base64,' + base64.b64encode(f.read_bytes()).decode())
-for f in sorted(list((ROOT / 'assets/d2d').glob('*.png')) + list((ROOT / 'assets/d2d').glob('*.gif'))):
-    uri = ('data:image/gif;base64,' + base64.b64encode(f.read_bytes()).decode()) if f.suffix == '.gif' else b64('assets/d2d/' + f.name)
+for f in sorted(list((ROOT / 'assets/d2d').glob('*.png')) + list((ROOT / 'assets/d2d').glob('*.gif')) + list((ROOT / 'assets/d2d').glob('*.webp'))):
+    mime = {'.gif': 'image/gif', '.webp': 'image/webp'}.get(f.suffix, 'image/png')
+    uri = 'data:' + mime + ';base64,' + base64.b64encode(f.read_bytes()).decode()
     d2dcss = d2dcss.replace('assets/d2d/' + f.name, uri)
     amap.append('"%s":"%s"' % (f.stem, uri))
 # 资产名→dataURI 映射（img() 优先查表，兼容 'res-'+i 等动态拼接名）
 d2djs = 'window.__D2D_ASSETS={' + ','.join(amap) + '};\n' + d2djs
 html = html.replace('<link rel="stylesheet" href="d2d.css">', '<style>\n' + d2dcss + '\n</style>')
 html = html.replace('<script src="d2d-pages.js"></script>', '<script>\n' + d2djs + '\n</script>')
-assert not re.findall(r'assets/d2d/[\w-]+\.(png|gif)', html), '仍有未内联的 d2d 资产引用'
+assert not re.findall(r'assets/d2d/[\w-]+\.(png|gif|webp)', html), '仍有未内联的 d2d 资产引用'
 html = html.replace('assets/egret.png', egret).replace('assets/product-logo.png', logo).replace('assets/taihu.jpg', taihu)
 html = html.replace('assets/wordmark.png', wordmark).replace('assets/egret-3d.png', egret3d).replace('assets/egret-bust.png', egretbust)
 html = html.replace('assets/ic-skill-1.png', skill1).replace('assets/ic-skill-2.png', skill2).replace('assets/ic-skill-3.png', skill3)

@@ -466,7 +466,7 @@ function tourStop(done) {
 /* ---------- 首次引导（v12.2 新壳 · Figma 38:8546 / 44:3367 / 44:4837） ---------- */
 let wz = { step: 1, job: null };
 /* 单文件里 assets/d2d 已内联为 __D2D_ASSETS 查表；开发版回落到相对路径 */
-function wzImg(n) { const k = n.replace(/\.(png|gif)$/, ''); return (window.__D2D_ASSETS && window.__D2D_ASSETS[k]) || ('assets/d2d/' + (/\.(png|gif)$/.test(n) ? n : n + '.png')); }
+function wzImg(n) { const k = n.replace(/\.(png|gif|webp)$/, ''); return (window.__D2D_ASSETS && window.__D2D_ASSETS[k]) || ('assets/d2d/' + (/\.(png|gif|webp)$/.test(n) ? n : n + '.png')); }
 const WZ_FEATS = [
   ['wz-feat-monitor', '看清三年怎么走', '六个学期的课排成一条山径，哪些是学校规定的、哪些是你自己选的，一眼分清。'],
   ['wz-feat-pin', '找到环太湖的岗位', '湖州及周边的真实岗位样例信息，匹配度是如何计算的的，摊开给你看。'],
@@ -487,15 +487,25 @@ function openWizard() {
     '<div class="wz2-foot" id="wzFoot"></div></div></div>';
   renderWizard();
   fitWizard();
+  preloadWzRun();
 }
-// 弹窗恒居视口正中心：视口不足 880×660+56 时整壳等比缩放（transform-origin:center，中心不动）
+// 弹窗恒居视口正中心，且缩放口径与正文舞台完全一致：s = min(1, 舞台宽/1920)（d2d-pages.js fit()）
+// 高度项仅作极端矮窗兜底，保证 660 壳 + 56 呼吸位整壳可见；transform-origin:center 故缩放不动中心
 function fitWizard() {
   const el = document.querySelector('.modal.WZ');
   if (!el) return;
-  const s = Math.min(1, (window.innerWidth - 56) / 880, (window.innerHeight - 56) / 660);
+  const wrap = document.querySelector('#d2dApp.on .d2d-wrap');
+  const base = (wrap && wrap.clientWidth) || window.innerWidth;
+  const s = Math.min(1, base / 1920, (window.innerHeight - 56) / 660);
   el.style.setProperty('--wzs', s);
 }
 window.addEventListener('resize', fitWizard);
+/* 加载页奔跑 GIF 预载：弹窗一出现就在后台拉满，落加载页时同 URL 命中缓存、挂载即播 */
+let wzRunPre = null;
+function preloadWzRun() {
+  if (!wzRunPre) { wzRunPre = new Image(); wzRunPre.decoding = 'async'; wzRunPre.src = wzImg('wz-run.webp'); }
+  return wzRunPre;
+}
 function renderWizard() {
   const names = ['认识小鹭', '选个方向', '看看路径'];
   $('#wzSteps').innerHTML = names.map((t, i) => {
@@ -553,9 +563,15 @@ function startPathLoad() {
   const old = document.getElementById('pload'); if (old) old.remove();
   const ov = document.createElement('div');
   ov.className = 'pload'; ov.id = 'pload';
-  ov.innerHTML = '<div class="pload-in"><img class="run" src="' + wzImg('wz-run.gif') + '" alt="">' +
+  ov.innerHTML = '<div class="pload-in">' +
     '<div class="pl-b"><div class="pl-t">正在加载中，请稍候.....</div>' +
     '<div class="pl-row"><span class="pl-track"><i class="pl-fill"></i></span><b class="pl-pct">0%</b></div></div></div>';
+  /* 预载已 complete 时直接克隆该 img：图像数据已在内存，挂载当帧即起播，不再等网络 */
+  const pre = preloadWzRun();
+  const run = (pre.complete && pre.naturalWidth) ? pre.cloneNode() : document.createElement('img');
+  run.className = 'run'; run.alt = ''; run.src = wzImg('wz-run.webp');
+  const pin = ov.querySelector('.pload-in');
+  pin.insertBefore(run, pin.firstChild);
   scroll.appendChild(ov);
   const fill = ov.querySelector('.pl-fill'), pct = ov.querySelector('.pl-pct'), t0 = performance.now();
   (function tick(now) {
@@ -664,6 +680,7 @@ function init() {
     if (qs.get('d2d') === '1' && qs.get('page')) go(qs.get('page'));
     if (S.role === 'student') {
       /* 汇报口径：每次刷新都重走三步首次引导，不看 S.wizard 历史标记 */
+      preloadWzRun(); /* 进学生端即后台预载奔跑动画，弹窗期已缓存 */
       setTimeout(openWizard, 400);
     }
   } else renderLogin();
