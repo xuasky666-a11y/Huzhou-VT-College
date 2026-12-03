@@ -175,9 +175,17 @@
 .d2d-trk-in{position:absolute;left:0;top:0;height:12px;border-radius:6px;background-color:var(--d-green);background-image:linear-gradient(90deg,rgba(255,255,255,.03) 0%,rgba(255,255,255,.4) 93.38%,rgba(255,255,255,.6) 100%)}
 /* 进度内条描边 13:7304：GRADIENT_LINEAR 白 a0@.5020785 → a.2@1，1px INSIDE */
 .d2d-trk-in::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;border-radius:6px;padding:1px;background-image:linear-gradient(90deg,rgba(255,255,255,0) 50.2078%,rgba(255,255,255,.2) 100%);pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
-.d2d-wk{position:absolute;left:24px;top:205px;width:372px;height:260px}
-.d2d-wkrow{position:absolute;left:0;width:372px;height:70px;border-radius:12px;box-shadow:inset 0 0 0 1px #F7F0DF}
-.d2d-tip{position:absolute;left:0;top:202px;width:372px;height:58px;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px #F0E1C0}
+.d2d-wk{position:absolute;left:24px;top:205px;width:372px;height:235px}
+/* v18 薄弱知识点 58:7482：单张 372×127 白卡（r16 / 描边 INSIDE 1 → 内容内缩 1）
+   内三行 346×27 @13/50/87，行内 pad 上下 4、gap8：序号 16 → 标题 → 掌握 chip → 来源（flex:1 右对齐） */
+.d2d-wkcard{position:absolute;left:0;top:38px;width:372px;height:127px;border-radius:16px;box-shadow:inset 0 0 0 1px #F7F0DF}
+.d2d-wkrow{position:absolute;left:13px;width:346px;height:27px;display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer}
+.d2d-wkrow .dt{position:static}
+.d2d-wknum{flex:0 0 auto;width:16px;height:16px;border-radius:5px;display:flex;align-items:center;justify-content:center}
+.d2d-wknum .dt{position:static}
+.d2d-wkchip{flex:0 0 auto;height:19px;border-radius:6px;display:flex;align-items:center;padding:0 6px}
+.d2d-wkchip .dt{position:static}
+.d2d-tip{position:absolute;left:0;top:177px;width:372px;height:58px;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px #F0E1C0}
 
 /* ---------- 资讯行 52:7379（320×82，tag 前置） ---------- */
 .d2d-frow{position:absolute;left:24px;width:320px;height:82px;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px #F7F0DF}
@@ -209,6 +217,43 @@
 .d2d-sk .nm{left:66px;top:16px;width:206.7px}
 .d2d-sk .ds{left:66px;top:39.4px;width:206.7px}
 .d2d-sk .di.ar{left:286.7px;top:37.5px;width:12px;height:12px}
+
+/* ============================================================
+   小鹭学伴 · 问题已发送对话态 55:5697
+   容器 55:5702（1616×1538 r24）= 左菜单 58:6948 280 + 对话区 55:5912 876×1242 + 输入框 57:6280 876×160
+   几何取自 _d2d/v18-chat-menu|conv|input.txt，色值取自 _d2d/v18spec.py（fills 逐层）
+   ============================================================ */
+.d2d-cv{position:absolute;border-radius:24px;background:#FFFDF7;box-shadow:inset 0 0 0 1px #E6D8B8;overflow:hidden}
+/* 左菜单右边框：individualStrokeWeights right=1 INSIDE → 占 279..280 */
+.d2d-cv-menu{position:absolute;border-right:1px solid #F7F0DF}
+.d2d-cv-new{position:absolute;border-radius:12px;background:#F6EEDA;box-shadow:inset 0 0 0 1px #E4D3A8;cursor:pointer}
+/* 功能项 / 历史项：稿面 fills 与 strokes 均 visible=false（58:7019/7041/7105…）→ 透明无描边 */
+.d2d-cv-fn{position:absolute;border-radius:12px;cursor:pointer}
+.d2d-cv-hist{position:absolute;border-radius:12px;cursor:pointer}
+/* Figma 不做全角标点压缩；Chrome 默认 text-spacing-trim 会把「），」的 ） 砍半宽 → 关掉 */
+.d2d-cv .dt{text-spacing-trim:space-all}
+.d2d-cv-rule{position:absolute;background:#F7F0DF}
+/* 用户气泡 55:5915：金 + 白 .7（不预合成，免舍入） */
+.d2d-cv-bub{position:absolute;border-radius:16px;background-color:var(--d-gold);background-image:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,.7))}
+/* 相关推荐资源白卡 55:5937：白 .8 半透 + 三层描边合成 #E6D8B8 */
+.d2d-cv-card{position:absolute;border-radius:20px;background:rgba(255,255,255,.8);box-shadow:inset 0 0 0 1px #E6D8B8}
+.d2d-cv-hz{position:absolute;width:24px;height:24px;border-radius:6px;cursor:pointer}
+.d2d-cv-hz.lit{background:#F2F2F7}
+.d2d-cv-exit{position:absolute;border-radius:8px;box-shadow:inset 0 0 0 1px #DDDCE5;cursor:pointer}
+.d2d-cv-cover{position:absolute;border-radius:10px;overflow:hidden;cursor:pointer}
+/* 知识点 chip 55:5980 系：底色 + 白 .9 + 黑 .02，描边 1.5 INSIDE #EEEDF2 */
+.d2d-cv-kp{position:absolute;height:42px;border-radius:10px;box-shadow:inset 0 0 0 1.5px #EEEDF2;display:flex;align-items:center;padding:0 16px;gap:6px;cursor:pointer}
+.d2d-cv-kp .di{position:static;width:16px;height:16px}
+.d2d-cv-kp .dt{position:static}
+.bg-kp-g{background-color:var(--d-green);background-image:linear-gradient(rgba(0,0,0,.02),rgba(0,0,0,.02)),linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,.9))}
+.bg-kp-y{background-color:var(--d-yellow);background-image:linear-gradient(rgba(0,0,0,.02),rgba(0,0,0,.02)),linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,.9))}
+.bg-kp-o{background-color:var(--d-gold);background-image:linear-gradient(rgba(0,0,0,.02),rgba(0,0,0,.02)),linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,.9))}
+.bg-kp-b{background-color:var(--d-blue);background-image:linear-gradient(rgba(0,0,0,.02),rgba(0,0,0,.02)),linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,.9))}
+/* 引申问题 57:6347：白 + 金 .1（单 stop 渐变）+ 黑 .02 */
+.d2d-cv-q{position:absolute;height:48px;border-radius:16px;background-color:#FFFFFF;background-image:linear-gradient(rgba(0,0,0,.02),rgba(0,0,0,.02)),linear-gradient(rgba(255,179,0,.1),rgba(255,179,0,.1));cursor:pointer}
+/* 输入框 57:6281：金 + 白 .99，描边 CENTER → inset .5 + outset .5，底栏白并入同一 r20 */
+.d2d-cv-in{position:absolute;border-radius:20px;background-color:var(--d-gold);background-image:linear-gradient(rgba(255,255,255,.99),rgba(255,255,255,.99));box-shadow:inset 0 0 0 .5px #E6D8B8,0 0 0 .5px #E6D8B8,0 4px 20px rgba(0,0,0,.04);overflow:hidden}
+.d2d-cv-bar{position:absolute;background:#FFFFFF}
 
 /* ---------- 描边工具类（Figma strokes 合成色，逐节点差异项） ----------
    INSIDE → inset 0 0 0 1px；CENTER → inset .5px + outset .5px（跨边界）
@@ -248,20 +293,14 @@
 /* 上一维 34:3889 / 下一维 34:3895 */
 .d2d-apn{position:absolute;border-radius:99px;background:#FFFEFC;box-shadow:inset 0 0 0 1px #E3DDCB;cursor:pointer}
 .d2d-apn.on{background:#1E946C;box-shadow:none}
-/* A 家族卡头右上详情凹角 34:5934（radii 仅左下 24） */
+/* 卡头右上详情凹角 34:5934（radii 仅左下 24）；v17 起六卡共用，位置由 flex 自动布局给出 */
 .d2d-adet{position:absolute;border-radius:0 0 0 24px;background:#F5EED8;cursor:pointer}
-.d2d-adet2{position:absolute;cursor:pointer}
-/* B 家族卡头横条 34:4415：170.3673° */
-.d2d-ahead{position:absolute;background-image:linear-gradient(170.3673deg,#E3EDEE 7.735%,#F5F3EA 92.265%);box-shadow:inset 0 0 0 1px #E3DDCB}
-/* AI 条 34:4238 / 34:5913 / 38:7311：fills 三层直接叠（不预合成，免舍入）
-   --fa 填充角向 / --sa 描边角向（Figma 二者手柄不同，必须分离）
+/* AI 条 34:4238 / 34:5913 / 38:7311 / 50:6112：fills 三层直接叠（不预合成，免舍入）
+   --fa 填充角向 / --sa 描边角向（Figma 二者手柄不同，必须分离）/ --fs 渐变终点 stop
    描边环预合成：#009A44→白.8→黑.06 = #C0DDCD；#FFB300→白.8→黑.06 = #F0E1C0 */
 .d2d-ai{position:absolute;overflow:hidden;
-  background-image:linear-gradient(rgba(0,0,0,.02),rgba(0,0,0,.02)),linear-gradient(rgba(255,255,255,.92),rgba(255,255,255,.92)),linear-gradient(var(--fa),#009A44 0%,#FFB300 243.7883%)}
+  background-image:linear-gradient(rgba(0,0,0,.02),rgba(0,0,0,.02)),linear-gradient(rgba(255,255,255,.92),rgba(255,255,255,.92)),linear-gradient(var(--fa),#009A44 0%,#FFB300 var(--fs,243.7883%))}
 .d2d-ai::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;border-radius:inherit;padding:1px;background-image:linear-gradient(var(--sa),#C0DDCD,#F0E1C0);pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
-/* 浅色 AI 块 34:4311 / 4400 / 4489 / 4595 */
-.d2d-aib{position:absolute;border-radius:10px;background-image:linear-gradient(var(--a),#E3EDEE 7.735%,#F6EEDA 92.265%);box-shadow:inset 0 0 0 1px #E3DDCB}
-.d2d-aibc{position:absolute;border-radius:5px;background:rgba(255,253,246,.7)}
 /* 特征标签 38:7333 */
 .d2d-atag{position:absolute;border-radius:6px;background:rgba(255,255,255,.8);box-shadow:inset 0 0 0 1px #FFFFFF}
 /* 列容器：右列恒内部滚动；中列够高时不裁切（保 orbit 上溢由内卡收边） */
@@ -272,22 +311,31 @@
 .dt.pre{white-space:pre-line}
 
 /* ---------- 交互反馈 ---------- */
-.d2d-tile,.d2d-prow,.d2d-cc,.d2d-frow,.d2d-wkrow,.d2d-sk,.d2d-cap,.d2d-chip,.d2d-btn,.d2d-sh-more,.d2d-nav,.d2d-tb-msg,.d2d-tb-user,.d2d-ib,.d2d-tbtn{transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
-.d2d-tile:hover,.d2d-frow:hover,.d2d-wkrow:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px #F7F0DF,0 10px 24px -12px rgba(12,31,26,.28)}
+.d2d-tile,.d2d-prow,.d2d-cc,.d2d-frow,.d2d-wkcard,.d2d-sk,.d2d-cap,.d2d-chip,.d2d-btn,.d2d-sh-more,.d2d-nav,.d2d-tb-msg,.d2d-tb-user,.d2d-ib,.d2d-tbtn,
+.d2d-cv-new,.d2d-cv-fn,.d2d-cv-hist,.d2d-cv-hz,.d2d-cv-exit,.d2d-cv-cover,.d2d-cv-kp,.d2d-cv-q{transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+.d2d-tile:hover,.d2d-frow:hover,.d2d-wkcard:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px #F7F0DF,0 10px 24px -12px rgba(12,31,26,.28)}
 .d2d-sk:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px #F2E8D0,0 10px 24px -12px rgba(12,31,26,.28)}
 .d2d-prow:hover,.d2d-cc:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px #F7F0DF,0 12px 28px -14px rgba(12,31,26,.3)}
 .d2d-cap:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px #F2EBDA,0 10px 28px rgba(31,42,36,.14)}
 .d2d-btn:hover,.d2d-sh-more:hover,.d2d-tbtn:hover,.d2d-ib:hover{filter:brightness(.96)}
+/* 对话态：历史项 / 功能项抬升，热区与 chip 走亮度反馈（描边宽窄不一，统一抬升会露边） */
+.d2d-cv-hist:hover{transform:translateY(-1px);box-shadow:0 8px 18px -10px rgba(12,31,26,.3)}
+.d2d-cv-new:hover,.d2d-cv-fn:hover,.d2d-cv-cover:hover,.d2d-cv-kp:hover,.d2d-cv-q:hover{filter:brightness(.975)}
+.d2d-cv-cover:hover{transform:translateY(-2px);box-shadow:0 10px 22px -12px rgba(12,31,26,.4)}
+.d2d-cv-q:hover{transform:translateX(2px)}
+.d2d-cv-hz:hover,.d2d-cv-exit:hover{filter:brightness(.94)}
+.d2d-cv-hist:active,.d2d-cv-new:active,.d2d-cv-fn:active,.d2d-cv-kp:active,.d2d-cv-q:active,.d2d-cv-cover:active{transform:scale(.985);transition-duration:.08s}
+.d2d-cv-hz:active,.d2d-cv-exit:active{transform:scale(.92);transition-duration:.08s}
 .d2d-chip:hover{filter:brightness(.97)}
 .d2d-nav:hover{background-color:rgba(255,255,255,.05)}
 .d2d-nav.on:hover{background-color:transparent}
 .d2d-tb-msg:hover,.d2d-tb-user:hover{filter:brightness(.97)}
 /* 成长档案交互反馈 */
-.d2d-anav,.d2d-abub,.d2d-apn,.d2d-add,.d2d-adet,.d2d-adet2,.d2d-aassist,.d2d-aset{transition:filter .18s ease,box-shadow .18s ease,transform .18s ease}
+.d2d-anav,.d2d-abub,.d2d-apn,.d2d-add,.d2d-adet,.d2d-aassist,.d2d-aset{transition:filter .18s ease,box-shadow .18s ease,transform .18s ease}
 .d2d-anav:hover{background-color:rgba(0,154,68,.06)}
 .d2d-anav.on:hover{background-color:transparent;filter:brightness(1.06)}
 .d2d-abub:hover{transform:translateY(-2px)}
-.d2d-apn:hover,.d2d-add:hover,.d2d-aset:hover,.d2d-adet:hover,.d2d-adet2:hover{filter:brightness(.97)}
+.d2d-apn:hover,.d2d-add:hover,.d2d-aset:hover,.d2d-adet:hover{filter:brightness(.97)}
 .d2d-aassist:hover{filter:brightness(1.06)}
 #d2dToast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(20px);z-index:300;background:rgba(12,31,26,.94);color:#F5F1E2;font-family:var(--d-sans);font-size:14px;line-height:20px;padding:11px 20px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;box-shadow:0 12px 32px -12px rgba(0,0,0,.5)}
 #d2dToast.on{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -316,7 +364,7 @@ body.d2d-on #login{z-index:260}
 /* flex 子项禁收缩：容器宽取树值，文字自然宽溢出不影响左缘（左缘=pad+icon+gap 精确） */
 .d2d-chip>.di,.d2d-chip>.dt,.d2d-btn>.di,.d2d-btn>.dt,.d2d-cap>.di,.d2d-cap>.dt,
 .d2d-tbtn>.di,.d2d-tbtn>.dt,.d2d-cc .ir>.di,.d2d-cc .ir>.dt,.d2d-cc .ft>.di,.d2d-cc .ft>.dt,
-.d2d-meta>.di,.d2d-meta>.dt,.d2d-cc .st>.dt{flex:none}
+.d2d-meta>.di,.d2d-meta>.dt,.d2d-cc .st>.dt,.d2d-cv-kp>.di,.d2d-cv-kp>.dt{flex:none}
 
 /* ============================================================
    动效层（v13）—— 只加「入场归位 / 滚动揭示 / 瞬时交互」三类
@@ -350,10 +398,10 @@ body.d2d-on #login{z-index:260}
 #d2dApp.mo .d2d-rv.d2d-rv-in{opacity:1;transition:opacity .45s cubic-bezier(.22,.61,.36,1)}
 
 /* 按压反馈：瞬时态，松手即回，不影响任何静帧 */
-.d2d-tile:active,.d2d-prow:active,.d2d-cc:active,.d2d-frow:active,.d2d-wkrow:active,
+.d2d-tile:active,.d2d-prow:active,.d2d-cc:active,.d2d-frow:active,.d2d-wkcard:active,
 .d2d-sk:active,.d2d-cap:active,.d2d-abub:active{transform:translateY(0) scale(.985);transition-duration:.08s}
 .d2d-btn:active,.d2d-sh-more:active,.d2d-tbtn:active,.d2d-ib:active{transform:scale(.955);transition-duration:.08s}
-.d2d-anav:active,.d2d-apn:active,.d2d-add:active,.d2d-aset:active,.d2d-adet:active,.d2d-adet2:active{transform:scale(.985);transition-duration:.08s}
+.d2d-anav:active,.d2d-apn:active,.d2d-add:active,.d2d-aset:active,.d2d-adet:active{transform:scale(.985);transition-duration:.08s}
 .d2d-nav:not(.on):hover{transform:translateX(3px)}
 .d2d-nav:not(.on):active{transform:translateX(3px) scale(.99);transition-duration:.08s}
 /* 自绘滚动条：hover 加深轨、拖拽加深拇指（沿用舞台墨绿 / 苔绿语言） */

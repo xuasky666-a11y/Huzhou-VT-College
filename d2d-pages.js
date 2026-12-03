@@ -26,6 +26,8 @@
     gbody: ['rgba(255,179,0,.2)', 'rgba(0,0,0,.7)'],
     blue: ['rgba(10,190,255,.2)', 'rgba(0,0,0,.5)'],
     red: ['rgba(235,60,33,.2)', 'rgba(0,0,0,.5)'],
+    /* v18 薄弱知识点「掌握 xx%」chip 文字：红 .7 + 黑 .2（52:7330） */
+    red2: ['rgba(235,60,33,.7)', 'rgba(0,0,0,.2)'],
     tip: ['rgba(255,179,0,.5)', 'rgba(0,0,0,.5)'],
     chatname: ['linear-gradient(90deg,rgba(0,154,68,.5),rgba(245,127,24,.5))', 'rgba(0,0,0,.7)'],
     xiaolu: ['linear-gradient(60deg,#009A44 39.58%,#FFB300 120.24%)', 'rgba(0,0,0,.2)'],
@@ -108,6 +110,8 @@
     if (o.wd != null) s.push('width:' + o.wd + 'px');
     if (o.ls) s.push('letter-spacing:' + o.ls + 'px');
     if (o.al) s.push('text-align:' + o.al);
+    /* fl：flex 子项声明（v17 统一维度卡走自动布局，文字需参与 flex 伸缩） */
+    if (o.fl) s.push(o.fl);
     /* 树文案含前导/尾随空格时用 pre 保留（nowrap 会吞掉行首空格致左缘偏移） */
     if (/^\s|\s$/.test(txt)) s.push('white-space:pre');
     d.style.cssText = s.join(';');
@@ -138,11 +142,10 @@
   }
 
   /* ---------- Section 大标题（19:2170 组件，v16：h24 / 无分隔线 / 查看更多 80×24 透明弱化） ----------
-     ty：标题 y 档，默认 21.5；学情卡稿面 Title Container 比其余分区高 0.5
-     （墨迹实测 ref  ink y453.0，其余分区 21.5 相位），故单独传 21 落墨与稿一致 */
-  function secHead(par, mw, title, ty) {
+     v18：首页六个分区（含我的学情 / 待办与提醒）Title 墨迹同相位，统一 y21.5 */
+  function secHead(par, mw, title) {
     img('section-icon', 24, 24, 20, 20, par);
-    T(title, { x: 52, y: ty == null ? 21.5 : ty, s: 20, lh: 24, w: 900, f: 's', c: 'dk' }, par);
+    T(title, { x: 52, y: 21.5, s: 20, lh: 24, w: 900, f: 's', c: 'dk' }, par);
     var more = box('d2d-sh-more', mw - 24 - 80, 22, 80, 24, par);
     more.setAttribute('data-act', 'more');
     T('查看更多', { x: 8, y: 5.2, s: 13, lh: 15.6, w: 400, c: 'more2', wd: 52, al: 'center' }, more);
@@ -188,7 +191,9 @@
     career: { t: '岗位地图', c: '环太湖机会与匹配度', H: 980 },
     res: { t: '资源中心', c: '超星资源与学习工具', H: 980 },
     archive: { t: '成长档案', c: '六维档案袋与毕业核对', H: 980 },
-    chat: { t: '小鹭学伴', c: '问答与记忆', H: 980 }
+    chat: { t: '小鹭学伴', c: '问答与记忆', H: 980 },
+    /* 问题已发送对话态 55:5697：整页 1920×1653（容器 1538 + 顶 75 + 底 16 + scroll 24） */
+    conv: { t: '小鹭学伴', c: '问答与记忆', H: 1653 }
   };
   var CAP = location.search.indexOf('capture=1') >= 0;
   var SH = null;
@@ -256,7 +261,7 @@
     });
   }
   /* 级联叶卡选择器：旧原型列表卡 + 舞台内的 tile / row / 课程卡 / 技能卡 / 胶囊 / 档案气泡 */
-  var CAS = '.jobcard,.res-card,.trail2-card,.d2d-tile,.d2d-prow,.d2d-cc,.d2d-frow,.d2d-wkrow,.d2d-sk,.d2d-cap,.d2d-abub';
+  var CAS = '.jobcard,.res-card,.trail2-card,.d2d-tile,.d2d-prow,.d2d-cc,.d2d-frow,.d2d-wkcard,.d2d-sk,.d2d-cap,.d2d-abub,.d2d-cv-hist,.d2d-cv-q,.d2d-cv-cover,.d2d-cv-kp';
   function outermost(list) {
     return list.filter(function (e) { return !list.some(function (o) { return o !== e && o.contains(e); }); });
   }
@@ -290,6 +295,7 @@
     var b = S.body, units = [];
     if (page === 'today') units = [].slice.call(b.querySelectorAll(':scope > div > *'));
     else if (page === 'chat') units = [].slice.call(b.querySelectorAll('.d2d-stg > *')).filter(function (e) { return !e.classList.contains('d2d-stg-bg'); });
+    else if (page === 'conv') units = [].slice.call(b.querySelectorAll('.d2d-cv-menu,.d2d-cv-col>*,.d2d-cv-in'));
     else if (page === 'archive') units = [].slice.call(b.children);
     else {
       var lg = b.querySelector('.d2d-legacy #page');
@@ -638,7 +644,7 @@
     var side = mk('div', 'd2d-side', '', stage);
     img('wordmark', 18, 20, 188, 32, side);
     NAVS.forEach(function (n, i) {
-      var on = n[2] === page;
+      var on = n[2] === page || (page === 'conv' && n[2] === 'chat');
       var b = mk('div', 'd2d-nav' + (on ? ' on' : ''), 'top:' + (81 + i * 50) + 'px', side);
       b.setAttribute('data-nav', n[2]);
       img('nav-' + n[0] + (on ? '-on' : '-off'), 12, 14, 20, 20, b);
@@ -788,24 +794,25 @@
     });
   }
 
-  /* 待办与提醒 52:7205（420×298，右列第三块）：三行 372×78 @66/156/246，
-     稿面第三行超出模块底被裁（Figma clip），故模块 overflow:hidden 忠实还原 */
+  /* 待办与提醒 52:7205（420×323，右列第三块 @822）：v18 三行 372×68 @66/146/226（gap12），
+     行内 pad 14/12 + 描边 INSIDE 1 → 文案起 (15,13)，只保留「去处理」80×30（去掉「忽略」） */
   var TASKS = [
     ['电工实验报告第 2 次', '今天课上交'],
     ['检验记录练习第 2 步', '本周内'],
     ['技能证书清单核对', '待学院确认']
   ];
   function buildTasks(R) {
-    var tk = mod(R, 0, 847, 420, 298);
-    tk.style.overflow = 'hidden';
-    tk.classList.add('d2d-clip');   /* 卡底描边叠在被裁的第三行之上（见 d2d.css .d2d-clip） */
+    var tk = mod(R, 0, 822, 420, 323);
     secHead(tk, 420, '待办与提醒');
     TASKS.forEach(function (t, i) {
-      var row = box('d2d-prow bg-y99', 24, 66 + i * 90, 372, 78, tk, 'border-radius:16px');
+      var row = box('d2d-prow bg-y99', 24, 66 + i * 80, 372, 68, tk, 'border-radius:16px');
       row.setAttribute('data-act', 'task'); row.setAttribute('data-name', t[0]);
-      T(t[0], { x: 15, y: 16.9, s: 16, lh: 19.2, w: 500, c: 'dk' }, row);
-      T(t[1], { x: 15, y: 45.1, s: 14, lh: 16.8, w: 400, col: '#93A198' }, row);
-      acts(row, 217, 24, 30, 'ign', 'skc-cf', 1, 8, 30, '去处理');
+      T(t[0], { x: 15, y: 13, s: 16, lh: 19, w: 500, c: 'dk', wd: 250 }, row);
+      T(t[1], { x: 15, y: 38, s: 14, lh: 17, w: 400, c: 'sub', wd: 250 }, row);
+      var b2 = box('d2d-btn bg-go', 277, 19, 80, 30, row);
+      b2.setAttribute('data-act', 'go');
+      T('去处理', { flow: 1, s: 14, lh: 20, w: 500, col: '#009A44' }, b2);
+      img('arrow10-green', 0, 0, 10, 10, b2);
     });
   }  /* ============================================================
      首页 · 右栏
@@ -826,6 +833,7 @@
     inp.id = 'd2dChatIn';
     var ph = T('请输入你的问题和我聊聊～（Enter 发送）', { x: 20, y: 15.2, s: 16, lh: 25.6, w: 400, col: '#7F7E8C' }, inp);
     ph.id = 'd2dChatPh';
+    ph.setAttribute('data-ph', ph.textContent);
     img('emoji-btn', 206, 76, 28, 28, inp, 'd2d-ib');
     img('image-btn', 244, 76, 28, 28, inp, 'd2d-ib');
     img('voice-btn', 282, 76, 28, 28, inp, 'd2d-ib');
@@ -842,11 +850,17 @@
     });
   }
 
-  /* 我的学情 52:7290（420×487，右列第二块）：内部 gap18 —— 汇总 123 / 薄弱 260 */
+  /* 我的学情 52:7290（420×462，右列第二块 @344）：v18 内部 gap18 —— 汇总 123 / 薄弱 235 */
   var STUDY = [['已修学分', '6', 52, 13], ['GPA', '3.42', 62, 46], ['本周学习', '4.5', 52, 33], ['资源使用', '2', 52, 13]];
+  /* 薄弱三行：[标题, 标题宽, 掌握文案, chip 宽, 来源, 序号底色]（宽度取 Figma 文本盒，保 chip/来源落点） */
+  var WEAK = [
+    ['实验报告读数与单位规范', 152, '掌握 51%', 54, '电工与电子技术', '#F26C6A'],
+    ['检验记录的范围界定', 125, '掌握 53%', 54, '目标岗位 · 质量检验', '#F89B5E'],
+    ['UML类图与系统建模', 126, '掌握率 56%', 64, '《软件需求工程》', '#F9CA65']
+  ];
   function buildStudy(R) {
-    var st = mod(R, 0, 344, 420, 487);
-    secHead(st, 420, '我的学情', 21);
+    var st = mod(R, 0, 344, 420, 462);
+    secHead(st, 420, '我的学情');
     var sum = box('d2d-sum bg-y99', 24, 64, 372, 123, st);
     var cols = mk('div', '', 'position:absolute;left:21px;top:19px;width:330px;height:48px;display:flex;justify-content:space-between', sum);
     STUDY.forEach(function (c) {
@@ -861,22 +875,22 @@
     mk('div', 'd2d-trk-in', 'width:169px', trk);
     T('74%', { x: 325, y: 87.05, s: 13, lh: 16.9, w: 400, c: 'more', wd: 26, al: 'right' }, sum);
 
-    /* 薄弱知识点 52:7319 @(24,205) 372×260 */
-    var wk = box('d2d-wk', 24, 205, 372, 260, st);
+    /* 薄弱知识点 52:7319 @(24,205) 372×235：标题 22 + gap16 + 列表 197（白卡 127 + gap12 + 建议 58） */
+    var wk = box('d2d-wk', 24, 205, 372, 235, st);
     img('warn18', 0, 0, 18, 18, wk);
     T('薄弱知识点', { x: 28, y: 0.2, s: 18, lh: 21.6, w: 700, c: 'dk' }, wk);
-    var WEAK = [
-      ['实验报告读数与单位规范', '电工与电子技术', '掌握 51%', 'bg-red', 'red'],
-      ['检验记录的范围界定', '目标岗位 · 质量检验', '掌握 56%', 'bg-chip', 'gold']
-    ];
+    var wc = box('d2d-wkcard bg-y99', 0, 38, 372, 127, wk);
     WEAK.forEach(function (w, i) {
-      var row = box('d2d-wkrow bg-y99', 0, 38 + i * 82, 372, 70, wk);
+      var row = mk('div', 'd2d-wkrow', 'top:' + (13 + i * 37) + 'px', wc);
       row.setAttribute('data-act', 'weak'); row.setAttribute('data-name', w[0]);
-      T(w[0], { x: 17, y: 12.9, s: 16, lh: 19.2, w: 500, c: 'dk' }, row);
-      T(w[1], { x: 17, y: 41.1, s: 14, lh: 16.8, w: 400, c: 'sub' }, row);
-      chip(row, 276, 23, 79, w[3] + (w[4] === 'red' ? ' sk-ec' : ' sk-f0'), 'mastery14', w[2], w[4], 24, 0.5);
+      var num = mk('div', 'd2d-wknum', 'background:' + w[5], row);
+      T(String(i + 1), { flow: 1, s: 10, lh: 18, w: 700, col: '#FFFFFF' }, num);
+      T(w[0], { flow: 1, s: 14, lh: 18, w: 500, c: 'dk', wd: w[1], fl: 'flex:0 0 auto' }, row);
+      var cp = mk('div', 'd2d-wkchip bg-red', 'width:' + w[3] + 'px', row);
+      T(w[2], { flow: 1, s: 10, lh: 13, w: 400, c: 'red2', wd: w[3] - 12, al: 'center' }, cp);
+      T(w[4], { flow: 1, s: 12, lh: 14, w: 400, c: 'gold', al: 'right', fl: 'flex:1 1 0;min-width:0' }, row);
     });
-    var tip = box('d2d-tip bg-chip', 0, 202, 372, 58, wk);
+    var tip = box('d2d-tip bg-chip', 0, 177, 372, 58, wk);
     img('recommend16', 13, 12, 16, 16, tip);
     T('建议本周先补「实验报告读数与单位规范」：方案第 1 步 25 分钟可完成，完成后在档案写一条记录，我再核对下一步。',
       { x: 37, y: 11, s: 12, lh: 18, w: 400, c: 'tip', wd: 322, k: 'wrap' }, tip);
@@ -954,6 +968,7 @@
     inp.id = 'd2dStgIn';
     var ph = T('今天需要小鹭帮你做什么？输入 / 调用更多技能', { x: 20, y: 18.2, s: 16, lh: 25.6, w: 400, col: '#7F7E8C' }, inp);
     ph.id = 'd2dStgPh';
+    ph.setAttribute('data-ph', ph.textContent);
     var TB = [[20, 130, 'deepthink14', 14, '深度思考 (R1)'], [160, 74, 'skills16', 16, '技能'], [244, 116, 'knowledge16', 16, '选择知识库']];
     TB.forEach(function (t) {
       var b = box('d2d-tbtn', t[0], 108, t[1], 32, inp);
@@ -979,12 +994,402 @@
   }
 
   /* ============================================================
+     小鹭学伴 · 问题已发送对话态 55:5697
+     容器 55:5702（1616×1538 @body(0,0)，r24 / #FFFDF7 / inset 1px #E6D8B8）
+     左菜单 58:6948 280 宽 · 对话区 55:5912 876×1242 @(510,48) · 输入框 57:6280 876×160 @(510,1330)
+     坐标逐项取自 _d2d/v18-chat-menu|conv|input.txt（已换算到 rel 容器原点）
+     ============================================================ */
+  /* 历史分组 58:7101 / 7106 / 7114：[标签, 标签 y, [[项 y, 完整文案]]]，项宽 224 单行省略号 */
+  var CV_HIST = [
+    ['当前对话', 175, [[199, '变频调速实训中，电机的转速是怎么根据频率算出来的？']]],
+    ['7天内', 257, [[281, '大学物理资源推荐清单'], [323, '高等数学测试题系列问题有哪些？'],
+      [365, '患者胸部CT显示“双肺弥漫性磨玻璃影”，可能的病因有哪些？'], [407, '化学平衡概念及特征？']]],
+    ['30天内', 465, [[489, '动量守恒与角动量守恒的条件有哪些？'], [531, '有机化学课程有哪些常见问题'],
+      [573, '明远学术搜索含义？']]]
+  ];
+  /* 回答正文 55:5918（10 段 / 14 行）：characterStyleOverrides 26→20/600、25→18/600、24→16/400。
+     Figma 行盒按整像素推进（16→26 / 18→29 / 20→32），段间 paragraphSpacing 8。y = 段首行盒顶（rel 回答块原点） */
+  var CV_ANS = [
+    [0, 20, 600, '一、 变频调速的基本原理 (Variable Frequency Drive)'],
+    [40, 18, 600, '1. 核心公式：'],
+    [77, 16, 400, '三相异步电动机的转速由电源频率决定。'],
+    [111, 16, 400, '即：n = 60f (1 − s) / p'],
+    [145, 16, 400, '什么是 f？ 就是变频器实际输出的电源频率（单位 Hz），它是实训中改变电机转速最直接的调节参数。'],
+    [179, 16, 400, '什么是 p 和 s？ p 是电机的极对数（4 极电机 p = 2）；s 是转差率，反映转子转速落后于旋转磁场的程度，额定负载时约为 0.02～0.05。'],
+    [239, 18, 600, '2. 详细说明与特例：'],
+    [276, 16, 400, '基频以下（恒转矩调速）： 降低频率时必须同时按比例降低电压，保持 V/f 恒定，否则磁路饱和、电机发热。这是实训中最常用的调速区间。'],
+    [336, 16, 400, '基频以上（恒功率调速）： 电压已达额定值无法再升高，只能继续升高频率，电机进入“弱磁”状态，转速升高但输出转矩下降。'],
+    [396, 16, 400, '例子： 实训台使用的 4 极电机（p = 2），在 50 Hz、转差率 s = 0.04 时转速约 1440 r/min；把变频器输出调到 30 Hz，转速约降为 864 r/min——这就是“调频即调速”的由来。']
+  ];
+  var CV_ACTS = [
+    ['cv-copy16', 'cvcopy', '复制回答'], ['cv-like16', 'cvlike', '点赞'], ['cv-dislike16', 'cvdislike', '点踩'],
+    ['cv-share16', 'cvshare', '分享'], ['cv-refresh16', 'cvrefresh', '重新生成'], ['cv-dots16', 'cvmore', '更多操作']
+  ];
+  /* 白卡内：学习资源四封面（rel 卡原点）/ 知识点五 chip / 引申问题三条 */
+  var CV_RES = [[20, 'cv-cover1', '过程控制与自动化仪表'], [232, 'cv-cover2', 'PLC技术应用.mp4'],
+    [444, 'cv-cover3', '工业机器人现场编程'], [656, 'cv-cover4', '变频器调速实训']];
+  var CV_KP = [[20, 137, 'bg-kp-g', '转速与转差率'], [169, 134, 'bg-kp-y', 'V/f 恒定控制'],
+    [315, 179, 'bg-kp-o', '恒转矩与恒功率调速'], [506, 110, 'bg-kp-b', '弱磁调速 '],
+    [628, 161.6, 'bg-kp-g', '加减速时间设定']];
+  var CV_Q = [[0, 325, 289, '为什么变频调速时要保持 V/f 恒定？'],
+    [60, 309, 273, '矢量控制与 V/f 控制有什么区别？'],
+    [120, 322, 286, '变频器的加减速时间应该如何设定？']];
+  var CV_TB = [[20, 130, 'deepthink14', 14, '深度思考 (R1)'], [160, 74, 'skills16', 16, '技能'],
+    [244, 116, 'knowledge16', 16, '选择知识库']];
+
+  /* 稿面这一问一答是定值（像素级对稿）；从首页 / 学伴舞台发送其它问题时，
+     沿用同一版式（20/600 段题 + 18/600 小节 + 16/400 正文 + 知识点 chip + 三条引申问题），
+     文案按本专业培养方案与首页学情数据撰写，落点由文本实测宽高推算。 */
+  var CV_CANON = '变频调速实训中，电机的转速是怎么根据频率算出来的？';
+  var CV_GREET = 'Hi～ 我是湖州职业技术学院工业过程自动化技术专业（浙江省高水平专业群）的课程答疑与实训报告批改助手。我可以解答变频调速、PLC 编程、过程控制仪表等专业问题，也可以为你批改实训报告，请上传需要批改的报告或直接提问。';
+  var CV_QA = {
+    '这些课学来干嘛': {
+      a: [[20, 600, '一、 这门课在专业里的位置'],
+        [16, 400, '工业过程自动化技术专业的课程不是孤立的：电工与电子技术解决“信号怎么测、电路怎么读”，机械基础解决“执行机构怎么动”，过程控制与自动化仪表解决“怎么把温度、压力、流量稳定在设定值”。三门课串起来，就是一条完整的控制回路。'],
+        [18, 600, '1. 对应到岗位'],
+        [16, 400, '环太湖的仪表运维、PLC 编程、设备点检岗位，日常做的正是“读图—接线—调参—记录”。课堂上每一次读数与单位规范练习，都是岗位工作票的直接预演。'],
+        [16, 400, '建议：把本周《电工与电子技术》的实验报告当成一次岗位交付来写，读数、单位、结论三栏齐全，李工课上即可验收。']],
+      k: [['bg-kp-g', '控制回路组成'], ['bg-kp-y', '仪表读数规范'], ['bg-kp-o', '岗位能力对应'], ['bg-kp-b', '课程地图']],
+      f: ['本专业毕业后主要去哪些岗位？', '电工与电子技术这门课怎么考核？', '课程和 1+X 证书怎么对应？']
+    },
+    '挂科了怎么办': {
+      a: [[20, 600, '一、 先确认补考与重修的时间窗'],
+        [16, 400, '按学院学籍管理细则，不及格课程在下学期开学前两周安排一次补考；补考仍不及格进入重修，重修随下一年级开课班级跟班学习并参加期末考核。'],
+        [18, 600, '1. 你现在要做的三步'],
+        [16, 400, '第一步，在教务系统核对不及格课程与学分，确认是否影响本学期选课；第二步，找任课教师拿到卷面失分点，把薄弱章节列成清单；第三步，在成长档案里写一条“补考准备”记录，把清单挂上去，便于教师核对。'],
+        [16, 400, '提醒：毕业核对按培养方案总学分 148 计算，当前毕业进度 74%。挂科课程若属专业核心课，会同时卡住后续课程的先修关系，建议优先补。']],
+      k: [['bg-kp-g', '补考时间窗'], ['bg-kp-y', '重修跟班'], ['bg-kp-o', '先修关系'], ['bg-kp-b', '学分核对']],
+      f: ['重修会不会影响毕业时间？', '补考复习应该先补哪一章？', '怎么在档案里记录补考准备？']
+    },
+    '我想换方向': {
+      a: [[20, 600, '一、 转方向前先做一次能力对照'],
+        [16, 400, '本专业群内相近方向有：工业过程自动化（仪表与过程控制）、电气自动化（供配电与拖动）、工业机器人技术（现场编程与集成）。三者的公共基础课重叠约六成，差异集中在专业核心课与实训周。'],
+        [18, 600, '1. 可执行的判断办法'],
+        [16, 400, '把已修课程成绩、实训作品、证书清单导出成一份对照表，逐项标出“目标方向要求 / 我已具备 / 还差什么”。差项若能在两学期内补齐，转方向的代价可控；若差项集中在先修链上游，建议先在本专业内选修相关模块试读一学期。'],
+        [16, 400, '下一步：带着这份对照表找专业负责人谈一次，学院转方向申请一般在每学期第 4 周前受理。']],
+      k: [['bg-kp-g', '方向能力对照'], ['bg-kp-y', '基础课重叠'], ['bg-kp-o', '先修链'], ['bg-kp-b', '申请时间窗']],
+      f: ['三个方向的岗位差别在哪里？', '转方向后已修学分怎么认定？', '本学期有哪些跨方向选修模块？']
+    },
+    '本课程有哪些未完成的任务': {
+      a: [[20, 600, '一、 《电工与电子技术》未完成清单'],
+        [16, 400, '截至第 12 教学周，本课程还有三项未交付：实验报告第 2 次（今天课上交）、检验记录练习第 2 步（本周内）、章节测验第 4 章（泛雅课程平台，本周日 24:00 截止）。'],
+        [18, 600, '1. 按截止时间排序'],
+        [16, 400, '今天课上交的实验报告优先级最高：按指导书模板补齐“读数”与“单位”两栏即可交付，预计 25 分钟；检验记录练习第 2 步需对照课堂笔记界定记录范围，预计 30 分钟；章节测验可放在周日晚集中完成。'],
+        [16, 400, '这三项都已同步到首页「待办与提醒」，完成后在成长档案写一条记录，我会据此核对下一步。']],
+      k: [['bg-kp-g', '实验报告模板'], ['bg-kp-y', '读数与单位'], ['bg-kp-o', '记录范围界定'], ['bg-kp-b', '截止时间排序']],
+      f: ['实验报告第 2 次的评分标准是什么？', '检验记录练习第 2 步怎么做？', '第 4 章测验的重点有哪些？']
+    },
+    '第四章重点是什么': {
+      a: [[20, 600, '一、 第 4 章：三相异步电动机与变频调速'],
+        [16, 400, '本章考核集中在三处：转速公式 n = 60f (1 − s) / p 的量纲与代入、V/f 恒定控制的物理意义、基频上下两段调速的转矩与功率特性。'],
+        [18, 600, '1. 必须会算的两类题'],
+        [16, 400, '第一类，给定极对数、频率与转差率求转速，注意 p 是极对数而不是极数（4 极电机 p = 2）；第二类，判断调速区间：基频以下保持 V/f 恒定属恒转矩调速，基频以上电压已达额定、只升频率属恒功率（弱磁）调速。'],
+        [16, 400, '实训台配套题目已整理在资源中心的「变频器调速实训」单元，建议先做计算题再进实训室验证。']],
+      k: [['bg-kp-g', '转速公式'], ['bg-kp-y', '极对数与极数'], ['bg-kp-o', 'V/f 恒定'], ['bg-kp-b', '弱磁调速']],
+      f: ['转差率 s 应该怎么测？', '基频以上为什么转矩会下降？', '本章有哪些配套实训资源？']
+    },
+    '帮我查电工实验报告还差几次？': {
+      a: [[20, 600, '一、 实验报告交付进度核对'],
+        [16, 400, '本学期《电工与电子技术》实验共 6 次，已提交并批阅 3 次（第 1、3、4 次），第 2 次待交（今天课上交），第 5、6 次尚未到实训周。也就是说：还差 3 次，其中 1 次已到期。'],
+        [18, 600, '1. 第 2 次报告的卡点'],
+        [16, 400, '上次批阅意见集中在“读数缺单位”和“有效数字位数不统一”。这也是你当前薄弱知识点「实验报告读数与单位规范」（掌握 51%）的直接来源，补齐这两栏即可同时消掉待办和薄弱项。'],
+        [16, 400, '建议：交报告前用指导书模板自查一遍量纲，再在成长档案写一条记录，我会核对是否闭环。']],
+      k: [['bg-kp-g', '交付进度'], ['bg-kp-y', '读数与单位'], ['bg-kp-o', '有效数字'], ['bg-kp-b', '批阅意见闭环']],
+      f: ['第 5、6 次实验分别在哪一周？', '报告模板在哪里下载？', '怎么把批阅意见写进档案？']
+    },
+    '识别图片中的文字并整理成表格？': {
+      a: [[20, 600, '一、 可以，按“识别—校对—成表”三步走'],
+        [16, 400, '点击输入框右侧的图片按钮上传实训记录照片（支持 JPG / PNG，单张不超过 10 MB）。我会先做文字识别，再按仪表位号、量程、读数、单位四列整理成表格，最后标出识别置信度低的单元格供你人工校对。'],
+        [18, 600, '1. 拍摄建议'],
+        [16, 400, '仪表盘拍照请正对刻度面、避免反光，手写记录请保证光线均匀。若照片里同时有多张记录纸，建议一张一张上传，识别与校对的准确率更高。'],
+        [16, 400, '整理好的表格可以直接导出到检验记录练习，或作为实验报告的原始数据附页。']],
+      k: [['bg-kp-g', '图片上传'], ['bg-kp-y', '文字识别'], ['bg-kp-o', '表格四列'], ['bg-kp-b', '人工校对']],
+      f: ['识别结果能直接导出成表格吗？', '手写体识别准确率怎么样？', '表格怎么并入实验报告？']
+    },
+    '实验二缺交会扣多少平时分？': {
+      a: [[20, 600, '一、 平时分构成与缺交影响'],
+        [16, 400, '本课程总评 = 平时 40% + 期末 60%。平时分由实验报告（20 分）、课堂练习（10 分）、出勤与实训表现（10 分）构成。实验报告共 6 次，每次约 3.3 分，缺交一次即扣该次全部分数。'],
+        [18, 600, '1. 能不能补'],
+        [16, 400, '按课程考核说明，实训周内补交且说明原因的，可补回该次分数的 60%；超过实训周则不再受理。第 2 次报告今天课上交仍属按时交付，不扣分。'],
+        [16, 400, '提醒：缺交还会影响实训表现分的连续性评价，建议今天课上按时交给李工。']],
+      k: [['bg-kp-g', '总评构成'], ['bg-kp-y', '报告分值'], ['bg-kp-o', '补交受理'], ['bg-kp-b', '实训表现分']],
+      f: ['平时分在哪里可以查到？', '补交需要写情况说明吗？', '期末考核范围是什么？']
+    },
+    '电工实验二有什么配套资源？': {
+      a: [[20, 600, '一、 实验二配套资源清单'],
+        [16, 400, '实验二「三相异步电动机变频调速」的配套资源共四件：指导书 PDF（含数据记录表模板）、虚拟仿真预练（ilab-x 高压断电与验电流程）、实训台操作视频（变频器调速实训，12 分钟）、章节题库（第 4 章计算题 18 道）。'],
+        [18, 600, '1. 建议使用顺序'],
+        [16, 400, '先走虚拟仿真把断电与验电顺序过一遍（20 分钟），再看操作视频对照实训台面板，最后进实训室动手并当场填数据记录表。这样读数与单位两栏不容易漏。'],
+        [16, 400, '资源已在下方「相关推荐资源」中列出，点击封面即可打开。']],
+      k: [['bg-kp-g', '指导书模板'], ['bg-kp-y', '虚拟仿真预练'], ['bg-kp-o', '操作视频'], ['bg-kp-b', '章节题库']],
+      f: ['虚拟仿真平台怎么登录？', '数据记录表有哪些必填栏？', '实训台面板各旋钮的作用是什么？']
+    },
+    '帮我排一下本周学习方案？': {
+      a: [[20, 600, '一、 本周方案（第 12 教学周）'],
+        [16, 400, '按“先交付、再补弱、后拓展”排三步：① 交掉电工实验报告第 2 次（25 分钟，今天课上交）；② 看一节电池检测对照课（30 分钟，中国大学 MOOC 动力电池检测第 3 讲）；③ 虚拟仿真预练高压断电流程（20 分钟，ilab-x）。'],
+        [18, 600, '1. 为什么这样排'],
+        [16, 400, '第①步同时消掉一条到期待办和你掌握率最低的薄弱项（实验报告读数与单位规范 51%）；第②步对照课堂笔记找差异，服务于绿色素养讲座「电池的一生」；第③步是进实训室前的安全前置，不可跳过。'],
+        [16, 400, '三步合计 75 分钟，已同步到首页「本周学习方案」，完成后各写一条档案记录即可闭环。']],
+      k: [['bg-kp-g', '优先级排序'], ['bg-kp-y', '薄弱项优先'], ['bg-kp-o', '安全前置'], ['bg-kp-b', '档案闭环']],
+      f: ['这三步可以拆到哪天做？', '今天课上来不及交怎么办？', '周末还需要安排什么？']
+    },
+    '在题库中创建一个AI批阅功能文件夹？': {
+      a: [[20, 600, '一、 创建路径与命名建议'],
+        [16, 400, '在资源中心 → 题库 → 新建文件夹，命名为「AI 批阅 · 电工与电子技术」，下挂三个子集：计算题（转速与 V/f）、读数规范题（量纲与有效数字）、实训报告批阅样例。'],
+        [18, 600, '1. 批阅规则怎么配'],
+        [16, 400, '为每个子集配置评分点：计算题按“公式—代入—单位—结论”四步给分；读数规范题按“数值—单位—有效数字”三栏给分；报告样例上传批阅意见作为参照答案。配置完成后，AI 批阅会按评分点逐条标注失分位置。'],
+        [16, 400, '注意：文件夹创建后需要任课教师确认才能对学生端可见，建议同步告知李工。']],
+      k: [['bg-kp-g', '题库文件夹'], ['bg-kp-y', '评分点配置'], ['bg-kp-o', '批阅样例'], ['bg-kp-b', '教师确认']],
+      f: ['评分点可以按步骤给分吗？', '批阅结果学生能看到吗？', '怎么把已有题目批量导入？']
+    },
+    '把这次实验核对写进成长档案？': {
+      a: [[20, 600, '一、 可以，按“事实—卡点—下一步”三段写'],
+        [16, 400, '成长档案的记录不是流水账，每条包含三段：做了什么（事实）、卡在哪里（卡点）、下一步怎么做（可执行动作）。这次实验核对建议这样写：完成实验二数据记录表核对，读数与单位两栏已补齐；卡点是有效数字位数不统一；下一步按指导书模板统一保留三位有效数字后交李工。'],
+        [18, 600, '1. 归档位置'],
+        [16, 400, '记录归入「实践经历」维度，关联课程《电工与电子技术》与薄弱知识点「实验报告读数与单位规范」。提交后该知识点的掌握率会按批阅结果重新核算。'],
+        [16, 400, '我可以按上面的三段直接生成一条草稿，你确认后写入档案。']],
+      k: [['bg-kp-g', '三段式记录'], ['bg-kp-y', '实践经历维度'], ['bg-kp-o', '知识点关联'], ['bg-kp-b', '掌握率核算']],
+      f: ['档案记录可以附照片吗？', '教师怎么核对我的记录？', '记录写错了能修改吗？']
+    },
+    '离毕业还差什么？': {
+      a: [[20, 600, '一、 毕业核对结果（当前进度 74%）'],
+        [16, 400, '培养方案要求总学分 148，已修 110，还差 38 学分；其中专业核心课还差 12 学分、集中实训还差 8 学分、选修与绿色素养还差 18 学分。证书方面要求至少 1 项职业技能等级证书，当前清单待学院确认。'],
+        [18, 600, '1. 按学期拆解'],
+        [16, 400, '剩余学期平均每学期需修满约 13 学分。建议优先补专业核心课，避免卡住先修链；实训学分集中在第 5 学期，需提前预约工位；绿色素养讲座与选修可分散完成。'],
+        [16, 400, '下一步：在成长档案「学分毕业」页逐项核对，把待确认的技能证书清单交学院教务盖章。']],
+      k: [['bg-kp-g', '学分缺口'], ['bg-kp-y', '先修链'], ['bg-kp-o', '实训预约'], ['bg-kp-b', '证书确认']],
+      f: ['选修课还差哪几类？', '技能证书清单怎么确认？', '实训工位什么时候预约？']
+    },
+    '为什么变频调速时要保持 V/f 恒定？': {
+      a: [[20, 600, '一、 因为磁通与 V/f 成正比'],
+        [16, 400, '异步电动机定子每相感应电动势 E ≈ 4.44 f N Φ，忽略定子阻抗压降时 U ≈ E，于是磁通 Φ ≈ U / (4.44 f N)。只降频率不降电压，Φ 会随 f 下降而增大，磁路进入饱和，励磁电流急剧上升、电机发热。'],
+        [18, 600, '1. 恒定的意义'],
+        [16, 400, '保持 V/f 恒定就是保持磁通恒定，从而在基频以下维持额定转矩能力，这就是“恒转矩调速”。低频段还需做转矩提升（补偿定子电阻压降），否则带载能力下降。'],
+        [16, 400, '实训验证：在实训台把频率从 50 Hz 降到 30 Hz，同时按比例把电压从 380 V 降到 228 V，观察电流基本不变；若只降频率，电流会明显上升。']],
+      k: [['bg-kp-g', '磁通公式'], ['bg-kp-y', '磁路饱和'], ['bg-kp-o', '转矩提升'], ['bg-kp-b', '恒转矩调速']],
+      f: ['低频时转矩提升怎么设？', 'V/f 曲线有几种可选形状？', '磁路饱和会烧电机吗？']
+    },
+    '矢量控制与 V/f 控制有什么区别？': {
+      a: [[20, 600, '一、 控制对象不同：标量与解耦'],
+        [16, 400, 'V/f 控制只调节电压与频率的比值，属标量控制，不观测转子磁通位置，动态响应慢、低速转矩弱，但结构简单、无需电机参数辨识，适合风机水泵与实训台演示。'],
+        [16, 400, '矢量控制通过坐标变换把定子电流分解为励磁分量与转矩分量并分别闭环，等效于直流电机的解耦控制，低速可输出额定转矩、动态响应快，但需要编码器或无速度传感器辨识，参数调试更复杂。'],
+        [18, 600, '1. 怎么选'],
+        [16, 400, '对调速精度与动态响应要求高的场合（伺服定位、张力控制）选矢量；对成本与可靠性敏感、负载平稳的场合选 V/f。本专业实训台的变频器两种模式都可切换，建议各做一遍对比记录。']],
+      k: [['bg-kp-g', '坐标变换'], ['bg-kp-y', '励磁与转矩解耦'], ['bg-kp-o', '低速转矩'], ['bg-kp-b', '参数辨识']],
+      f: ['无速度传感器矢量怎么实现？', '两种模式的参数怎么切换？', '矢量控制需要哪些铭牌数据？']
+    },
+    '变频器的加减速时间应该如何设定？': {
+      a: [[20, 600, '一、 按负载惯量与工艺要求两头夹'],
+        [16, 400, '加速时间过短，输出频率上升快于转子转速，转差增大、电流冲击甚至过流跳闸；减速时间过短，电机进入再生发电状态，直流母线电压泵升，触发过压保护。'],
+        [18, 600, '1. 设定步骤'],
+        [16, 400, '先按负载惯量估算：风机水泵类惯量大，加速取 20～60 s；输送带、实训台小惯量负载取 3～10 s。再空载试运行，观察加速电流不超过额定 1.5 倍、减速母线电压不超限，逐步缩短到工艺允许的最小值。'],
+        [16, 400, '若减速必须很快，需加装制动电阻或制动单元消耗再生能量；实训台已配制动电阻，减速时间可压到 2 s 以内。']],
+      k: [['bg-kp-g', '负载惯量'], ['bg-kp-y', '过流与过压'], ['bg-kp-o', '再生制动'], ['bg-kp-b', '制动电阻']],
+      f: ['母线电压泵升怎么判断？', '制动电阻阻值怎么选？', '加减速用直线还是 S 形曲线？']
+    },
+    /* 未收录问题的兜底：说清边界并给出可执行的下一步，不编造数值 */
+    _: {
+      a: [[20, 600, '一、 我先把问题拆成可执行的部分'],
+        [16, 400, '这个问题超出当前知识库的收录范围。我可以基于工业过程自动化技术专业的培养方案、课程资源与你的学情数据给出方向性建议；涉及具体数值与政策条款，请以教务系统和任课教师的口径为准。'],
+        [18, 600, '1. 建议的下一步'],
+        [16, 400, '把问题补充得更具体一些（课程名、实验次数、周次或岗位名），或直接点下方一条引申问题；也可以上传实训报告，我按评分点逐条批阅。']],
+      k: [['bg-kp-g', '问题拆解'], ['bg-kp-y', '知识库范围'], ['bg-kp-o', '学情数据'], ['bg-kp-b', '报告批阅']],
+      f: ['本课程有哪些未完成的任务？', '离毕业还差什么？', '帮我排一下本周学习方案？']
+    }
+  };
+
+  /* 文本实测探针：与活写同一字体栈（系统字体，无异步加载），量自然宽或指定宽下的行数。
+     lh 缺省取整（Figma 行盒按整像素推进：16→26 / 18→29 / 20→32），显式行高（气泡/问候 32）由调用方传入 */
+  var cvP = null;
+  function cvLH(s) { return Math.round(s * 8 / 5); }
+  /* 墨迹校准：Chrome half-leading 使字形墨迹比 Figma 低 2px(16) / 1px(18) / 0(20)，逐段补回 */
+  function cvNY(s) { return s >= 20 ? 0 : s >= 18 ? -1 : -2; }
+  function cvM(txt, s, w, ping, width, lh) {
+    if (!cvP) cvP = mk('div', 'dt', 'position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none;text-spacing-trim:space-all', document.body);
+    var L = lh || cvLH(s);
+    cvP.style.font = w + ' ' + s + 'px/' + L + 'px ' + (ping ? 'var(--d-ping)' : 'var(--d-sans)');
+    cvP.style.width = width == null ? 'auto' : width + 'px';
+    cvP.style.whiteSpace = width == null ? 'nowrap' : 'normal';
+    cvP.textContent = txt;
+    var r = cvP.getBoundingClientRect();
+    return { w: r.width, lines: width == null ? 1 : Math.max(1, Math.round(r.height / L)) };
+  }
+  /* 稿面文案里夹了排版空格（如「我想换方 向」），进气泡前按中文邻接规则清掉 */
+  function cvClean(q) { return String(q || '').replace(/([\u4e00-\u9fa5])\s+([\u4e00-\u9fa5])/g, '$1$2'); }
+
+  /* 把一问一答摊成落点表：稿面问题全部取 Figma 定值，其余按同一 gap 链推算 */
+  function convData(q) {
+    var canon = q === CV_CANON, qa = canon ? null : (CV_QA[q] || CV_QA._), D = { q: q, canon: canon };
+    if (canon) {
+      D.bub = { x: 378, w: 440, h: 52, tw: 400 };
+      D.ans = CV_ANS; D.ansH = 447;
+      D.kp = CV_KP; D.kpRows = 1;
+      D.fq = CV_Q; D.fqW = 325;
+    } else {
+      /* 气泡 HUG（pad 20/20/10/10），右缘钉 818 = 头像 834 − gap16；超长则限宽 578 折行 */
+      var bm = cvM(q, 16, 400, true, null, 32), bw = Math.min(bm.w, 578), bl = 1;
+      if (bm.w > 578) bl = cvM(q, 16, 400, true, 578, 32).lines;
+      D.bub = { x: 818 - (bw + 40), w: bw + 40, h: bl * 32 + 20, tw: bw };
+      /* 正文：段首行盒顶逐段累加（行高取整像素，段间 paragraphSpacing 8） */
+      var y = 0, rows = [];
+      qa.a.forEach(function (p, i) {
+        rows.push([y, p[0], p[1], p[2]]);
+        y += cvM(p[2], p[0], p[1], true, 876).lines * cvLH(p[0]) + (i < qa.a.length - 1 ? 8 : 0);
+      });
+      D.ans = rows; D.ansH = y;
+      /* 知识点 chip：宽 = 文本 + 54（pad16×2 + icon16 + gap6），行内 gap12，超 856 换行 */
+      var x = 20, row = 0, kp = [];
+      qa.k.forEach(function (k) {
+        var w = Math.ceil(cvM(k[1], 14, 400, false, null).w) + 54;
+        if (x + w > 856) { x = 20; row++; }
+        kp.push([x, w, k[0], k[1], row]); x += w + 12;
+      });
+      D.kp = kp; D.kpRows = row + 1;
+      /* 引申问题：宽 = 文本 + 66（pad20×2 + gap10 + 箭头16），箭头落在文本右缘 +10 */
+      var fq = [], mw = 0;
+      qa.f.forEach(function (t, i) {
+        var tw = Math.ceil(cvM(t, 16, 400, true, null).w), w = tw + 66;
+        mw = Math.max(mw, w); fq.push([i * 60, w, tw + 30, t]);
+      });
+      D.fq = fq; D.fqW = mw;
+    }
+    D.greetH = cvM(CV_GREET, 16, 400, true, 876, 32).lines * 32;
+    D.rowH = Math.max(D.bub.h, 42);
+    D.cardH = 369 + (D.kpRows - 1) * 54;
+    return D;
+  }
+
+  function buildConv(S, ask) {
+    var D = convData(cvClean(ask) || CV_CANON);
+    /* 垂直链（对话区 gap22 / 正文块 gap30 / ul gap20）：greeting → 回答行 → 正文 → 来源 28 → 白卡 → 引申 168；
+       输入框距对话区底 40，容器上下 pad 48 → 容器高 = 输入框顶 + 160 + 48 */
+    var rowY = D.greetH + 22;
+    var ansY = rowY + D.rowH + 22;
+    var srcY = ansY + D.ansH + 30;
+    var cardY = srcY + 48;
+    var fqY = cardY + D.cardH + 20;
+    var colH = fqY + 168;
+    var inY = 48 + colH + 40;
+    var boxH = inY + 208;
+    /* 稿面容器顶 87（页坐标）= scroll 12 + body margin-top 75；底留 16 → 页高 = 容器高 + 115（稿面 1653） */
+    S.body.style.margin = '75px 24px 16px';
+    var C = box('d2d-cv', 0, 0, 1616, boxH, S.body);
+
+    /* ---- 左侧对话菜单 58:6948 ---- */
+    var M = box('d2d-cv-menu', 0, 0, 280, boxH, C);
+    var nw = box('d2d-cv-new', 16, 16, 213, 42, M);
+    nw.setAttribute('data-act', 'cvnew');
+    img('cv-new18', 15, 12, 18, 18, nw);
+    T('新对话', { x: 43, y: 11, s: 14, lh: 19.6, w: 500, col: '#8C6200' }, nw);
+    var cp = box('d2d-cv-hz', 244, 27, 20, 20, M);
+    cp.setAttribute('data-act', 'cvcollapse');
+    img('cv-collapse20', 0, 0, 20, 20, cp);
+    [['AI实践', 64, 'cv-practice18', 'cvpractice'], ['AI应用', 106, 'cv-aiapp18', 'cvaiapp']].forEach(function (f) {
+      var b = box('d2d-cv-fn', 16, f[1], 248, 42, M);
+      b.setAttribute('data-act', f[3]); b.setAttribute('data-name', f[0]);
+      img(f[2], 14, 12, 18, 18, b);
+      T(f[0], { x: 42, y: 11, s: 14, lh: 19.6, w: 500, col: '#1C1B26' }, b);
+    });
+    box('d2d-cv-rule', 6, 158, 268, 1, M);
+    CV_HIST.forEach(function (g, gi) {
+      T(g[0], { x: 16, y: g[1], s: 13, lh: 18.2, w: 400, f: 'p', col: '#7F7E8C' }, M);
+      g[2].forEach(function (h, hi) {
+        /* 当前对话 = 本次发送的问题（稿面即 canonical 那一问） */
+        var txt = (gi === 0 && hi === 0) ? D.q : h[1];
+        var it = box('d2d-cv-hist', 6, h[0], 268, 42, M);
+        it.setAttribute('data-act', 'cvhist'); it.setAttribute('data-name', txt); it.setAttribute('data-q', txt);
+        img('cv-msg16', 10, 13, 16, 16, it);
+        T(txt, { x: 34, y: 11, s: 14, lh: 19.6, w: 400, wd: 224, col: '#1C1B26', clip: 1 }, it);
+      });
+    });
+
+    /* ---- 对话区 55:5912 ---- */
+    var CV = box('d2d-cv-col', 510, 48, 876, colH, C);
+    T(CV_GREET, { x: 0, y: 0, s: 16, lh: 32, w: 400, f: 'p', col: '#1C1B26', wd: 876, k: 'wrap' }, CV);
+    var bub = box('d2d-cv-bub', D.bub.x, rowY, D.bub.w, D.bub.h, CV);
+    T(D.q, { x: 20, y: 10, s: 16, lh: 32, w: 400, f: 'p', col: '#1C1B26', wd: D.bub.tw, k: 'wrap' }, bub);
+    img('cv-avatar42', 834, rowY, 42, 42, CV);
+    var ans = box('', 0, ansY, 876, D.ansH, CV);
+    ans.id = 'd2dCvAns';
+    D.ans.forEach(function (p) {
+      T(p[3], { x: 0, y: p[0], s: p[1], lh: cvLH(p[1]), w: p[2], f: 'p', col: '#1C1B26', wd: 876, k: 'wrap', ny: cvNY(p[1]) }, ans);
+    });
+    /* 来源行 55:5920：链接 icon + 双色 runs + 右侧六热区（首个带 #F2F2F7 底） */
+    var src = box('', 0, srcY, 876, 28, CV);
+    img('cv-link18', 0, 5, 18, 18, src);
+    T('', { x: 28, y: 0, s: 14, lh: 28, w: 400, f: 'p', wd: 125,
+      runs: [['问答来源：', '#1C1B26'], ['AI知识库', '#009A44']] }, src);
+    CV_ACTS.forEach(function (a, i) {
+      var hz = box('d2d-cv-hz' + (i === 0 ? ' lit' : ''), 702 + i * 30, 2, 24, 24, src);
+      hz.setAttribute('data-act', a[1]); hz.setAttribute('data-name', a[2]);
+      img(a[0], 4, 4, 16, 16, hz);
+    });
+    /* 相关推荐资源白卡 55:5937（876×369 r20，白 .8；知识点换行时按行高 54 递增） */
+    var card = box('d2d-cv-card', 0, cardY, 876, D.cardH, CV);
+    img('cv-star24', 20, 23, 24, 24, card);
+    T('相关推荐资源', { x: 50, y: 25.5, s: 16, lh: 19.2, w: 700, ls: .16, col: '#1C1B26' }, card);
+    var ex = box('d2d-cv-exit', 826, 20, 30, 30, card);
+    ex.setAttribute('data-act', 'cvexit');
+    img('cv-exitfull16', 7, 7, 16, 16, ex);
+    img('cv-caret10', 20, 78.5, 10, 10, card);
+    T('学习资源（16个）', { x: 36, y: 74, s: 16, lh: 19.2, w: 500, ls: .16, col: '#1C1B26' }, card);
+    CV_RES.forEach(function (r, ri) {
+      var cv = box('d2d-cv-cover', r[0], 107, 192, 108, card);
+      cv.setAttribute('data-act', 'cvres'); cv.setAttribute('data-name', r[2]);
+      img(r[1], 0, 0, 192, 108, cv);
+      /* 封面标题墨迹逐条实测：第 2 条（含 .mp4 拉丁尾）参照落在半档，保留零位移 ±0.5；其余补 1px */
+      T(r[2], { x: r[0], y: 230, s: 14, lh: 19.6, w: 400, f: 'p', col: '#131B26', wd: 192, al: 'center', ny: ri === 1 ? 0 : 1 }, card);
+    });
+    img('cv-caret10', 20, 278.5, 10, 10, card);
+    T('知识点', { x: 36, y: 274, s: 16, lh: 19.2, w: 500, ls: .16, col: '#1C1B26' }, card);
+    D.kp.forEach(function (k) {
+      var c = box('d2d-cv-kp ' + k[2], k[0], 307 + (k[4] || 0) * 54, k[1], 42, card);
+      c.setAttribute('data-act', 'cvkp'); c.setAttribute('data-name', k[3]);
+      img('cv-bulb16', 16, 13, 16, 16, c);
+      T(k[3], { flow: 1, s: 14, lh: 23.1, w: 400, col: '#494759' }, c);
+    });
+    /* 引申问题 55:6115：三条可点，点了填入输入框并点亮发送键 */
+    var fq = box('', 0, fqY, D.fqW, 168, CV);
+    D.fq.forEach(function (q) {
+      var c = box('d2d-cv-q', 0, q[0], q[1], 48, fq);
+      c.setAttribute('data-act', 'cvq'); c.setAttribute('data-q', q[3]);
+      T(q[3], { x: 20, y: 8, s: 16, lh: 32, w: 400, f: 'p', col: '#1C1B26' }, c);
+      img('cv-arrow16', q[2], 16, 16, 16, c);
+    });
+
+    /* ---- 输入框 57:6280（底栏白并入同一 r20 容器） ---- */
+    var inp = box('d2d-cv-in', 510, inY, 876, 160, C);
+    var ph = T('今天需要小鹭帮你做什么？输入 / 调用更多技能',
+      { x: 20, y: 18, s: 16, lh: 25.6, w: 400, col: '#7F7E8C' }, inp);
+    ph.id = 'd2dConvPh';
+    ph.setAttribute('data-ph', ph.textContent);
+    box('d2d-cv-bar', 0, 104, 876, 56, inp);
+    CV_TB.forEach(function (t) {
+      var b = box('d2d-tbtn', t[0], 108, t[1], 32, inp);
+      b.setAttribute('data-act', 'tool'); b.setAttribute('data-name', t[4]);
+      img(t[2], 0, 0, t[3], t[3], b);
+      T(t[4], { flow: 1, s: 14, lh: 19.6, w: 400, f: 'p', col: '#494759' }, b);
+    });
+    var at = box('d2d-ib', 736, 110, 28, 28, inp);
+    at.setAttribute('data-act', 'cvattach');
+    img('cv-image20', 4, 4, 20, 20, at);
+    var dc = box('d2d-ib', 776, 110, 28, 28, inp);
+    dc.setAttribute('data-act', 'cvdoc');
+    img('cv-doc20', 4, 4, 20, 20, dc);
+    var sd = box('d2d-send', 824, 108, 32, 32, inp, 'border-radius:42px');
+    sd.setAttribute('data-act', 'send');
+    img('send16', 8, 8, 16, 16, sd);
+    if (CAP) setH(boxH + 115);
+  }
+
+  /* ============================================================
      成长档案 34:3602 — 左卡 34:3713 / 中列 34:3817 / 右列 34:4068
      全部坐标取自 _d2d/full-arch-left|col1|col2.txt，渐变取自 fills_css.py 现算
      ============================================================ */
+  /* 第 4 列 = 右列目标卡下标（v17 六卡走 flex 自动布局，落点运行时取 offsetTop，不再写死像素） */
   var ANAV = [
-    ['能力画像', '6 维', 32, 0], ['成长记录', '2', 19, 1763.3], ['学分毕业', '148', 31, 0],
-    ['绿色素养', '3', 19, 1085.1], ['证书实践', '5', 19, 679], ['资源足迹', '2', 19, 1417.2]
+    ['能力画像', '6 维', 32, 0], ['成长记录', '2', 19, 5], ['学分毕业', '148', 31, 0],
+    ['绿色素养', '3', 19, 3], ['证书实践', '5', 19, 2], ['资源足迹', '2', 19, 4]
   ];
   /* 图标白/暗切换：只有 arch-nav1-on 是白色切图，arch-nav2..6 是暗绿切图。
      缺的那一态用同一张切图做 mask + 目标色填充，几何与描边宽度零损伤。
@@ -1046,80 +1451,83 @@
       ? { x: lx, y: y, s: 10, lh: 16, w: 700, ls: 1, col: '#93A198' }
       : { x: lx, y: y, s: 12, lh: 14.4, w: 400, c: 'lab' }, par);
   }
-  function aGridSmall(par, x, y, A, B) {
-    aHead(par, x, y, 'arch-stats11', 11, '优势指标', x + 16, true);
-    aHead(par, x + 191, y, 'arch-info11', 11, '待提升指标', x + 207, true);
-    var cx = x;
-    A.forEach(function (c) { aChip(par, cx, y + 22, c[0], 26, 7, 'g', c[1], false); cx += c[0] + 8; });
-    cx = x + 191;
-    B.forEach(function (c) { aChip(par, cx, y + 22, c[0], 26, 7, 'y', c[1], false); cx += c[0] + 8; });
+  /* ---------- v17 统一维度卡（34:4069 / 4163 / 4253 / 4342 / 4431 / 4522 共用同一模板） ----------
+     六卡全部走 Figma 自动布局：卡 column → head(pad18) + body(pad 0 18 18 / gap16)
+     body = score(pad 8 20 / gap40) + ind(pad 0 10 / gap20) + AI(78)，卡间 gap16
+     行高按稿面取整：18×1.3→23 / 12×1.4→17 / 12×1.2→14 / 11×1.4→15 / 12×1.6→19 / 12×1.5→18
+     由此六卡高 317/317/319/321/319/319，列总高 1992（与稿面逐像素吻合）
+     残留差异全是数据级：分数档 30/36 与 34/34、指标标题 14 与 16（gap 4 与 5）、
+     卡4 排名行固定 19 顶对齐、卡1/2 指标左列 hug、卡2/3 金条纯色 —— 按 1:1 忠实保留 */
+  var ATONE2 = { g: ['#E6EFE4', '#C8DCC6', '#005525'], y: ['#F6EEDA', '#E4D3A8', '#8C6200'] };
+  function fx(css, par, cls) { return mk('div', cls || '', 'position:relative;display:flex;' + css, par); }
+  function fimg(name, w, h, par, extra) {
+    return img(name, 0, 0, w, h, par, '', 'position:relative;flex:0 0 auto;' + (extra || ''));
   }
-  /* 浅色 AI 块（34:4311 / 4400 / 4489 / 4595）：--a 为该节点实测填充角向 */
-  function aAIB(par, x, y, w, h, ang, txt, tw, capY) {
-    var b = box('d2d-aib', x, y, w, h, par, '--a:' + ang + 'deg');
-    var cp = box('d2d-aibc', 13.1, capY, 55, 19, b);
-    T('小鹭分析', { x: 6.9, y: 1.9, s: 9.5, lh: 15.2, w: 400, ls: .95, col: '#2F6F7E' }, cp);
-    T(txt, { x: 13, y: 39.1, s: 11.5, lh: 19.55, w: 400, col: '#22312B', wd: tw, k: 'wrap' }, b);
-    return b;
+  /* 指标 chip：INSIDE 描边参与 hug → 宽 1+10+文本+10+1，高 1+4+15+4+1=25
+     宽度取稿面实测（该字体 CJK advance≈10.9，浏览器 hug 会漂 1px，故显式给值） */
+  function aChipU(par, w, tone, txt) {
+    var t = ATONE2[tone];
+    var c = fx('flex:0 0 auto;align-items:center;width:' + w + 'px;height:25px;padding:0 10px;' +
+      'border:1px solid ' + t[1] + ';border-radius:8px;background:' + t[0], par);
+    T(txt, { flow: 1, s: 11, lh: 15, w: 400, col: t[2], fl: 'flex:0 0 auto' }, c);
+    return c;
   }
-  function aFoot(par, x, iy, txt, tw) {
-    img('arch-foot11', x, iy, 11, 11, par);
-    T(txt, { x: x + 17, y: iy - 2.5, s: 9.5, lh: 15.2, w: 400, col: '#93A198', wd: tw }, par);
-  }
-  /* A 家族卡头（34:4145）：金条 + 标题 + 权重胶囊 + 右上详情凹角 */
-  function aHeadA(par, title, weight, grad) {
-    box('', 24, 21.5, 4, 16, par, 'border-radius:20px;' + (grad
+  function aCardU(par, o) {
+    var k = mk('div', 'bg-g99 sk-e5', 'position:relative;display:flex;flex-direction:column;width:400px;' +
+      'border-radius:20px;overflow:hidden', par);
+    /* 卡头 34:4145：pad18，内层 row gap12（标题组 gap4 + 权重胶囊），右上详情凹角绝对定位 x263 */
+    var hd = fx('align-items:center;padding:18px', k);
+    var hr = fx('flex:1 1 auto;min-width:0;align-items:center;gap:12px', hd);
+    var tg = fx('flex:0 0 auto;align-items:center;gap:4px', hr);
+    var ic = mk('div', '', 'position:relative;flex:0 0 auto;width:16px;height:16px', tg);
+    box('', 6, 0, 4, 16, ic, 'border-radius:20px;' + (o.grad
       ? 'background-color:#FFB300;background-image:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.1))'
       : 'background:#EBA500'));
-    T(title, { x: 38, y: 18, s: 18, lh: 23.4, w: 700, c: 'dk', wd: 133 }, par);
-    var wc = box('bg-chip', 183, 19, 58, 21, par, 'border-radius:16px');
-    img('arch-weight10', 6, 5.5, 10, 10, wc);
-    T('权重 ' + weight, { x: 18, y: 4, s: 10, lh: 13, w: 400, c: 'gold', wd: 34, al: 'center' }, wc);
-    img('arch-corner-a', 263, 0, 50, 20, par);
-    var det = box('d2d-adet', 313, 0, 87, 41, par);
-    det.setAttribute('data-act', 'adet'); det.setAttribute('data-name', title);
-    T('详情', { x: 24, y: 12, s: 13, lh: 16.9, w: 400, ls: .26, c: 'more', wd: 26, al: 'center' }, det);
-    img('arch-arrow11', 52, 15, 11, 11, det);
-    img('arch-corner-b', 378, 41, 22, 22, par);
-  }
-  function aScoreA(par, num, rows) {
-    T(num, { x: 38, y: 70.5, s: 30, lh: 36, w: 700, f: 's', col: '#0C1F1A' }, par);
-    T('分', { x: 78, y: 87.5, s: 12, lh: 19.2, w: 400, col: '#93A198' }, par);
-    T('百分制得分', { x: 38, y: 116.5, s: 12, lh: 14.4, w: 400, c: 'lab' }, par);
-    rows.forEach(function (r, i) {
-      var y = 67 + i * 25;
-      img(r[0], 178, y + r[1], 16, 16, par);
-      T(r[2], { x: 200, y: y, s: 12, lh: 16.8, w: 400, col: r[5] }, par);
-      T(r[3], { x: 362 - r[4], y: y, s: 12, lh: 16.8, w: 700, col: r[5], wd: r[4], al: 'right' }, par);
-    });
-  }
-  /* B 家族卡（34:4342 / 4431 / 4522）：ox=1 时内容整体右移/下移 1px（卡6 内卡 x=0 而 body x=1） */
-  function aCardB(par, y, o) {
-    var ox = o.ox || 0, dy = 1.2 - ox * .2;
-    var k = box(o.cls, 0, y, 400, o.h, par, 'border-radius:' + o.r + 'px;overflow:hidden;' + (o.extra || ''));
-    box('d2d-ahead', 1, dy, 398, 39, k);
-    box('', 1, dy, 4, 38, k, 'background:#2F6F7E');
-    img(o.icon, 15, dy + 12, 14, 14, k);
-    T(o.title, { x: 37, y: dy + 9, s: 12.5, lh: 20, w: 700, col: '#22312B' }, k);
-    var wc = box('', 138, dy + 9, 51, 20, k, 'border-radius:99px;background:#FFFDF6;box-shadow:inset 0 0 0 1px #E3DDCB');
-    T('权重 ' + o.weight, { x: 9, y: 2, s: 9.5, lh: 15.2, w: 400, col: '#93A198', wd: 33 }, wc);
-    var det = box('d2d-adet2', 349, dy + 11.5, 36, 15, k);
+    T(o.title, { flow: 1, s: 18, lh: 23, w: 700, c: 'dk', fl: 'flex:0 0 auto' }, tg);
+    var wc = fx('flex:0 0 auto;align-items:center;gap:2px;padding:4px 6px;border-radius:16px;background:#FAF4E6', hr);
+    fimg('arch-weight10', 10, 10, wc);
+    T('权重 ' + o.weight, { flow: 1, s: 10, lh: 13, w: 400, c: 'gold', al: 'center', fl: 'flex:0 0 auto' }, wc);
+    var nt = mk('div', '', 'position:absolute;left:263px;top:0;display:flex;flex-direction:column;align-items:flex-end', hd);
+    var nr = fx('align-items:flex-start', nt);
+    fimg('arch-corner-a', 50, 20, nr);
+    var det = fx('justify-content:center;align-items:center;gap:2px;padding:12px 24px;' +
+      'border-radius:0 0 0 24px;background:#F5EED8;cursor:pointer', nr, 'd2d-adet');
     det.setAttribute('data-act', 'adet'); det.setAttribute('data-name', o.title);
-    T('详情', { x: 0, y: 0, s: 10.5, lh: 14.7, w: 400, col: '#2F6F7E', wd: 21, al: 'center' }, det);
-    img('arch-arrow11t', 25, 2, 11, 11, det);
-    T(o.num, { x: 14 + ox, y: 57.2 + ox, s: 34, lh: 34, w: 700, f: 's', col: '#0C1F1A' }, k);
-    T('分', { x: 57.7 + ox, y: 75.3 + ox, s: 12, lh: 19.2, w: 400, col: '#5F6F66' }, k);
-    T('百分制得分', { x: 14 + ox, y: 101.6 + ox, s: 9, lh: 14.4, w: 400, col: '#93A198' }, k);
-    o.rows.forEach(function (r, i) {
-      var ry = 58.5 + ox + i * 25;
-      img(r[0], 134 + ox, ry, 12, 12, k);
-      T(r[1], { x: 152 + ox, y: ry - 2.5, s: 10.5, lh: 16.8, w: 400, col: r[4] }, k);
-      T(r[2], { x: r[3], y: ry - 4, s: 12, lh: 19.2, w: 400, f: 's', col: r[4] }, k);
+    T('详情', { flow: 1, s: 13, lh: 17, w: 400, ls: .26, c: 'more', al: 'center', fl: 'flex:0 0 auto' }, det);
+    fimg('arch-arrow11', 11, 11, det);
+    fimg('arch-corner-b', 22, 22, nt);
+    /* 卡体 34:4071 */
+    var bd = fx('flex-direction:column;gap:16px;padding:0 18px 18px', k);
+    /* 分数区 34:4072：左列 hug（大分数行 + 百分制得分），右列 fill 三行对比 */
+    var sc = fx('align-items:center;gap:40px;padding:8px 20px;border-radius:16px', bd);
+    var sl = fx('flex:0 0 auto;flex-direction:column;gap:10px;padding:0 40px 0 0', sc);
+    var sn = fx('align-items:flex-end;gap:4px', sl);
+    T(o.num, { flow: 1, s: o.ns, lh: o.nlh, w: 700, f: 's', col: '#0C1F1A', fl: 'flex:0 0 auto' }, sn);
+    T('分', { flow: 1, s: 12, lh: 19, w: 400, col: '#93A198', fl: 'flex:0 0 auto' }, sn);
+    T('百分制得分', { flow: 1, s: 12, lh: 14, w: 400, c: 'lab', wd: 60, fl: 'flex:0 0 auto' }, sl);
+    var sr = fx('flex:1 1 auto;min-width:0;flex-direction:column;gap:8px', sc);
+    o.rows.forEach(function (r) {
+      var rw = fx('align-items:' + (r[4] ? 'flex-start;height:19px' : 'center') + ';gap:6px', sr);
+      fimg(r[0], 16, 16, rw);
+      T(r[1], { flow: 1, s: 12, lh: 17, w: 400, col: r[3], fl: 'flex:1 1 auto;min-width:0' }, rw);
+      T(r[2], { flow: 1, s: 12, lh: 17, w: 700, col: r[3], al: 'right', fl: 'flex:0 0 auto' }, rw);
     });
-    T(o.rank, { x: 134 + ox, y: 105 + ox, s: 9.5, lh: 15.2, w: 400, col: '#93A198', wd: o.rankW }, k);
-    aGridSmall(k, 15 + ox, 131 + ox, o.A, o.B);
-    aAIB(k, 14 + ox, 189 + ox, o.aiW, o.aiH, o.ang, o.aiTxt, o.aiTw, 14 + ox * .2);
-    aFoot(k, 14 + ox, 189 + ox + o.aiH + 11, o.foot, o.footW);
+    /* 指标区 34:4105：优势 / 待提升两列，标题 + chips */
+    var ind = fx('align-items:center;gap:20px;padding:0 10px', bd);
+    [[o.A, 'arch-stats14', '优势指标', o.hug], [o.B, 'arch-info14', '待提升指标', false]].forEach(function (c) {
+      var col = fx('flex-direction:column;gap:8px;' + (c[3] ? 'flex:0 0 auto' : 'flex:1 1 0;min-width:0'), ind);
+      var hg = fx('flex:0 0 auto;align-items:center;gap:' + o.hg + 'px;height:' + o.hh + 'px', col);
+      fimg(c[1], 14, 14, hg);
+      T(c[2], { flow: 1, s: 12, lh: 14, w: 400, c: 'lab', fl: 'flex:0 0 auto' }, hg);
+      var cr = fx('align-items:stretch;gap:8px', col);
+      c[0].forEach(function (ch) { aChipU(cr, ch[0], ch[1], ch[2]); });
+    });
+    /* 小鹭分析 50:6112：161° 绿→金渐变 + 135° 描边环 + 竖排绿帽（28×76，INSIDE 描边内缩 1） */
+    var ai = mk('div', 'd2d-ai', 'position:relative;flex:0 0 auto;height:78px;border-radius:12px;' +
+      '--fa:161deg;--sa:135deg;--fs:100%', bd);
+    var cp = box('bg-status', 1, 1, 28, 76, ai);
+    T('小\n鹭\n分\n析', { x: 8, y: 10, s: 12, lh: 14, w: 700, col: '#FAF5E7', wd: 12, al: 'center', k: 'pre' }, cp);
+    T(o.ai, { x: 41, y: 21, s: 12, lh: 18, w: 400, c: 'abody', wd: 310, k: 'wrap' }, ai);
     return k;
   }
 
@@ -1233,84 +1641,55 @@
     T('综合成长分 54，高于班级平均 53、低于专业平均 59（演示口径）。绿色素养与成长记录是你现在的长板；资源使用和证书技能还没起来。先补「资源使用」里最具体的一件事，分数会动得最快。',
       { x: 13, y: 50, s: 12, lh: 18, w: 400, c: 'abody', wd: 854, k: 'wrap' }, ab);
 
-    /* ---- 右列 34:4068（400 宽，内容 2072.3，列内独立滚动） ---- */
+    /* ---- 右列 34:4068（400 宽，六卡统一模板，内容 1992，列内独立滚动） ---- */
     var C2 = mk('div', 'd2d-acol2', 'left:960px;top:20px;width:400px;height:' + (LH - 40) + 'px', R);
-    var W2 = mk('div', '', 'position:relative;width:400px;height:2072.3px', C2);
-    var k1 = box('bg-g99 sk-e5', 0, 0, 400, 329, W2, 'border-radius:20px;overflow:hidden');
-    aHeadA(k1, '维度1 · 课程学习', 30, true);
-    aScoreA(k1, '71', [
-      ['arch-list16', .5, '班级排名', '16 / 42', 41, '#166349'],
-      ['arch-rise16', .5, '优于班级平均 68', '+3', 14, '#166349'],
-      ['arch-warn16', .5, '低于专业平均 74', '-3', 13, '#A8402F']]);
-    aHead(k1, 28, 158, 'arch-stats14', 14, '优势指标', 46, false);
-    aChip(k1, 28, 180, 77, 25, 8, 'g', '课堂出勤稳', true);
-    aChip(k1, 113, 180, 87, 25, 8, 'g', '制图预习在做', true);
-    aHead(k1, 220, 158, 'arch-info14', 14, '待提升指标', 238, false);
-    aChip(k1, 220, 180, 142, 25, 8, 'y', '实验报告读数与单位规范', true);
-    var a1 = box('d2d-ai', 18, 221, 364, 90, k1, 'border-radius:12px;--fa:175.1745deg;--sa:166.1120deg');
-    var cp1 = box('bg-status', 13, 13, 63, 20, a1, 'border-radius:5px');
-    img('arch-rec12', 5, 4, 12, 12, cp1);
-    T('小鹭分析', { x: 18, y: 4, s: 10, lh: 12, w: 700, col: '#FAF5E7', wd: 40, al: 'center' }, cp1);
-    img('arch-lock12', 167, 17, 12, 12, a1);
-    T('GPA 3.42 · 已修 6 学分 · 在修 11 学分', { x: 185, y: 17, s: 10, lh: 12, w: 400, c: 'lab' }, a1);
-    T('GPA 高于班级均值，但「实验报告读数与单位规范」正确率只有 51%，先把这一项补上最划算。',
-      { x: 13, y: 41, s: 12, lh: 18, w: 400, c: 'tip', wd: 338, k: 'wrap' }, a1);
-
-    var k2 = box('bg-g99 sk-e5', 0, 345, 400, 318, W2, 'border-radius:20px;overflow:hidden');
-    aHeadA(k2, '维度2 · 证书技能', 15, false);
-    aScoreA(k2, '32', [
-      ['arch-warn16', .5, '低于班级平均 45', '-13', 20, '#A8402F'],
-      ['arch-warn16', .5, '低于专业平均 50', '-18', 20, '#A8402F'],
-      ['arch-list16', 0, '班级排名', '42 / 42', 41, '#166349']]);
-    aHead(k2, 28, 158, 'arch-stats14', 14, '优势指标', 46, false);
-    aChip(k2, 28, 180, 96, 26, 7, 'g', '证书意识已建立', false);
-    aHead(k2, 144, 158, 'arch-info14', 14, '待提升指标', 162, false);
-    aChip(k2, 144, 180, 96, 26, 7, 'y', '低压电工操作证', false);
-    aChip(k2, 248, 180, 107, 26, 7, 'y', '新能源汽车维修工', false);
-    var a2 = box('d2d-ai', 18, 222, 364, 78, k2, 'border-radius:12px;--fa:175.8154deg;--sa:167.9052deg');
-    var cp2 = box('bg-status', 1, 1, 28, 76, a2);
-    T('小\n鹭\n分\n析', { x: 8, y: 10, s: 12, lh: 14.4, w: 700, col: '#FAF5E7', wd: 12, al: 'center', k: 'pre' }, cp2);
-    T('证书都还没启动。低压电工操作证的报名通常在年初，先把时间问清楚，别等通知。',
-      { x: 41, y: 21, s: 12, lh: 18, w: 400, c: 'abody', wd: 310, k: 'wrap' }, a2);
-
-    var k3 = box('bg-g99 sk-e5', 0, 679, 400, 390.1, W2, 'border-radius:20px;overflow:hidden');
-    aHeadA(k3, '维度3 · 实践经历', 20, false);
-    aScoreA(k3, '45', [
-      ['arch-rise16', .5, '优于班级平均 40', '+5', 14, '#166349'],
-      ['arch-warn16', .5, '低于专业平均 48', '-3', 13, '#A8402F'],
-      ['arch-list16', 0, '班级排名', '42 / 42', 41, '#166349']]);
-    aGridSmall(k3, 15, 168, [[96, '检验记录进行中']], [[107, '检验岗位认识实习']]);
-    aAIB(k3, 18, 242, 364, 90.1, 156.7943, '有一次进行中的实践，把它做完并留下记录，比再报一个新活动更有用。', 344, 14);
-    aFoot(k3, 18, 359.1, '实践 2 项 · 进行中 1 项', 95);
-
-    aCardB(W2, 1085.1, {
-      cls: 'bg-g97 sk-e5', r: 24, h: 316.1, ox: 0, icon: 'arch-h4', title: '维度4 · 绿色素养', weight: 15, num: '71',
-      rows: [['arch-rise12', '优于班级平均 62', '+9', 370, '#166349'], ['arch-rise12', '优于专业平均 66', '+5', 370, '#166349']],
-      rank: '班级排名 7 / 42 · 演示', rankW: 93,
-      A: [[96, '用电与回收观察']], B: [[129, '废旧电池回收志愿行动']],
-      aiW: 372, aiH: 90.1, ang: 157.2420, aiTw: 344,
-      aiTxt: '绿色素养是湖职的育人特色，也是你现在的长板；把回收志愿行动报上，证据链就齐了。',
-      foot: '绿色行动 3 项 · 进行中 1 项 · 观察记录 1 条', footW: 179
-    });
-    aCardB(W2, 1417.2, {
-      cls: 'bg-g97 sk-e5', r: 24, h: 316.1, ox: 0, icon: 'arch-h5', title: '维度5 · 资源使用', weight: 10, num: '39',
-      rows: [['arch-warn12', '低于班级平均 50', '-11', 367, '#A8402F'], ['arch-warn12', '低于专业平均 55', '-16', 367, '#A8402F']],
-      rank: '班级排名 39 / 42 · 演示', rankW: 99,
-      A: [[107, '泛雅与图书馆已用']], B: [[99, 'AI 工具使用偏少']],
-      aiW: 372, aiH: 90.1, ang: 157.2420, aiTw: 344,
-      aiTxt: '资源点开得偏少。学伴推荐的补强包与图书都在资源中心，点一次就会记一次足迹。',
-      foot: '资源足迹 2 次 · 自己点开的入口', footW: 131
-    });
-    aCardB(W2, 1763.3, {
-      cls: '', r: 14, h: 295, ox: 1, icon: 'arch-h6', title: '维度6 · 成长记录', weight: 10, num: '44',
-      extra: 'background:#FFFDF6;box-shadow:inset 0 0 0 1px #E3DDCB,0 8px 24px rgba(12,31,26,.14),0 1px 2px rgba(12,31,26,.05);',
-      rows: [['arch-rise12', '优于班级平均 40', '+4', 371, '#166349'], ['arch-warn12', '低于专业平均 46', '-2', 374, '#A8402F']],
-      rank: '班级排名 15 / 42 · 演示', rankW: 99,
-      A: [[96, '记录习惯养成中']], B: [[85, '记录条数偏少']],
-      aiW: 370, aiH: 70.1, ang: 161.8331, aiTw: 345,
-      aiTxt: '记录还少。写下来才算数——一条具体的记录比十句「我学了」有用。',
-      foot: '成长记录 2 条 · 写下来才算数', footW: 122
-    });
+    var W2 = mk('div', '', 'position:relative;display:flex;flex-direction:column;gap:16px;width:400px', C2);
+    /* 逐卡数据全部取自 Figma 六节点；rows=[icon,标签,值,色,顶对齐19] chips=[宽,色调,文案] */
+    var AK = [
+      { title: '维度1 · 课程学习', weight: 30, grad: true, num: '71', ns: 30, nlh: 36, hh: 14, hg: 4, hug: true,
+        rows: [['arch-list16', '班级排名', '16 / 42', '#166349'],
+               ['arch-rise16', '优于班级平均 68', '+3', '#166349'],
+               ['arch-warn16', '低于专业平均 74', '-3', '#A8402F']],
+        A: [[77, 'g', '课堂出勤稳'], [87, 'g', '制图预习在做']],
+        B: [[142, 'y', '实验报告读数与单位规范']],
+        ai: 'GPA 高于班级均值，但「实验报告读数与单位规范」正确率只有 51%，先把这一项补上最划算。' },
+      { title: '维度2 · 证书技能', weight: 15, grad: false, num: '32', ns: 30, nlh: 36, hh: 14, hg: 4, hug: true,
+        rows: [['arch-warn16', '低于班级平均 45', '-13', '#A8402F'],
+               ['arch-warn16', '低于专业平均 50', '-18', '#A8402F'],
+               ['arch-list16', '班级排名', '42 / 42', '#166349']],
+        A: [[98, 'g', '证书意识已建立']],
+        B: [[98, 'y', '低压电工操作证'], [109, 'y', '新能源汽车维修工']],
+        ai: '证书都还没启动。低压电工操作证的报名通常在年初，先把时间问清楚，别等通知。' },
+      { title: '维度3 · 实践经历', weight: 20, grad: false, num: '45', ns: 30, nlh: 36, hh: 16, hg: 5, hug: false,
+        rows: [['arch-rise16', '优于班级平均 40', '+5', '#166349'],
+               ['arch-warn16', '低于专业平均 48', '-3', '#A8402F'],
+               ['arch-list16', '班级排名', '42 / 42', '#166349']],
+        A: [[98, 'g', '检验记录进行中']],
+        B: [[109, 'y', '检验岗位认识实习']],
+        ai: '有一次进行中的实践，把它做完并留下记录，比再报一个新活动更有用。' },
+      { title: '维度4 · 绿色素养', weight: 15, grad: true, num: '71', ns: 34, nlh: 34, hh: 16, hg: 5, hug: false,
+        rows: [['arch-rise16', '优于班级平均 62', '+9', '#166349'],
+               ['arch-rise16', '优于专业平均 66', '+5', '#166349'],
+               ['arch-list16', '班级排名', '7 / 42', '#166349', 1]],
+        A: [[98, 'g', '用电与回收观察']],
+        B: [[131, 'y', '废旧电池回收志愿行动']],
+        ai: '绿色素养是湖职的育人特色，也是你现在的长板；把回收志愿行动报上，证据链就齐了。' },
+      { title: '维度5 · 资源使用', weight: 10, grad: true, num: '39', ns: 34, nlh: 34, hh: 16, hg: 5, hug: false,
+        rows: [['arch-warn16', '低于班级平均 50', '-11', '#A8402F'],
+               ['arch-warn16', '低于专业平均 55', '-16', '#A8402F'],
+               ['arch-list16', '班级排名', '39 / 42', '#166349']],
+        A: [[109, 'g', '泛雅与图书馆已用']],
+        B: [[101, 'y', 'AI 工具使用偏少']],
+        ai: '资源点开得偏少。学伴推荐的补强包与图书都在资源中心，点一次就会记一次足迹。' },
+      { title: '维度6 · 成长记录', weight: 10, grad: true, num: '44', ns: 34, nlh: 34, hh: 16, hg: 5, hug: false,
+        rows: [['arch-rise16', '优于班级平均 40', '+4', '#166349'],
+               ['arch-warn16', '低于专业平均 46', '-2', '#A8402F'],
+               ['arch-list16', '班级排名', '15 / 42', '#166349']],
+        A: [[98, 'g', '记录习惯养成中']],
+        B: [[87, 'y', '记录条数偏少']],
+        ai: '记录还少。写下来才算数——一条具体的记录比十句「我学了」有用。' }
+    ];
+    AK.forEach(function (o) { aCardU(W2, o); });
 
     /* 列内滚动条（舞台语言）+ 视口自适应：左卡与内卡始终等于可视高，菜单永不滚动 */
     S.bars = [];
@@ -1331,7 +1710,7 @@
       if (a === 'anav') {
         ni = +t.getAttribute('data-i');
         navs.forEach(function (b, i) { paintAnav(b, i, i === ni); });
-        C2.scrollTop = ANAV[ni][3];
+        C2.scrollTop = W2.children[ANAV[ni][3]].offsetTop;
         toast('已切换：' + ANAV[ni][0]);
       } else if (a === 'aterm') {
         ti = (ti + 1) % TERMS.length;
@@ -1415,8 +1794,55 @@
           toast('先输入问题，或点一条快捷问题');
           return;
         }
-        moHeroGreet();
-        toast('小鹭正在思考…（演示）');
+        var ph = document.getElementById(page === 'conv' ? 'd2dConvPh' : page === 'chat' ? 'd2dStgPh' : 'd2dChatPh');
+        var ask = ph ? ph.textContent.trim() : '';
+        if (!ask || ask === (ph.getAttribute('data-ph') || '').trim()) {
+          toast('先输入问题，或点一条快捷问题');
+          return;
+        }
+        /* 发送 → 「问题已发送」对话态 55:5697，气泡与当前对话带走本次问题 */
+        render('conv', ask);
+      } else if (a === 'cvq') {
+        var cq = t.getAttribute('data-q');
+        fillInput('d2dConvPh', cq);
+        toast('已填入问题：' + cq);
+      } else if (a === 'cvnew') {
+        render('chat');
+      } else if (a === 'cvhist') {
+        var hq = t.getAttribute('data-q');
+        if (hq === CV_CANON || CV_QA[hq]) render('conv', hq);
+        else toast('已打开历史对话：' + nm);
+      } else if (a === 'cvcopy') {
+        var ab = document.getElementById('d2dCvAns');
+        var ctxt = ab ? [].map.call(ab.querySelectorAll('.dt'), function (e) { return e.textContent; }).join('\n') : '';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(ctxt).then(function () { toast('已复制回答到剪贴板'); },
+            function () { toast('复制未获授权，请手动选择文本'); });
+        } else toast('当前环境不支持剪贴板，请手动选择文本');
+      } else if (a === 'cvlike' || a === 'cvdislike') {
+        toast(t.classList.toggle('lit') ? (a === 'cvlike' ? '已点赞，谢谢反馈' : '已点踩，我会改进这一条回答') : '已取消反馈');
+      } else if (a === 'cvrefresh') {
+        var bq = document.querySelector('.d2d-cv-bub .dt');
+        render('conv', bq ? bq.textContent : CV_CANON);
+        toast('已重新生成回答（演示）');
+      } else if (a === 'cvshare') {
+        toast('分享链接已生成（演示）');
+      } else if (a === 'cvmore') {
+        toast('更多操作：收藏 / 导出 / 反馈（演示）');
+      } else if (a === 'cvexit') {
+        toast('已退出资源全屏（演示）');
+      } else if (a === 'cvcollapse') {
+        toast('收起对话列表（演示）');
+      } else if (a === 'cvattach') {
+        toast('上传图片，我来识别并整理成表格（演示）');
+      } else if (a === 'cvdoc') {
+        toast('上传实训报告，我按评分点逐条批阅（演示）');
+      } else if (a === 'cvkp') {
+        toast('展开知识点：' + nm);
+      } else if (a === 'cvres') {
+        toast('打开资源：' + nm);
+      } else if (a === 'cvpractice' || a === 'cvaiapp') {
+        toast('进入' + nm + '（演示）');
       } else if (a === 'hero') {
         moHeroGreet();
       } else if (a === 'fullscreen') {
@@ -1442,7 +1868,7 @@
   }
 
   var curPage = null;
-  function render(page) {
+  function render(page, ask) {
     var app = document.getElementById('d2dApp');
     if (!app) return;
     moClean();   /* 换页先断 IO / 清计时器，避免旧舞台的揭示回调落到新节点上 */
@@ -1451,6 +1877,8 @@
     var S = buildShell(page);
     if (page === 'chat') {
       buildStage(S.body);
+    } else if (page === 'conv') {
+      buildConv(S, ask);
     } else if (page === 'archive') {
       buildArchive(S);
     } else if (page === 'today') {
