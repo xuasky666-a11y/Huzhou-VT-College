@@ -122,7 +122,7 @@ const score = j => Math.round(j.fit * j.weight);
 function renderLogin() {
   const cards = Object.keys(ROLES).map(k => { const r = ROLES[k]; return '<button class="role-card" data-role="' + k + '"><span class="rava" style="background:' + r.color + '">' + r.ava + '</span><span><b>' + r.label + ' · ' + r.name + '</b><span>' + r.desc + '</span></span><span class="go">' + IC('arrow') + '</span></button>'; }).join('');
   $('#login').innerHTML =
-    '<div class="login-brand"><div class="logo"><img src="assets/product-logo.png" alt=""></div><h1>一鹭同行</h1><div class="tagline">西塞山下 · 一鹭同行</div><p>湖职学生成长服务平台。把三年的课、环太湖的岗位和你做过的事，放在同一条看得见的山径上。</p><div class="login-feats">' +
+    '<div class="login-brand"><div class="logo"><img src="assets/product-logo.png" alt=""></div><h1>一鹭同行</h1><div class="tagline">湖州职业技术学院智学平台</div><p>一鹭同行·湖州职业技术学院智学平台。把三年的课、环太湖的岗位和你做过的事，放在同一条看得见的山径上。</p><div class="login-feats">' +
     '<div>' + IC('route') + '<span><b>一条三年路径</b>学校规定的课不变，金色是你为岗位多走的路</span></div>' +
     '<div>' + IC('pin') + '<span><b>一张环太湖岗位地图</b>10 个真实岗位样例，匹配度摊开给你看</span></div>' +
     '<div>' + IC('mail') + '<span><b>一封信一件事</b>12 个学年服务节点，每天最多一条，可推迟</span></div></div></div>' +
@@ -482,7 +482,7 @@ function wzTint(cls) { return '<span class="wz2-tint ' + cls + '"><i class="g"><
 function openWizard() {
   wz = { step: 1, job: null };
   $('#modalRoot').innerHTML = '<div class="mask wz2-mask"><div class="modal WZ">' +
-    '<div class="wz2-head"><b>欢迎来到一鹭同行智慧学习平台</b><button class="x wz2-x" data-mclose aria-label="关闭引导"><img src="' + wzImg('wz-close') + '" alt=""></button></div>' +
+    '<div class="wz2-head"><b>欢迎来到一鹭同行·湖州职业技术学院智学平台</b><button class="x wz2-x" data-mclose aria-label="关闭引导"><img src="' + wzImg('wz-close') + '" alt=""></button></div>' +
     '<div class="wz2-main"><div class="wz2-steps" id="wzSteps"></div><div class="wz2-body" id="wzBody"></div></div>' +
     '<div class="wz2-foot" id="wzFoot"></div></div></div>';
   renderWizard();

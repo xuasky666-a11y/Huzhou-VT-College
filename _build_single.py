@@ -52,6 +52,9 @@ assert not re.findall(r'assets/d2d/[\w-]+\.(png|gif|webp)', html), '仍有未内
 html = html.replace('assets/egret.png', egret).replace('assets/product-logo.png', logo).replace('assets/taihu.jpg', taihu)
 html = html.replace('assets/wordmark.png', wordmark).replace('assets/egret-3d.png', egret3d).replace('assets/egret-bust.png', egretbust)
 html = html.replace('assets/ic-skill-1.png', skill1).replace('assets/ic-skill-2.png', skill2).replace('assets/ic-skill-3.png', skill3)
+# v18.1 页签图标：校徽 PNG 内联（icon / apple-touch-icon 两处引用）
+html = html.replace('assets/favicon.png', b64('assets/favicon.png'))
+assert 'assets/favicon.png' not in html, '仍有未内联的 favicon 引用'
 
 assert '</script>' not in data and '</script>' not in app and '</script>' not in pages and '</script>' not in d2djs, 'JS 内含 </script>，需转义'
 out = ROOT / '湖职一鹭同行_PC汇报优化版_单文件.html'
