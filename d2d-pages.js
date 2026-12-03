@@ -210,6 +210,8 @@
      一次性特效登记 moFx，finish 自摘。装饰叠层统一挂 .d2d-mofx，基准 opacity=0，
      冻结 / capture / static / reduced-motion 下不可见 → 静帧零回归。 */
   var moIdle = [], moFx = [];
+  /* v20：IP 常驻律动（alpha 动画 WebP）与静态 PNG 的双源切换；离屏/冻结回 PNG */
+  var heroIO = null, heroFrozen = false, HERO_PNG = '', HERO_WEBP = '';
   function moReg(a) { moIdle.push(a); return a; }
   function moOne(el, kf, opt) {
     if (!el || !el.animate) return null;
@@ -241,12 +243,15 @@
      cancel 后 computed transform 回到 none，光栅化路径与改动前完全一致。 */
   function moFreeze() {
     cvStop();
+    heroFrozen = true; heroSet(false);
     moIdle.forEach(function (a) { try { a.cancel(); } catch (e) {} }); moIdle = [];
     moFx.forEach(function (a) { try { a.cancel(); } catch (e) {} }); moFx = [];
     [].forEach.call(document.querySelectorAll('.d2d-mofx'), function (e) { e.remove(); });
   }
   function moClean(keepCv) {
     if (!keepCv) cvStop();
+    if (heroIO) { heroIO.disconnect(); heroIO = null; }
+    heroFrozen = false;
     if (rvIO) { rvIO.disconnect(); rvIO = null; }
     rvT.forEach(clearTimeout); rvT = [];
     moIdle.forEach(function (a) { try { a.cancel(); } catch (e) {} }); moIdle = [];
@@ -418,14 +423,17 @@
     } else {
       var stg = b.querySelector('.d2d-stg'); if (!stg) return;
       var hero = stg.querySelector('.d2d-stg-hero');
-      if (hero) moFloat(hero, 0, 4, 3600, 0, 0);
+      /* v20：律动 WebP 自带呼吸与书光脉动 → 不再叠 WAAPI 浮动/光晕/光点，避免双重律动 */
+      var loopOn = hero && hero.getAttribute('data-loop') === '1';
+      if (hero && !loopOn) moFloat(hero, 0, 4, 3600, 0, 0);
       /* 书后光晕呼吸（叠层，基准 0） */
       var aura = mk('div', 'd2d-mofx', 'position:absolute;left:508px;top:205px;width:600px;height:330px;border-radius:50%;' +
         'background:radial-gradient(50% 50% at 50% 55%,rgba(122,196,140,.34),rgba(193,154,61,.16) 55%,rgba(193,154,61,0) 75%);opacity:0;pointer-events:none', stg);
       if (hero) stg.insertBefore(aura, hero);
-      moPulse(aura, [0, .75, 0], 4800, 600);
+      if (!loopOn) moPulse(aura, [0, .75, 0], 4800, 600);
       /* 书本冒出的知识光点 ×7 */
       [[640, 470], [700, 486], [760, 470], [820, 492], [880, 472], [940, 486], [990, 468]].forEach(function (p, i) {
+        if (loopOn) return;
         var sz = 5 + (i % 3) * 2;
         var d = mk('div', 'd2d-mofx', 'position:absolute;left:' + p[0] + 'px;top:' + p[1] + 'px;width:' + sz + 'px;height:' + sz + 'px;' +
           'border-radius:50%;background:' + (i % 2 ? '#C19A3D' : '#39B27F') + ';opacity:0;pointer-events:none;filter:blur(.4px)', stg);
@@ -951,11 +959,42 @@
     [650.7, '教室借用', '给一个需要借用的教室/时间/描述你的场地要求，自动查询空闲并提交审批'],
     [981.3, '成绩录入', '直接上传图片/文本/给出班级学生成绩，Ai智能识别录入成绩并发布']
   ];
+  /* v20：律动 WebP ↔ 静态 PNG 切换（几何同步对齐/回稿面） */
+  function heroSet(live) {
+    var h = document.getElementById('d2dHero');
+    if (!h || h.getAttribute('data-loop') !== '1' || !HERO_WEBP) return;
+    var s = 500 / 634;
+    if (live) {
+      h.src = HERO_WEBP;
+      h.style.left = (558 - 48 * s) + 'px'; h.style.top = (255 - 44 * s) + 'px';
+      h.style.width = (768 * s) + 'px'; h.style.height = (432 * s) + 'px';
+    } else {
+      h.src = HERO_PNG;
+      h.style.left = '558px'; h.style.top = '255px';
+      h.style.width = '500px'; h.style.height = '252.2px';
+    }
+  }
   function buildStage(body) {
     var stg = mk('div', 'd2d-stg', '', body);
     img('stage-bg', 0, -17, 1616, 900, stg, 'd2d-stg-bg');
     var hero = img('hero-image', 558, 255, 500, 252.2, stg, 'd2d-stg-hero');
     hero.setAttribute('data-act', 'hero');   /* v14：点 IP = 打招呼点头（纯视觉） */
+    hero.id = 'd2dHero';
+    HERO_PNG = hero.src;
+    /* v20 常驻律动：运行态换 alpha 动画 WebP（呼吸/眨眼/书光脉动，2.88s 循环）。
+       几何按内容 bbox 对齐静态稿：GIF 内容 (48,44)-(681,382)，宽对齐 500 → s=500/634；
+       capture / static / reduced-motion 仍用静态 PNG 与稿面坐标，像素对稿口径不变。 */
+    if (MO) {
+      HERO_WEBP = (window.__D2D_ASSETS && window.__D2D_ASSETS['hero-loop']) || (A + 'hero-loop.webp');
+      hero.setAttribute('data-loop', '1');
+      heroSet(true);
+      if (window.IntersectionObserver) {
+        heroIO = new IntersectionObserver(function (es) {
+          es.forEach(function (en) { heroSet(en.isIntersecting && !heroFrozen); });
+        }, { root: SH && SH.scr, threshold: .05 });
+        heroIO.observe(hero);
+      }
+    }
     /* 中央 Welcome */
     T('Hi，我是智能学伴 ', { x: 584, y: 60.1, s: 42, lh: 58.8, w: 900, f: 's', col: '#0C1F1A', wd: 355, ls: 1 }, stg);
     T('小鹭', { x: 947, y: 60.1, s: 42, lh: 58.8, w: 900, f: 's', c: 'xiaolu', wd: 85, ls: 1 }, stg);
