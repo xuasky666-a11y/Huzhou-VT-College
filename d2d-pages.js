@@ -400,14 +400,6 @@
         'background:radial-gradient(50% 50% at 50% 55%,rgba(122,196,140,.34),rgba(193,154,61,.16) 55%,rgba(193,154,61,0) 75%);opacity:0;pointer-events:none', stg);
       if (hero) stg.insertBefore(aura, hero);
       moPulse(aura, [0, .75, 0], 4800, 600);
-      /* 帽顶光锥掠光：三角 clip 叠层，光上行、锥不动 */
-      var cone = mk('div', 'd2d-mofx', 'position:absolute;left:772px;top:183px;width:80px;height:102px;' +
-        'clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(180deg,rgba(255,255,255,0),rgba(214,244,222,.85) 45%,rgba(255,255,255,0));opacity:0;pointer-events:none', stg);
-      moReg(cone.animate([
-        { opacity: 0, transform: 'translateY(-46px)' },
-        { opacity: .7, offset: .4 },
-        { opacity: 0, transform: 'translateY(58px)' }
-      ], { duration: 3800, iterations: Infinity, easing: 'ease-in-out', delay: -1200 }));
       /* 书本冒出的知识光点 ×7 */
       [[640, 470], [700, 486], [760, 470], [820, 492], [880, 472], [940, 486], [990, 468]].forEach(function (p, i) {
         var sz = 5 + (i % 3) * 2;
@@ -959,7 +951,8 @@
     });
     img('attach28', 836, 110, 28, 28, inp, 'd2d-ib');
     img('hotzone28', 876, 110, 28, 28, inp, 'd2d-ib');
-    var send = box('', 924, 108, 32, 32, inp, 'border-radius:42px;background:#DDDCE5;cursor:pointer');
+    /* 发送键：空态灰（稿面 #DDDCE5），填入问题后由 fillInput 点亮成主题绿 */
+    var send = box('d2d-send', 924, 108, 32, 32, inp, 'border-radius:42px');
     send.setAttribute('data-act', 'send');
     img('send16', 8, 8, 16, 16, send);
     /* 技能卡 ×3 */
@@ -1360,6 +1353,13 @@
     ph.firstChild.textContent = txt;
     ph.style.color = '#1A2920';
     ph.firstChild.style.color = '#1A2920';
+    /* 有内容 = 可发送：灰禁用态点亮成主题绿，并弹一下告知状态变了 */
+    var sb = document.querySelector('.d2d-send');
+    if (sb && !sb.classList.contains('on')) {
+      sb.classList.add('on');
+      if (MO) moOne(sb, [{ transform: 'scale(1)' }, { transform: 'scale(1.14)', offset: .45 }, { transform: 'scale(1)' }],
+        { duration: 340, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+    }
   }
   function fit() {
     if (!SH || !SH.stage.parentNode) return;
@@ -1398,6 +1398,11 @@
         fillInput(page === 'chat' ? 'd2dStgPh' : 'd2dChatPh', q);
         toast('已填入问题：' + q);
       } else if (a === 'send') {
+        /* 空态是禁用观感：点了给一句引导，不假装在思考 */
+        if (t.classList.contains('d2d-send') && !t.classList.contains('on')) {
+          toast('先输入问题，或点一条快捷问题');
+          return;
+        }
         moHeroGreet();
         toast('小鹭正在思考…（演示）');
       } else if (a === 'hero') {

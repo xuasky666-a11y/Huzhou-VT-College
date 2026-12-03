@@ -1717,6 +1717,11 @@ button.node-row:hover .icon{color:var(--moss)}
 .d2d-cap .dt{position:static}
 .d2d-stg-in{position:absolute;border-radius:20px;box-shadow:inset 0 0 0 .5px #E5D8B8,0 0 0 .5px #E5D8B8,0 4px 20px rgba(0,0,0,.04);overflow:hidden}
 .d2d-stg-bar{position:absolute}
+/* 发送键两态：空态灰禁用（稿面 #DDDCE5）→ 填入问题后主题绿可发送（与首页 bg-send 同配方） */
+.d2d-send{background:#DDDCE5;cursor:not-allowed;transition:background-color .22s ease,box-shadow .22s ease,transform .18s cubic-bezier(.34,1.56,.64,1)}
+.d2d-send.on{background-color:var(--d-green);background-image:linear-gradient(rgba(0,0,0,.12),rgba(0,0,0,.12));cursor:pointer;box-shadow:0 6px 16px rgba(0,122,61,.3)}
+.d2d-send.on:hover{transform:scale(1.07);box-shadow:0 8px 20px rgba(0,122,61,.38)}
+.d2d-send.on:active{transform:scale(.94);transition-duration:.08s}
 .d2d-tbtn{position:absolute;height:32px;border-radius:10px;background:#F7F7F7;box-shadow:inset 0 0 0 .5px #F2F2F2,0 0 0 .5px #F2F2F2;display:flex;align-items:center;padding:0 12px;gap:6px;cursor:pointer}
 .d2d-tbtn .di{position:static}
 .d2d-tbtn .dt{position:static}
@@ -2816,14 +2821,6 @@ window.__D2D_ASSETS={"arch-arrow11":"data:image/png;base64,iVBORw0KGgoAAAANSUhEU
         'background:radial-gradient(50% 50% at 50% 55%,rgba(122,196,140,.34),rgba(193,154,61,.16) 55%,rgba(193,154,61,0) 75%);opacity:0;pointer-events:none', stg);
       if (hero) stg.insertBefore(aura, hero);
       moPulse(aura, [0, .75, 0], 4800, 600);
-      /* 帽顶光锥掠光：三角 clip 叠层，光上行、锥不动 */
-      var cone = mk('div', 'd2d-mofx', 'position:absolute;left:772px;top:183px;width:80px;height:102px;' +
-        'clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(180deg,rgba(255,255,255,0),rgba(214,244,222,.85) 45%,rgba(255,255,255,0));opacity:0;pointer-events:none', stg);
-      moReg(cone.animate([
-        { opacity: 0, transform: 'translateY(-46px)' },
-        { opacity: .7, offset: .4 },
-        { opacity: 0, transform: 'translateY(58px)' }
-      ], { duration: 3800, iterations: Infinity, easing: 'ease-in-out', delay: -1200 }));
       /* 书本冒出的知识光点 ×7 */
       [[640, 470], [700, 486], [760, 470], [820, 492], [880, 472], [940, 486], [990, 468]].forEach(function (p, i) {
         var sz = 5 + (i % 3) * 2;
@@ -3375,7 +3372,8 @@ window.__D2D_ASSETS={"arch-arrow11":"data:image/png;base64,iVBORw0KGgoAAAANSUhEU
     });
     img('attach28', 836, 110, 28, 28, inp, 'd2d-ib');
     img('hotzone28', 876, 110, 28, 28, inp, 'd2d-ib');
-    var send = box('', 924, 108, 32, 32, inp, 'border-radius:42px;background:#DDDCE5;cursor:pointer');
+    /* 发送键：空态灰（稿面 #DDDCE5），填入问题后由 fillInput 点亮成主题绿 */
+    var send = box('d2d-send', 924, 108, 32, 32, inp, 'border-radius:42px');
     send.setAttribute('data-act', 'send');
     img('send16', 8, 8, 16, 16, send);
     /* 技能卡 ×3 */
@@ -3776,6 +3774,13 @@ window.__D2D_ASSETS={"arch-arrow11":"data:image/png;base64,iVBORw0KGgoAAAANSUhEU
     ph.firstChild.textContent = txt;
     ph.style.color = '#1A2920';
     ph.firstChild.style.color = '#1A2920';
+    /* 有内容 = 可发送：灰禁用态点亮成主题绿，并弹一下告知状态变了 */
+    var sb = document.querySelector('.d2d-send');
+    if (sb && !sb.classList.contains('on')) {
+      sb.classList.add('on');
+      if (MO) moOne(sb, [{ transform: 'scale(1)' }, { transform: 'scale(1.14)', offset: .45 }, { transform: 'scale(1)' }],
+        { duration: 340, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+    }
   }
   function fit() {
     if (!SH || !SH.stage.parentNode) return;
@@ -3814,6 +3819,11 @@ window.__D2D_ASSETS={"arch-arrow11":"data:image/png;base64,iVBORw0KGgoAAAANSUhEU
         fillInput(page === 'chat' ? 'd2dStgPh' : 'd2dChatPh', q);
         toast('已填入问题：' + q);
       } else if (a === 'send') {
+        /* 空态是禁用观感：点了给一句引导，不假装在思考 */
+        if (t.classList.contains('d2d-send') && !t.classList.contains('on')) {
+          toast('先输入问题，或点一条快捷问题');
+          return;
+        }
         moHeroGreet();
         toast('小鹭正在思考…（演示）');
       } else if (a === 'hero') {

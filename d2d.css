@@ -188,6 +188,11 @@
 .d2d-cap .dt{position:static}
 .d2d-stg-in{position:absolute;border-radius:20px;box-shadow:inset 0 0 0 .5px #E5D8B8,0 0 0 .5px #E5D8B8,0 4px 20px rgba(0,0,0,.04);overflow:hidden}
 .d2d-stg-bar{position:absolute}
+/* 发送键两态：空态灰禁用（稿面 #DDDCE5）→ 填入问题后主题绿可发送（与首页 bg-send 同配方） */
+.d2d-send{background:#DDDCE5;cursor:not-allowed;transition:background-color .22s ease,box-shadow .22s ease,transform .18s cubic-bezier(.34,1.56,.64,1)}
+.d2d-send.on{background-color:var(--d-green);background-image:linear-gradient(rgba(0,0,0,.12),rgba(0,0,0,.12));cursor:pointer;box-shadow:0 6px 16px rgba(0,122,61,.3)}
+.d2d-send.on:hover{transform:scale(1.07);box-shadow:0 8px 20px rgba(0,122,61,.38)}
+.d2d-send.on:active{transform:scale(.94);transition-duration:.08s}
 .d2d-tbtn{position:absolute;height:32px;border-radius:10px;background:#F7F7F7;box-shadow:inset 0 0 0 .5px #F2F2F2,0 0 0 .5px #F2F2F2;display:flex;align-items:center;padding:0 12px;gap:6px;cursor:pointer}
 .d2d-tbtn .di{position:static}
 .d2d-tbtn .dt{position:static}
