@@ -347,6 +347,37 @@ body.d2d-on #login{z-index:260}
 .d2d-sbar:active .d2d-sbar-t{background:#6E8A72}
 /* 键盘焦点：只在 focus-visible 时描边，鼠标点击不留痕 */
 #d2dApp :focus-visible{outline:2px solid #009A44;outline-offset:2px}
+/* ============================================================
+   动效层（v14）：档案星环 / 学伴 IP / 漂浮胶囊
+   入场一次性 backwards；idle 循环全在 JS 侧走 WAAPI（可冻结归零）；
+   本区块只负责入场关键帧与 hover 邀请，收口摘类后像素回到基础态。
+   ============================================================ */
+@keyframes d2dringin{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@keyframes d2dorbin{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes d2dabubin{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes d2dcapin{from{opacity:0;transform:translateX(var(--sx,-16px))}to{opacity:1;transform:none}}
+@keyframes d2dheroin{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes d2dcapwig{0%{transform:rotate(0)}35%{transform:rotate(-8deg)}70%{transform:rotate(8deg)}100%{transform:rotate(0)}}
+#d2dApp.mo .d2d-ringin{animation:d2dringin .55s cubic-bezier(.22,.61,.36,1) backwards}
+#d2dApp.mo .d2d-orbin{animation:d2dorbin .6s .1s cubic-bezier(.22,.61,.36,1) backwards;transform-origin:50% 100%}
+#d2dApp.mo .d2d-abubin{animation:d2dabubin .42s cubic-bezier(.34,1.56,.64,1) backwards;animation-delay:calc(120ms + var(--i,0)*40ms)}
+#d2dApp.mo .d2d-capin{animation:d2dcapin .45s cubic-bezier(.22,.61,.36,1) backwards;animation-delay:calc(140ms + var(--i,0)*45ms)}
+#d2dApp.mo .d2d-heroin{animation:d2dheroin .55s .08s cubic-bezier(.22,.61,.36,1) backwards}
+/* 气泡 hover：抬 3px + 微放大，同环其余球轻降透明做聚焦（:has 不支持则整条失效，无副作用） */
+#d2dApp.mo .d2d-abub{transition:filter .18s ease,box-shadow .18s ease,transform .18s cubic-bezier(.34,1.56,.64,1),opacity .18s ease}
+#d2dApp.mo .d2d-abub:hover{transform:translateY(-3px) scale(1.06);box-shadow:inset 0 0 0 1px #BCD6CF,0 12px 26px rgba(47,111,126,.26)}
+#d2dApp.mo .d2d-abub.on:hover{box-shadow:inset 0 0 0 1px #C19A3D,0 14px 30px rgba(193,154,61,.38)}
+#d2dApp.mo .d2d-arad:has(.d2d-abub:hover) .d2d-abub:not(:hover){opacity:.72}
+/* 胶囊 hover：抬 4px + 图标摆一下，明确「这条可以点」 */
+#d2dApp.mo .d2d-cap:hover{transform:translateY(-4px) scale(1.04);box-shadow:inset 0 0 0 1px #EBDFC4,0 14px 32px rgba(31,42,36,.16)}
+#d2dApp.mo .d2d-cap:hover .di{animation:d2dcapwig .3s ease}
+/* 学伴 IP：可点（点头），hover 微倾邀请 */
+#d2dApp.mo .d2d-stg-hero{pointer-events:auto;cursor:pointer;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+#d2dApp.mo .d2d-stg-hero:hover{transform:rotate(1.6deg) translateY(-2px)}
+/* 按压态需压过上面的 hover（.mo 规则特异性更高），否则按下无反馈 */
+#d2dApp.mo .d2d-abub:active{transform:translateY(-1px) scale(1.01);transition-duration:.08s}
+#d2dApp.mo .d2d-cap:active{transform:translateY(-1px) scale(.99);transition-duration:.08s}
+#d2dApp.mo .d2d-stg-hero:active{transform:rotate(1.6deg) scale(.99);transition-duration:.08s}
 /* 弱动效偏好：新动效全部关停，揭示态直接到位（JS 侧亦不启动编排） */
 @media (prefers-reduced-motion:reduce){
   #d2dApp *,#d2dApp *::before,#d2dApp *::after{animation-duration:1ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}

@@ -1876,6 +1876,37 @@ body.d2d-on #login{z-index:260}
 .d2d-sbar:active .d2d-sbar-t{background:#6E8A72}
 /* 键盘焦点：只在 focus-visible 时描边，鼠标点击不留痕 */
 #d2dApp :focus-visible{outline:2px solid #009A44;outline-offset:2px}
+/* ============================================================
+   动效层（v14）：档案星环 / 学伴 IP / 漂浮胶囊
+   入场一次性 backwards；idle 循环全在 JS 侧走 WAAPI（可冻结归零）；
+   本区块只负责入场关键帧与 hover 邀请，收口摘类后像素回到基础态。
+   ============================================================ */
+@keyframes d2dringin{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@keyframes d2dorbin{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes d2dabubin{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes d2dcapin{from{opacity:0;transform:translateX(var(--sx,-16px))}to{opacity:1;transform:none}}
+@keyframes d2dheroin{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes d2dcapwig{0%{transform:rotate(0)}35%{transform:rotate(-8deg)}70%{transform:rotate(8deg)}100%{transform:rotate(0)}}
+#d2dApp.mo .d2d-ringin{animation:d2dringin .55s cubic-bezier(.22,.61,.36,1) backwards}
+#d2dApp.mo .d2d-orbin{animation:d2dorbin .6s .1s cubic-bezier(.22,.61,.36,1) backwards;transform-origin:50% 100%}
+#d2dApp.mo .d2d-abubin{animation:d2dabubin .42s cubic-bezier(.34,1.56,.64,1) backwards;animation-delay:calc(120ms + var(--i,0)*40ms)}
+#d2dApp.mo .d2d-capin{animation:d2dcapin .45s cubic-bezier(.22,.61,.36,1) backwards;animation-delay:calc(140ms + var(--i,0)*45ms)}
+#d2dApp.mo .d2d-heroin{animation:d2dheroin .55s .08s cubic-bezier(.22,.61,.36,1) backwards}
+/* 气泡 hover：抬 3px + 微放大，同环其余球轻降透明做聚焦（:has 不支持则整条失效，无副作用） */
+#d2dApp.mo .d2d-abub{transition:filter .18s ease,box-shadow .18s ease,transform .18s cubic-bezier(.34,1.56,.64,1),opacity .18s ease}
+#d2dApp.mo .d2d-abub:hover{transform:translateY(-3px) scale(1.06);box-shadow:inset 0 0 0 1px #BCD6CF,0 12px 26px rgba(47,111,126,.26)}
+#d2dApp.mo .d2d-abub.on:hover{box-shadow:inset 0 0 0 1px #C19A3D,0 14px 30px rgba(193,154,61,.38)}
+#d2dApp.mo .d2d-arad:has(.d2d-abub:hover) .d2d-abub:not(:hover){opacity:.72}
+/* 胶囊 hover：抬 4px + 图标摆一下，明确「这条可以点」 */
+#d2dApp.mo .d2d-cap:hover{transform:translateY(-4px) scale(1.04);box-shadow:inset 0 0 0 1px #EBDFC4,0 14px 32px rgba(31,42,36,.16)}
+#d2dApp.mo .d2d-cap:hover .di{animation:d2dcapwig .3s ease}
+/* 学伴 IP：可点（点头），hover 微倾邀请 */
+#d2dApp.mo .d2d-stg-hero{pointer-events:auto;cursor:pointer;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+#d2dApp.mo .d2d-stg-hero:hover{transform:rotate(1.6deg) translateY(-2px)}
+/* 按压态需压过上面的 hover（.mo 规则特异性更高），否则按下无反馈 */
+#d2dApp.mo .d2d-abub:active{transform:translateY(-1px) scale(1.01);transition-duration:.08s}
+#d2dApp.mo .d2d-cap:active{transform:translateY(-1px) scale(.99);transition-duration:.08s}
+#d2dApp.mo .d2d-stg-hero:active{transform:rotate(1.6deg) scale(.99);transition-duration:.08s}
 /* 弱动效偏好：新动效全部关停，揭示态直接到位（JS 侧亦不启动编排） */
 @media (prefers-reduced-motion:reduce){
   #d2dApp *,#d2dApp *::before,#d2dApp *::after{animation-duration:1ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}
@@ -2571,13 +2602,58 @@ window.__D2D_ASSETS={"arch-arrow11":"data:image/png;base64,iVBORw0KGgoAAAANSUhEU
   var MO = !CAP && location.search.indexOf('static=1') < 0 && !!window.IntersectionObserver &&
     !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var rvIO = null, rvT = [];
+  /* v14：无限 idle 一律 WAAPI 并登记 → 可冻结（moFreeze 取消回基准态）可取消（换页）；
+     一次性特效登记 moFx，finish 自摘。装饰叠层统一挂 .d2d-mofx，基准 opacity=0，
+     冻结 / capture / static / reduced-motion 下不可见 → 静帧零回归。 */
+  var moIdle = [], moFx = [];
+  function moReg(a) { moIdle.push(a); return a; }
+  function moOne(el, kf, opt) {
+    if (!el || !el.animate) return null;
+    var a = el.animate(kf, opt);
+    moFx.push(a);
+    a.onfinish = function () { var i = moFx.indexOf(a); if (i >= 0) moFx.splice(i, 1); };
+    return a;
+  }
+  /* 正弦漂浮：additive 位移/微旋，围绕基准位 → 与 hover 抬升可叠加，归零即稿面坐标 */
+  function moFloat(el, ax, ay, dur, ph, rot) {
+    if (!el || !el.animate) return null;
+    var r = rot || 0;
+    return moReg(el.animate([
+      { transform: 'translate(0px,0px) rotate(0deg)' },
+      { transform: 'translate(' + ax + 'px,' + (-ay) + 'px) rotate(' + r + 'deg)', offset: .25 },
+      { transform: 'translate(0px,0px) rotate(0deg)', offset: .5 },
+      { transform: 'translate(' + (-ax) + 'px,' + ay + 'px) rotate(' + (-r) + 'deg)', offset: .75 },
+      { transform: 'translate(0px,0px) rotate(0deg)' }
+    ], { duration: dur, iterations: Infinity, easing: 'ease-in-out', composite: 'add', delay: -(ph || 0) }));
+  }
+  /* 呼吸/掠光：replace 合成，首帧值必须等于元素基准 opacity（环=1、叠层=0） */
+  function moPulse(el, vals, dur, ph) {
+    if (!el || !el.animate) return null;
+    var kf = vals.map(function (v, i) { return { opacity: v, offset: i / (vals.length - 1) }; });
+    return moReg(el.animate(kf, { duration: dur, iterations: Infinity, easing: 'ease-in-out', delay: -(ph || 0) }));
+  }
+  /* 冻结 = 彻底取消 idle（不是 pause 归零）：pause 会留下 matrix(1,0,0,1,0,0) 计算值，
+     元素仍被提升为合成层，文字/描边抗锯齿路径与稿面不同 → 静帧对稿出现边缘伪差异。
+     cancel 后 computed transform 回到 none，光栅化路径与改动前完全一致。 */
+  function moFreeze() {
+    moIdle.forEach(function (a) { try { a.cancel(); } catch (e) {} }); moIdle = [];
+    moFx.forEach(function (a) { try { a.cancel(); } catch (e) {} }); moFx = [];
+    [].forEach.call(document.querySelectorAll('.d2d-mofx'), function (e) { e.remove(); });
+  }
   function moClean() {
     if (rvIO) { rvIO.disconnect(); rvIO = null; }
     rvT.forEach(clearTimeout); rvT = [];
+    moIdle.forEach(function (a) { try { a.cancel(); } catch (e) {} }); moIdle = [];
+    moFx.forEach(function (a) { try { a.cancel(); } catch (e) {} }); moFx = [];
+    [].forEach.call(document.querySelectorAll('.d2d-mofx'), function (e) { e.remove(); });
     /* 旧原型 #page 是物理搬迁（节点复用），残留的动效类必须摘干净再换页 */
     [].forEach.call(document.querySelectorAll('.d2d-in,.d2d-rv,.d2d-cas'), function (e) {
       e.classList.remove('d2d-in', 'd2d-rv', 'd2d-rv-in', 'd2d-cas');
       e.style.removeProperty('--i'); e.style.removeProperty('--d');
+    });
+    [].forEach.call(document.querySelectorAll('.d2d-ringin,.d2d-orbin,.d2d-abubin,.d2d-capin,.d2d-heroin'), function (e) {
+      e.classList.remove('d2d-ringin', 'd2d-orbin', 'd2d-abubin', 'd2d-capin', 'd2d-heroin');
+      e.style.removeProperty('--i'); e.style.removeProperty('--sx'); e.style.animationDelay = '';
     });
   }
   /* 级联叶卡选择器：旧原型列表卡 + 舞台内的 tile / row / 课程卡 / 技能卡 / 胶囊 / 档案气泡 */
@@ -2585,8 +2661,8 @@ window.__D2D_ASSETS={"arch-arrow11":"data:image/png;base64,iVBORw0KGgoAAAANSUhEU
   function outermost(list) {
     return list.filter(function (e) { return !list.some(function (o) { return o !== e && o.contains(e); }); });
   }
-  function moCas(el, base) {
-    var kids = outermost([].slice.call(el.querySelectorAll(CAS))).slice(0, 6);
+  function moCas(el, base, sel) {
+    var kids = outermost([].slice.call(el.querySelectorAll(sel || CAS))).slice(0, 6);
     kids.forEach(function (k, j) {
       k.style.setProperty('--i', j);
       k.style.setProperty('--d', base + 'ms');
@@ -2621,6 +2697,9 @@ window.__D2D_ASSETS={"arch-arrow11":"data:image/png;base64,iVBORw0KGgoAAAANSUhEU
       if (lg) units = [].slice.call(lg.querySelectorAll('.panel,.career-grid>*,.res-grid>*,.grid>*,.trail2-card,.jobcard,.res-card'));
     }
     units = outermost(units);
+    /* 档案气泡 / 学伴胶囊改用 v14 专属入场（环上 pop / 侧向滑入），不再走通用级联 */
+    var casSel = page === 'archive' ? CAS.replace(',.d2d-abub', '')
+      : page === 'chat' ? CAS.replace(',.d2d-cap', '') : CAS;
     /* 首屏判定：只要有一像素落在视口内就走入场，绝不把「已可见的卡」藏起来等滚动 */
     var sr = S.scr.getBoundingClientRect(), fold = sr.top + sr.height - 1, n = 0;
     rvIO = new IntersectionObserver(function (es) {
@@ -2629,7 +2708,7 @@ window.__D2D_ASSETS={"arch-arrow11":"data:image/png;base64,iVBORw0KGgoAAAANSUhEU
         var el = en.target;
         rvIO.unobserve(el);
         el.classList.add('d2d-rv-in');
-        moCas(el, 60);
+        moCas(el, 60, casSel);
         moSettle(el, 760);
       });
     }, { root: S.scr, rootMargin: '0px 0px -6% 0px', threshold: 0.01 });
@@ -2640,7 +2719,7 @@ window.__D2D_ASSETS={"arch-arrow11":"data:image/png;base64,iVBORw0KGgoAAAANSUhEU
         var i = Math.min(n++, 6);
         el.style.setProperty('--i', i);
         el.classList.add('d2d-in');
-        moCas(el, 100 + i * 22 + 80);
+        moCas(el, 100 + i * 22 + 80, casSel);
         moSettle(el, 900);
       } else {
         el.classList.add('d2d-rv');
@@ -2648,6 +2727,7 @@ window.__D2D_ASSETS={"arch-arrow11":"data:image/png;base64,iVBORw0KGgoAAAANSUhEU
       }
     });
     if (page === 'path') moWalk(S);
+    if (page === 'archive' || page === 'chat') moStage(S, page);
   }
   /* 三年路径：已走脊线按真实路径长描线，金色流光待描完再淡入；
      时长按线长自适应（已走段仅 107px 时 380ms，走满三年时封顶 900ms），
@@ -2671,6 +2751,171 @@ window.__D2D_ASSETS={"arch-arrow11":"data:image/png;base64,iVBORw0KGgoAAAANSUhEU
       rvT.push(setTimeout(function () { f.style.transition = 'opacity .3s ease'; f.style.opacity = '1'; }, delay + dur + 40));
       rvT.push(setTimeout(function () { f.style.transition = ''; f.style.opacity = ''; }, delay + dur + 440));
     }
+  }
+
+  /* ============================================================
+     动效层（v14）：档案星环 / 学伴 IP / 漂浮胶囊
+     入场 = CSS backwards 一次性；idle = WAAPI 登记（可冻结归零）；
+     交互特效 = 一次性 WAAPI / 自摘叠层。全部围绕基准位，静帧零回归。
+     ============================================================ */
+  function moStage(S, page) {
+    var b = S.body;
+    if (page === 'archive') {
+      var rad = b.querySelector('.d2d-arad'); if (!rad) return;
+      var ro = rad.querySelector('.d2d-ring-o'), ri = rad.querySelector('.d2d-ring-i'), ob = rad.querySelector('.d2d-aorb');
+      if (ro) ro.classList.add('d2d-ringin');
+      if (ri) { ri.classList.add('d2d-ringin'); ri.style.animationDelay = '.08s'; }
+      if (ob) ob.classList.add('d2d-orbin');
+      [].forEach.call(rad.querySelectorAll('.d2d-abub'), function (e, i) {
+        e.style.setProperty('--i', i); e.classList.add('d2d-abubin');
+      });
+    } else {
+      var stg = b.querySelector('.d2d-stg'); if (!stg) return;
+      var hero = stg.querySelector('.d2d-stg-hero'); if (hero) hero.classList.add('d2d-heroin');
+      [].forEach.call(stg.querySelectorAll('.d2d-cap'), function (e, i) {
+        e.style.setProperty('--i', i % 4);
+        e.style.setProperty('--sx', (i < 4 ? -16 : 16) + 'px');
+        e.classList.add('d2d-capin');
+      });
+    }
+    /* 入场收口后摘类（hover 抬升恢复），再启动 idle —— 此时 DOM 仍须是本页 */
+    rvT.push(setTimeout(function () {
+      [].forEach.call(b.querySelectorAll('.d2d-ringin,.d2d-orbin,.d2d-abubin,.d2d-capin,.d2d-heroin'), function (e) {
+        e.classList.remove('d2d-ringin', 'd2d-orbin', 'd2d-abubin', 'd2d-capin', 'd2d-heroin');
+        e.style.removeProperty('--i'); e.style.removeProperty('--sx'); e.style.animationDelay = '';
+      });
+      moStartIdle(S, page);
+    }, 1000));
+  }
+  function moStartIdle(S, page) {
+    if (!MO || curPage !== page) return;
+    var b = S.body;
+    if (page === 'archive') {
+      var rad = b.querySelector('.d2d-arad'); if (!rad) return;
+      var ob = rad.querySelector('.d2d-aorb');
+      if (ob) {
+        ob.style.transformOrigin = '50% 100%';
+        moReg(ob.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.008)', offset: .5 }, { transform: 'scale(1)' }],
+          { duration: 4200, iterations: Infinity, easing: 'ease-in-out', composite: 'add' }));
+      }
+      moPulse(rad.querySelector('.d2d-ring-o'), [1, .82, 1], 5200, 0);
+      moPulse(rad.querySelector('.d2d-ring-i'), [1, .78, 1], 4300, 900);
+      /* 地面软投影：与人物呼吸反相，基准 opacity=0 → 冻结即隐形 */
+      var sh = mk('div', 'd2d-mofx', 'position:absolute;left:392px;top:286px;width:136px;height:24px;border-radius:50%;' +
+        'background:radial-gradient(50% 50% at 50% 50%,rgba(12,31,26,.20),rgba(12,31,26,0) 70%);opacity:0;pointer-events:none', rad);
+      moPulse(sh, [0, .8, 0], 4200, 2100);
+      [].forEach.call(rad.querySelectorAll('.d2d-abub'), function (e, i) {
+        moFloat(e, 4 + (i % 3), 2.5, 6200 + i * 380, i * 640, 0);
+      });
+    } else {
+      var stg = b.querySelector('.d2d-stg'); if (!stg) return;
+      var hero = stg.querySelector('.d2d-stg-hero');
+      if (hero) moFloat(hero, 0, 4, 3600, 0, 0);
+      /* 书后光晕呼吸（叠层，基准 0） */
+      var aura = mk('div', 'd2d-mofx', 'position:absolute;left:508px;top:205px;width:600px;height:330px;border-radius:50%;' +
+        'background:radial-gradient(50% 50% at 50% 55%,rgba(122,196,140,.34),rgba(193,154,61,.16) 55%,rgba(193,154,61,0) 75%);opacity:0;pointer-events:none', stg);
+      if (hero) stg.insertBefore(aura, hero);
+      moPulse(aura, [0, .75, 0], 4800, 600);
+      /* 帽顶光锥掠光：三角 clip 叠层，光上行、锥不动 */
+      var cone = mk('div', 'd2d-mofx', 'position:absolute;left:772px;top:183px;width:80px;height:102px;' +
+        'clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(180deg,rgba(255,255,255,0),rgba(214,244,222,.85) 45%,rgba(255,255,255,0));opacity:0;pointer-events:none', stg);
+      moReg(cone.animate([
+        { opacity: 0, transform: 'translateY(-46px)' },
+        { opacity: .7, offset: .4 },
+        { opacity: 0, transform: 'translateY(58px)' }
+      ], { duration: 3800, iterations: Infinity, easing: 'ease-in-out', delay: -1200 }));
+      /* 书本冒出的知识光点 ×7 */
+      [[640, 470], [700, 486], [760, 470], [820, 492], [880, 472], [940, 486], [990, 468]].forEach(function (p, i) {
+        var sz = 5 + (i % 3) * 2;
+        var d = mk('div', 'd2d-mofx', 'position:absolute;left:' + p[0] + 'px;top:' + p[1] + 'px;width:' + sz + 'px;height:' + sz + 'px;' +
+          'border-radius:50%;background:' + (i % 2 ? '#C19A3D' : '#39B27F') + ';opacity:0;pointer-events:none;filter:blur(.4px)', stg);
+        var h = 62 + (i % 4) * 14;
+        moReg(d.animate([
+          { opacity: 0, transform: 'translateY(0px) scale(.6)' },
+          { opacity: .85, offset: .3 },
+          { opacity: 0, transform: 'translateY(-' + h + 'px) scale(1)' }
+        ], { duration: 3200 + i * 420, iterations: Infinity, easing: 'ease-out', delay: -(i * 300) }));
+      });
+      [].forEach.call(stg.querySelectorAll('.d2d-cap'), function (e, i) {
+        moFloat(e, 2, 3, 4600 + i * 310, i * 530, .6);
+      });
+    }
+  }
+  /* 维度高光交接：旧球收 / 新球 pop + 金色涟漪 + 光点沿轨道弧线递过去 */
+  function moGoldHandoff(oldEl, newEl, rad, dOld, dNew) {
+    if (!MO || !newEl || !newEl.animate) return;
+    moOne(newEl, [{ transform: 'scale(.92)' }, { transform: 'scale(1.07)', offset: .6 }, { transform: 'scale(1)' }],
+      { duration: 340, easing: 'cubic-bezier(.34,1.56,.64,1)', composite: 'add' });
+    if (oldEl) moOne(oldEl, [{ transform: 'scale(1.05)' }, { transform: 'scale(1)' }],
+      { duration: 260, easing: 'ease-out', composite: 'add' });
+    var cx = dNew[0] + 43, cy = dNew[1] - 50 + 43;
+    var rip = mk('div', 'd2d-mofx', 'position:absolute;left:' + (cx - 33) + 'px;top:' + (cy - 33) + 'px;width:66px;height:66px;' +
+      'border-radius:50%;border:2px solid rgba(193,154,61,.75);opacity:0;pointer-events:none', rad);
+    var ra = rip.animate([{ opacity: .6, transform: 'scale(.55)' }, { opacity: 0, transform: 'scale(1.55)' }],
+      { duration: 620, easing: 'cubic-bezier(.22,.61,.36,1)' });
+    moFx.push(ra);
+    ra.onfinish = function () { rip.remove(); };
+    rvT.push(setTimeout(function () { rip.remove(); }, 1100));
+    if (!oldEl || !dOld) return;
+    var ox = dOld[0] + 43, oy = dOld[1] - 50 + 43;
+    var comet = mk('div', 'd2d-mofx', 'position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;' +
+      'background:radial-gradient(circle,#F4D68A,#C19A3D 60%,rgba(193,154,61,0) 78%);opacity:0;pointer-events:none', rad);
+    var mx = (ox + cx) / 2, my = (oy + cy) / 2, nx = -(cy - oy), ny = cx - ox, nl = Math.hypot(nx, ny) || 1;
+    var px = mx + nx / nl * 46, py = my + ny / nl * 46, kf = [];
+    for (var i = 0; i <= 8; i++) {
+      var t = i / 8, u = 1 - t;
+      kf.push({
+        transform: 'translate(' + (u * u * ox + 2 * u * t * px + t * t * cx) + 'px,' + (u * u * oy + 2 * u * t * py + t * t * cy) + 'px)',
+        opacity: (i === 0 || i === 8) ? 0 : .95, offset: t
+      });
+    }
+    var ca = comet.animate(kf, { duration: 520, easing: 'ease-in-out' });
+    moFx.push(ca);
+    ca.onfinish = function () { comet.remove(); };
+    rvT.push(setTimeout(function () { comet.remove(); }, 1000));
+  }
+  /* 小鹭「听到了」：点头 + 书光闪一下（挂在发送 / 点胶囊 / 点 IP 上） */
+  function moHeroGreet() {
+    if (!MO) return;
+    var hero = document.querySelector('.d2d-stg-hero');
+    if (hero) moOne(hero, [
+      { transform: 'rotate(0deg)' },
+      { transform: 'rotate(3deg) translateY(2px)', offset: .4 },
+      { transform: 'rotate(-1.2deg)', offset: .75 },
+      { transform: 'rotate(0deg)' }
+    ], { duration: 420, easing: 'ease-in-out', composite: 'add' });
+    var stg = document.querySelector('.d2d-stg');
+    if (!stg) return;
+    var fl = mk('div', 'd2d-mofx', 'position:absolute;left:558px;top:330px;width:500px;height:180px;border-radius:50%;' +
+      'background:radial-gradient(50% 50% at 50% 60%,rgba(122,196,140,.4),rgba(122,196,140,0) 72%);opacity:0;pointer-events:none', stg);
+    var fa = fl.animate([{ opacity: 0 }, { opacity: .8, offset: .35 }, { opacity: 0 }], { duration: 520, easing: 'ease-out' });
+    moFx.push(fa);
+    fa.onfinish = function () { fl.remove(); };
+    rvT.push(setTimeout(function () { fl.remove(); }, 900));
+  }
+  /* 胶囊「飞入输入框」：缩飞过去 → 原位 pop 回来；只加视觉，填充/提示逻辑不动 */
+  function moCapFly(cap) {
+    if (!MO || !cap || !cap.animate) return;
+    var inp = document.getElementById('d2dStgIn'); if (!inp) return;
+    var s = Math.min(1, (SH && SH.wrap ? SH.wrap.clientWidth : 1920) / 1920) || 1;
+    var a = cap.getBoundingClientRect(), b = inp.getBoundingClientRect();
+    var dx = ((b.left + b.width / 2) - (a.left + a.width / 2)) / s;
+    var dy = ((b.top + 24) - (a.top + a.height / 2)) / s;
+    var fly = cap.animate([
+      { transform: 'translate(0px,0px) scale(1)', opacity: 1 },
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.75)', opacity: 0 }
+    ], { duration: 260, easing: 'cubic-bezier(.5,0,.75,.4)', fill: 'forwards' });
+    moFx.push(fly);
+    fly.onfinish = function () {
+      fly.cancel();
+      var back = cap.animate([
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.75)', opacity: 0 },
+        { transform: 'translate(0px,0px) scale(1.05)', opacity: 1, offset: .7 },
+        { transform: 'translate(0px,0px) scale(1)', opacity: 1 }
+      ], { duration: 320, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+      moFx.push(back);
+      back.onfinish = function () { var i = moFx.indexOf(back); if (i >= 0) moFx.splice(i, 1); };
+    };
   }
 
   /* 旧原型页物理搬迁：#page 内容宽 = 1664 − 24×2 = 1616 = .d2d-body 宽 → 零布局损伤。
@@ -3103,7 +3348,8 @@ window.__D2D_ASSETS={"arch-arrow11":"data:image/png;base64,iVBORw0KGgoAAAANSUhEU
   function buildStage(body) {
     var stg = mk('div', 'd2d-stg', '', body);
     img('stage-bg', 0, -17, 1616, 900, stg, 'd2d-stg-bg');
-    img('hero-image', 558, 255, 500, 252.2, stg, 'd2d-stg-hero');
+    var hero = img('hero-image', 558, 255, 500, 252.2, stg, 'd2d-stg-hero');
+    hero.setAttribute('data-act', 'hero');   /* v14：点 IP = 打招呼点头（纯视觉） */
     /* 中央 Welcome */
     T('Hi，我是智能学伴 ', { x: 584, y: 60.1, s: 42, lh: 58.8, w: 900, f: 's', col: '#0C1F1A', wd: 355, ls: 1 }, stg);
     T('小鹭', { x: 947, y: 60.1, s: 42, lh: 58.8, w: 900, f: 's', c: 'xiaolu', wd: 85, ls: 1 }, stg);
@@ -3180,8 +3426,10 @@ window.__D2D_ASSETS={"arch-arrow11":"data:image/png;base64,iVBORw0KGgoAAAANSUhEU
     [58.3, 220.9, 7, '资源使用', 39], [118.1, 114.1, 8, '成长记录', 44], [284.5, 72.9, 9, '成长记录', 44]
   ];
   function paintBub(el, d, gold) {
+    /* 重绘会整体覆盖 className：入场未收口时点了球，须保住 v14 入场类 */
+    var keep = el.classList.contains('d2d-abubin') ? ' d2d-abubin' : '';
     el.innerHTML = '';
-    el.className = 'd2d-abub' + (gold ? ' on' : '');
+    el.className = 'd2d-abub' + (gold ? ' on' : '') + keep;
     if (gold) {
       T('维度' + d[2], { x: 31.5, y: 18, s: 8, lh: 11.2, w: 400, ls: .96, col: '#7D948A', wd: 23, al: 'center' }, el);
       T(d[3], { x: 19, y: 30, s: 12, lh: 16.8, w: 700, col: '#0C1F1A', wd: 48, al: 'center' }, el);
@@ -3331,10 +3579,10 @@ window.__D2D_ASSETS={"arch-arrow11":"data:image/png;base64,iVBORw0KGgoAAAANSUhEU
 
     /* 雷达区 34:3828（不裁切：orbit 上溢由内卡 clips 收边）
        树 dump 的 bbox 以查询根 col1 为原点归零，不是父相对 → 本区子元素统一减容器 y=50 */
-    var rad = mk('div', '', 'position:absolute;left:0;top:50px;width:920px;height:330px', W1);
-    img('arch-orbit', 238, -158, 444, 467, rad);
-    img('arch-ring-o', 53.78, 67.48, 812.5, 211.5, rad);
-    img('arch-ring-i', 183, 108.7, 554, 113.5, rad);
+    var rad = mk('div', 'd2d-arad', 'position:absolute;left:0;top:50px;width:920px;height:330px', W1);
+    img('arch-orbit', 238, -158, 444, 467, rad, 'd2d-aorb');
+    img('arch-ring-o', 53.78, 67.48, 812.5, 211.5, rad, 'd2d-ring-o');
+    img('arch-ring-i', 183, 108.7, 554, 113.5, rad, 'd2d-ring-i');
     var bubs = [], gold = 0;
     ABUB.forEach(function (d, i) {
       var b = mk('div', 'd2d-abub', 'left:' + d[0] + 'px;top:' + (d[1] - 50) + 'px', rad);
@@ -3343,8 +3591,10 @@ window.__D2D_ASSETS={"arch-arrow11":"data:image/png;base64,iVBORw0KGgoAAAANSUhEU
       bubs.push(b);
     });
     function setGold(n) {
+      var old = gold;
       gold = (n + 9) % 9;
       bubs.forEach(function (b, i) { paintBub(b, ABUB[i], i === gold); });
+      if (old !== gold) moGoldHandoff(bubs[old], bubs[gold], rad, ABUB[old], ABUB[gold]);
     }
 
     /* 上一维 / 下一维 34:3888 */
@@ -3560,10 +3810,14 @@ window.__D2D_ASSETS={"arch-arrow11":"data:image/png;base64,iVBORw0KGgoAAAANSUhEU
       if (SH && SH.act && SH.act(a, t)) return;
       if (a === 'sq' || a === 'cap') {
         var q = t.getAttribute('data-q');
+        if (a === 'cap') { moCapFly(t); moHeroGreet(); }
         fillInput(page === 'chat' ? 'd2dStgPh' : 'd2dChatPh', q);
         toast('已填入问题：' + q);
       } else if (a === 'send') {
+        moHeroGreet();
         toast('小鹭正在思考…（演示）');
+      } else if (a === 'hero') {
+        moHeroGreet();
       } else if (a === 'fullscreen') {
         render('chat');
       } else if (a === 'ignore') {
@@ -3643,7 +3897,7 @@ window.__D2D_ASSETS={"arch-arrow11":"data:image/png;base64,iVBORw0KGgoAAAANSUhEU
   }
 
   window.addEventListener('resize', fit);
-  window.D2D = { render: render, hide: hide, fit: fit, get page() { return curPage; } };
+  window.D2D = { render: render, hide: hide, fit: fit, moFreeze: moFreeze, get page() { return curPage; } };
 })();
 </script>
 <script>

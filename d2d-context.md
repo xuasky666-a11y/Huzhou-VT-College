@@ -385,3 +385,17 @@
 - **坑7（reduced-motion 的 CSS 兜底管不到 SMIL）**：`@media (prefers-reduced-motion)` 只能压 CSS 动画/过渡；path/career 的脉冲是 SMIL `<animate>` → 需要在 `enterMotion` 里逐 `svg.pauseAnimations()`（实测 30/30 `animationsPaused()=true`），同时 `.d2d-rv` 强制可见、`MO` 直接不挂 `mo` 类。
 - **hover 保像素**：已校准的岗位卡 `.wz2-job:hover` **只加 box-shadow 不动几何**（transform 留给 `:active`），否则 @2x 对稿数值会漂；登录/磁贴等未校准组件才允许 hover 位移。
 - **验收**：A/B 六组 mean ≤0.0004、>16 像素 0%，load 掩码后 max=0，path 冻结后 0.0001；@2x 对稿 wz1 6.67 / wz2 12.71 / sel2 14.30 / sel3 12.80 / 默认卡 29.73 / load 0.09（与 v12.5 同档）；1440×900 / 1280×800 / 1280×640 三档 scale 与弹窗中心 old/new 逐位相等、滚到底落点相同、归位后残留类 0；18 次快速换页 errs=0；弱网 2.4Mbps 挂载即播；单文件 **18584KB** file:// 全流程（含回退换步）errs=0。脚本 `_d2d/m6ab.py`、`m6diff.py`；截图 `v13-old-*` / `v13-new-*` / `m6-*`。
+
+## 19. v14 动效层：档案星环 / 学伴 IP / 漂浮胶囊（12-03）
+
+- **诉求与受控例外**：用户点名要这三处「生动活泼」→ v13「不新增无限循环」的红线在此三处开例外，代价是必须建立**可冻结契约**：所有 idle 走 WAAPI 并登记 `moIdle[]`，一次性特效登记 `moFx[]`（`onfinish` 自摘），装饰叠层统一 `.d2d-mofx` + 基准 `opacity:0` + `pointer-events:none`；`moClean()` 换页 cancel 全部 + 移除叠层 + 摘入场类；`window.D2D.moFreeze()` 供验收定格；capture / static / reduced-motion 三档 `MO=false`，动画与叠层**根本不创建**。
+- **结构**：`moStage(S,page)` 只加入场类（档案 `.d2d-ringin/.d2d-orbin/.d2d-abubin`，学伴 `.d2d-heroin/.d2d-capin` + `--sx` 方向），1000ms 后摘类再 `moStartIdle`；`enterMotion` 里档案 / 学伴的 `casSel` 要把 `.d2d-abub` / `.d2d-cap` 从通用级联选择器里剔掉，否则两套入场打架。`buildArchive` 的雷达容器加 `.d2d-arad`、三张图加 `.d2d-aorb/.d2d-ring-o/.d2d-ring-i` 供查询；`buildStage` 的 hero 加 `data-act="hero"`。
+- **坑1（pause 归零 ≠ 静帧零回归，必须 cancel）**：`moFreeze` 最初用 `a.pause(); a.currentTime=-ph` 把相位归零，几何精测（`m7geo.py`）证明 rect 逐位相同，但 computed transform 留下 `matrix(1,0,0,1,0,0)` 而非 `none` → 元素仍被提升为合成层，文字/描边走另一条光栅化路径，archive mean 0.22 / max 663、chat mean 0.15 / max 139 全是边缘伪差异。**改成 `a.cancel()` 后四页 max=0**。结论：对稿定格要的是「效果彻底消失」，不是「停在第 0 帧」。
+- **坑2（无限 idle 让 Playwright 永远点不下去）**：`page.click('.d2d-cap')` 报 `element is not stable` 重试 30s 超时——漂浮动画使 bbox 每帧变化。验收脚本对这三处元素一律 `force=True`（跳过 stability 检查）；真人点击不受影响。
+- **坑3（paintBub 覆盖 className 会抹掉入场类）**：`paintBub` 里 `el.className='d2d-abub'+(gold?' on':'')` 是整体覆盖，入场未收口时点球会把 `.d2d-abubin` 抹掉 → 该球瞬间闪现。重绘前先 `classList.contains` 存一份再拼回去。同理涟漪 / 彗星必须挂父容器 `rad`，不能挂气泡内部（innerHTML 会被清空）。
+- **坑4（`.mo` hover 特异性压过 `:active`）**：v13 的 `.d2d-abub:active`（0,2,0）压不过 v14 的 `#d2dApp.mo .d2d-abub:hover`（1,3,0）→ 按下无反馈。凡在 `.mo` 下加强了 hover，必须同层补 `.mo ... :active`。
+- **坑5（胶囊飞入的位移要除舞台 scale）**：舞台整体 `scale(s)`，`getBoundingClientRect` 给的是屏幕像素，WAAPI 写的是舞台内坐标 → `dx=(inpCx-capCx)/s`，`s=min(1, SH.wrap.clientWidth/1920)`。1280 宽（s=0.667）实测飞行方向与落点仍正确指向输入框。
+- **坑6（A/B 截图前指针要挪到中性角）**：`p.mouse.move(2,2)` 固定指针，避免上一轮点击留下的 hover 抬升 / `:has()` 聚焦降透明污染静帧。本轮实测主因是坑1，但这条应作为 A/B 脚本的固定动作。
+- **坑7（career 页本身非确定性）**：岗位地图有既有雾带漂移与指针视差，**同一端口连截两张** mean 1.94 / max 678，远大于 A/B 的 0.31 / 7 → 该页残差属固有抖动，不能算回归；判定前先用「同端口自比」量出抖动底噪。
+- **环境（本机跑 Playwright 的正确姿势）**：系统 `python3` 与 `~/.local/bin/python3.12` 都没有 playwright 模块，`~/Library/Caches/ms-playwright` 里也没有 chromium。可用命令：`uv run --quiet --with playwright --with pillow --with numpy python 脚本.py`，且必须 `pw.chromium.launch(channel='chrome')` 复用系统 Chrome（`/Applications/Google Chrome.app`）。PIL / numpy 系统 python 已有，纯图像处理可直接 `python3`。
+- **验收**：A/B today / archive / chat / res **max=0**、path max=2、career 0.31（底噪 1.94）；档案入场 12 类 / idle 13 条、学伴入场 9 类 / idle 18 条，冻结后 0/0；点球与上一维 / 下一维均出涟漪+彗星且 gold 索引正确；胶囊飞入回弹归位、文本照常填入；8 次快速换页无残留 errs=0；三档视口 idle 数一致、横向溢出 0；reduced / static / capture 三档 mo=false、动画 0、叠层 0；单文件 **18600KB** file:// 全流程 errs=0。脚本 `_d2d/m7probe.py`（功能）、`m7ab.py`（A/B+活帧）、`m7geo.py`（几何精测）、`m7view.py`（视口+飞入落点+底噪）、`m7file.py`（离线）；截图 `v14-*`。
