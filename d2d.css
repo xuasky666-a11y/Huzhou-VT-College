@@ -34,10 +34,10 @@
 .d2d-topband{position:absolute;left:0;top:0;width:1664px;height:76px;pointer-events:none;opacity:0;transition:opacity .18s ease;background:linear-gradient(180deg,#F5F3EA 0%,#F5F3EA 50.48%,rgba(245,243,234,.5) 100%);-webkit-backdrop-filter:blur(60px);backdrop-filter:blur(60px);border-bottom:1px solid rgba(255,255,255,.5)}
 .d2d-scroll.scrolled .d2d-topband{opacity:1}
 .d2d-top{position:absolute;left:24px;top:16px;width:1616px;height:44px}
-/* 自制滚动条（舞台语言：墨绿轨 + 苔绿拇指），原生条零占位以保 1616 内容宽 */
-.d2d-sbar{position:absolute;width:6px;border-radius:6px;background:rgba(12,31,26,.07);cursor:pointer;transition:opacity .2s ease}
-.d2d-sbar-t{position:absolute;left:0;top:0;width:6px;border-radius:6px;background:#B7C6B8;transition:background .16s ease}
-.d2d-sbar:hover .d2d-sbar-t{background:#8FA891}
+/* 自制滚动条（v19：轨默认隐形、拇指主题绿渐变，与进度条同语言；原生条零占位以保 1616 内容宽） */
+.d2d-sbar{position:absolute;width:6px;border-radius:6px;background:transparent;cursor:pointer;transition:opacity .2s ease,background .16s ease}
+.d2d-sbar-t{position:absolute;left:0;top:0;width:6px;border-radius:6px;background:linear-gradient(180deg,#009A44,#1D7A5B);transition:background .16s ease}
+.d2d-sbar:hover .d2d-sbar-t{background:#1D7A5B}
 /* 旧原型页物理搬迁：#page 内容宽 1616 == .d2d-body 宽，抵消其自身 padding */
 .d2d-legacy{position:absolute;left:-24px;top:-12px;width:1664px}
 .d2d-legacy #page{position:static;display:block;width:1664px;max-height:none;height:auto;overflow:visible;padding:12px 24px 28px;scroll-behavior:auto}
@@ -47,8 +47,8 @@
 /* 旧原型内滚区的滚动条也迁到舞台语言（与 .d2d-sbar 同色同宽） */
 .d2d-legacy ::-webkit-scrollbar{width:6px;height:6px}
 .d2d-legacy ::-webkit-scrollbar-track{background:rgba(12,31,26,.07);border-radius:6px}
-.d2d-legacy ::-webkit-scrollbar-thumb{background:#B7C6B8;border-radius:6px;border:none}
-.d2d-legacy ::-webkit-scrollbar-thumb:hover{background:#8FA891}
+.d2d-legacy ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#009A44,#1D7A5B);border-radius:6px;border:none}
+.d2d-legacy ::-webkit-scrollbar-thumb:hover{background:#1D7A5B}
 /* 二级页品牌标记统一回设计师切图（与首页 secHead 同一张 section-icon、同 20×20 / gap 8），
    覆盖旧壳 app.css 里 h3::before 的手写 SVG；作用域限 .d2d-legacy，教师/教务旧壳不受影响 */
 .d2d-legacy .phead h3{gap:8px}
@@ -199,7 +199,7 @@
 .d2d-stg{position:absolute;left:0;top:0;width:1616px;height:865px;border-radius:24px;overflow:hidden;background-color:var(--d-gold);background-image:linear-gradient(rgba(255,255,255,.97),rgba(255,255,255,.97));box-shadow:inset 0 0 0 1px #E5D8B8}
 .d2d-stg-bg{position:absolute;left:0;top:-17px;width:1616px;height:900px;pointer-events:none}
 .d2d-stg-hero{position:absolute;left:558px;top:255px;width:500px;height:252.2px;pointer-events:none}
-.d2d-cap{position:absolute;height:41px;border-radius:24px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #F2EBDA,0 6px 36px rgba(31,42,36,.08);display:flex;align-items:center;padding:0 20px;gap:6px;cursor:pointer}
+.d2d-cap{position:absolute;height:41px;border-radius:24px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #F2EBDA,0 6px 36px rgba(31,42,36,.08);display:flex;align-items:center;padding:0 12px;gap:6px;cursor:pointer}
 .d2d-cap .di{position:static;width:16px;height:16px}
 .d2d-cap .dt{position:static}
 .d2d-stg-in{position:absolute;border-radius:20px;box-shadow:inset 0 0 0 .5px #E5D8B8,0 0 0 .5px #E5D8B8,0 4px 20px rgba(0,0,0,.04);overflow:hidden}
@@ -224,8 +224,20 @@
    几何取自 _d2d/v18-chat-menu|conv|input.txt，色值取自 _d2d/v18spec.py（fills 逐层）
    ============================================================ */
 .d2d-cv{position:absolute;border-radius:24px;background:#FFFDF7;box-shadow:inset 0 0 0 1px #E6D8B8;overflow:hidden}
-/* 左菜单右边框：individualStrokeWeights right=1 INSIDE → 占 279..280 */
-.d2d-cv-menu{position:absolute;border-right:1px solid #F7F0DF}
+/* 左菜单右边框：individualStrokeWeights right=1 INSIDE → 占 279..280；
+   v19 运行态菜单填充容器高恒可见，矮视口下菜单自身可滚（原生条零占位） */
+.d2d-cv-menu{position:absolute;border-right:1px solid #F7F0DF;overflow-y:auto;scrollbar-width:none}
+.d2d-cv-menu::-webkit-scrollbar{width:0;height:0}
+/* v19 右栏独立滚动容器：滚动只发生在对话内容，左菜单与输入框不动 */
+.d2d-cv-rs{position:absolute;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.d2d-cv-rs::-webkit-scrollbar{width:0;height:0}
+/* v19 思考态 / 打字机光标（仅 MO 运行态出现，收口自摘） */
+.d2d-cv-think{position:absolute;display:flex;align-items:center}
+.d2d-cv-think .di{position:static;width:14px;height:14px}
+.d2d-cv-think .dt{position:static}
+.d2d-cv-dots{position:absolute;width:20px;height:4px}
+.d2d-cv-dots i{position:absolute;top:0;width:4px;height:4px;border-radius:4px;background:#009A44}
+.d2d-cv-caret{position:absolute;width:2px;border-radius:1px;background:#009A44}
 .d2d-cv-new{position:absolute;border-radius:12px;background:#F6EEDA;box-shadow:inset 0 0 0 1px #E4D3A8;cursor:pointer}
 /* 功能项 / 历史项：稿面 fills 与 strokes 均 visible=false（58:7019/7041/7105…）→ 透明无描边 */
 .d2d-cv-fn{position:absolute;border-radius:12px;cursor:pointer}
@@ -404,9 +416,9 @@ body.d2d-on #login{z-index:260}
 .d2d-anav:active,.d2d-apn:active,.d2d-add:active,.d2d-aset:active,.d2d-adet:active{transform:scale(.985);transition-duration:.08s}
 .d2d-nav:not(.on):hover{transform:translateX(3px)}
 .d2d-nav:not(.on):active{transform:translateX(3px) scale(.99);transition-duration:.08s}
-/* 自绘滚动条：hover 加深轨、拖拽加深拇指（沿用舞台墨绿 / 苔绿语言） */
-.d2d-sbar:hover{background:rgba(12,31,26,.12)}
-.d2d-sbar:active .d2d-sbar-t{background:#6E8A72}
+/* 自绘滚动条：hover 显轨、拖拽加深拇指（沿用舞台主题绿语言） */
+.d2d-sbar:hover{background:rgba(12,31,26,.06)}
+.d2d-sbar:active .d2d-sbar-t{background:#004D22}
 /* 键盘焦点：只在 focus-visible 时描边，鼠标点击不留痕 */
 #d2dApp :focus-visible{outline:2px solid #009A44;outline-offset:2px}
 /* ============================================================

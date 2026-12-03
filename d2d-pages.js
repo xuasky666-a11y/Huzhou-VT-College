@@ -240,11 +240,13 @@
      元素仍被提升为合成层，文字/描边抗锯齿路径与稿面不同 → 静帧对稿出现边缘伪差异。
      cancel 后 computed transform 回到 none，光栅化路径与改动前完全一致。 */
   function moFreeze() {
+    cvStop();
     moIdle.forEach(function (a) { try { a.cancel(); } catch (e) {} }); moIdle = [];
     moFx.forEach(function (a) { try { a.cancel(); } catch (e) {} }); moFx = [];
     [].forEach.call(document.querySelectorAll('.d2d-mofx'), function (e) { e.remove(); });
   }
-  function moClean() {
+  function moClean(keepCv) {
+    if (!keepCv) cvStop();
     if (rvIO) { rvIO.disconnect(); rvIO = null; }
     rvT.forEach(clearTimeout); rvT = [];
     moIdle.forEach(function (a) { try { a.cancel(); } catch (e) {} }); moIdle = [];
@@ -289,13 +291,14 @@
       [].forEach.call(S.app.querySelectorAll('svg'), function (s) { if (s.pauseAnimations) try { s.pauseAnimations(); } catch (e) {} });
     }
     if (!MO) return;
-    moClean();
+    moClean(true);   /* 入场编排不清流式回答计时器（conv 的打字机刚在 buildConv 启动） */
     S.app.classList.add('mo');
     [].forEach.call(S.side.querySelectorAll('.d2d-nav'), function (n, i) { n.style.setProperty('--i', i); });
     var b = S.body, units = [];
     if (page === 'today') units = [].slice.call(b.querySelectorAll(':scope > div > *'));
     else if (page === 'chat') units = [].slice.call(b.querySelectorAll('.d2d-stg > *')).filter(function (e) { return !e.classList.contains('d2d-stg-bg'); });
-    else if (page === 'conv') units = [].slice.call(b.querySelectorAll('.d2d-cv-menu,.d2d-cv-col>*,.d2d-cv-in'));
+    else if (page === 'conv') units = [].slice.call(b.querySelectorAll('.d2d-cv-menu,.d2d-cv-col>*,.d2d-cv-in'))
+      .filter(function (e) { return !/d2dCvSrc|d2dCvCard|d2dCvFq|d2dCvAns/.test(e.id) && !e.classList.contains('d2d-cv-bub'); });
     else if (page === 'archive') units = [].slice.call(b.children);
     else {
       var lg = b.querySelector('.d2d-legacy #page');
@@ -624,7 +627,7 @@
     SH.scroll.style.height = (H - 24) + 'px';
     SH.scr.style.height = CAP ? '' : (H - 24) + 'px';
     if (SH.lg) SH.lg.style.setProperty('--d2dH', H + 'px');
-    if (SH.bar) SH.bar.setH(H - 117);
+    if (SH.bar) SH.bar.setH(H - 124);
     if (SH.onH) SH.onH(H);
   }
 
@@ -682,7 +685,7 @@
     SH = { app: app, wrap: wrap, stage: stage, tex: tex, side: side, l2: l2, term: term,
       scroll: scroll, scr: scr, band: band, top: top, body: body, page: page, M: M, H: H, bar: null, onH: null };
     setH(H);
-    if (!CAP) SH.bar = sbar(scr, scroll, 1646, 77, H - 117);
+    if (!CAP) SH.bar = sbar(scr, scroll, 1652, 88, H - 124);
     /* 下滑状态：一旦滚动，顶栏带淡入磨砂，滚上来的内容在带下淡出；侧栏/顶栏本身不动 */
     scr.addEventListener('scroll', function () {
       scroll.classList.toggle('scrolled', scr.scrollTop > 0);
@@ -938,7 +941,8 @@
   ];
   var CAPS_R = [
     [1098, 157, 228, '帮我排一下本周学习方案？'],
-    [1158, 234, 297, '在题库中创建一个AI批阅功能文件夹？'],
+    /* v19：右二胶囊文案与稿面演示问（CV_CANON）逐字一致；宽 0 = 运行时按文本实测 hug */
+    [1059, 234, 0, '变频调速实训中，电机的转速是怎么根据频率算出来的？'],
     [1158, 311, 255, '把这次实验核对写进成长档案？'],
     [1098, 388, 173, '离毕业还差什么？']
   ];
@@ -958,7 +962,9 @@
     T('说事实 · 说卡点 · 说一步就能做的事', { x: 664.5, y: 130.8, s: 16, lh: 22.4, w: 400, c: null, col: '#5F6F66', wd: 287, ls: 2, al: 'center' }, stg);
     /* 左右胶囊 */
     CAPS_L.concat(CAPS_R).forEach(function (c) {
-      var cap = box('d2d-cap', c[0], c[1], c[2], 41, stg);
+      /* 稿面 hug = pad12×2 + icon16 + gap6 + 文本宽；宽 0 的条目按实测文本补同一常量 */
+      var cw = c[2] || Math.ceil(cvM(c[3], 14, 500, false, null).w) + 46;
+      var cap = box('d2d-cap', c[0], c[1], cw, 41, stg);
       cap.setAttribute('data-act', 'cap'); cap.setAttribute('data-q', c[3]);
       img('stage-msg16', 0, 0, 16, 16, cap);
       T(c[3], { flow: 1, s: 14, lh: 16.8, w: 500, c: 'lab' }, cap);
@@ -1273,10 +1279,15 @@
     var boxH = inY + 208;
     /* 稿面容器顶 87（页坐标）= scroll 12 + body margin-top 75；底留 16 → 页高 = 容器高 + 115（稿面 1653） */
     S.body.style.margin = '75px 24px 16px';
-    var C = box('d2d-cv', 0, 0, 1616, boxH, S.body);
+    /* v19 运行态：容器填充可视高 → 左菜单恒在视口内，滚动只发生在右栏；输入框钉底。
+       capture 仍按稿面整高展开，像素对稿口径不变。 */
+    var live = !CAP;
+    var Hc = live ? Math.max(420, S.scr.clientHeight - 91) : boxH;
+    if (live) S.body.style.height = Hc + 'px';
+    var C = box('d2d-cv', 0, 0, 1616, Hc, S.body);
 
     /* ---- 左侧对话菜单 58:6948 ---- */
-    var M = box('d2d-cv-menu', 0, 0, 280, boxH, C);
+    var M = box('d2d-cv-menu', 0, 0, 280, Hc, C);
     var nw = box('d2d-cv-new', 16, 16, 213, 42, M);
     nw.setAttribute('data-act', 'cvnew');
     img('cv-new18', 15, 12, 18, 18, nw);
@@ -1303,8 +1314,10 @@
       });
     });
 
-    /* ---- 对话区 55:5912 ---- */
-    var CV = box('d2d-cv-col', 510, 48, 876, colH, C);
+    /* ---- 对话区 55:5912（运行态套独立滚动容器 RS，稿面态直接落容器） ---- */
+    var rsH = Hc - 296;
+    var RS = live ? box('d2d-cv-rs', 510, 48, 876, rsH, C) : null;
+    var CV = box('d2d-cv-col', live ? 0 : 510, live ? 0 : 48, 876, colH, RS || C);
     T(CV_GREET, { x: 0, y: 0, s: 16, lh: 32, w: 400, f: 'p', col: '#1C1B26', wd: 876, k: 'wrap' }, CV);
     var bub = box('d2d-cv-bub', D.bub.x, rowY, D.bub.w, D.bub.h, CV);
     T(D.q, { x: 20, y: 10, s: 16, lh: 32, w: 400, f: 'p', col: '#1C1B26', wd: D.bub.tw, k: 'wrap' }, bub);
@@ -1316,6 +1329,7 @@
     });
     /* 来源行 55:5920：链接 icon + 双色 runs + 右侧六热区（首个带 #F2F2F7 底） */
     var src = box('', 0, srcY, 876, 28, CV);
+    src.id = 'd2dCvSrc';
     img('cv-link18', 0, 5, 18, 18, src);
     T('', { x: 28, y: 0, s: 14, lh: 28, w: 400, f: 'p', wd: 125,
       runs: [['问答来源：', '#1C1B26'], ['AI知识库', '#009A44']] }, src);
@@ -1326,6 +1340,7 @@
     });
     /* 相关推荐资源白卡 55:5937（876×369 r20，白 .8；知识点换行时按行高 54 递增） */
     var card = box('d2d-cv-card', 0, cardY, 876, D.cardH, CV);
+    card.id = 'd2dCvCard';
     img('cv-star24', 20, 23, 24, 24, card);
     T('相关推荐资源', { x: 50, y: 25.5, s: 16, lh: 19.2, w: 700, ls: .16, col: '#1C1B26' }, card);
     var ex = box('d2d-cv-exit', 826, 20, 30, 30, card);
@@ -1350,6 +1365,7 @@
     });
     /* 引申问题 55:6115：三条可点，点了填入输入框并点亮发送键 */
     var fq = box('', 0, fqY, D.fqW, 168, CV);
+    fq.id = 'd2dCvFq';
     D.fq.forEach(function (q) {
       var c = box('d2d-cv-q', 0, q[0], q[1], 48, fq);
       c.setAttribute('data-act', 'cvq'); c.setAttribute('data-q', q[3]);
@@ -1357,8 +1373,8 @@
       img('cv-arrow16', q[2], 16, 16, 16, c);
     });
 
-    /* ---- 输入框 57:6280（底栏白并入同一 r20 容器） ---- */
-    var inp = box('d2d-cv-in', 510, inY, 876, 160, C);
+    /* ---- 输入框 57:6280（底栏白并入同一 r20 容器；运行态钉容器底） ---- */
+    var inp = box('d2d-cv-in', 510, live ? Hc - 208 : inY, 876, 160, C);
     var ph = T('今天需要小鹭帮你做什么？输入 / 调用更多技能',
       { x: 20, y: 18, s: 16, lh: 25.6, w: 400, col: '#7F7E8C' }, inp);
     ph.id = 'd2dConvPh';
@@ -1380,37 +1396,141 @@
     sd.setAttribute('data-act', 'send');
     img('send16', 8, 8, 16, 16, sd);
     if (CAP) setH(boxH + 115);
+    if (live) {
+      S.bars = [sbar(RS, C, 1394, 48, rsH)];
+      S.onH = function () {
+        var ah = Math.max(420, S.scr.clientHeight - 91);
+        C.style.height = ah + 'px'; M.style.height = ah + 'px';
+        RS.style.height = (ah - 296) + 'px';
+        inp.style.top = (ah - 208) + 'px';
+        S.body.style.height = ah + 'px';
+        S.bars[0].setH(ah - 296);
+      };
+      if (MO) cvStream(RS, CV, D);
+    }
+  }
+
+  /* ============================================================
+     v19 流式回答：思考态 → 逐段打字机 → 来源 / 资源 / 引申 staged 揭示。
+     仅 MO 档运行；字符 span 全量占位保住换行布局，逐段收口塌回纯文本 →
+     播完后的静帧与稿面逐像素一致；capture / static / reduced 不启动，moFreeze 立即归位。
+     ============================================================ */
+  var cvT = [], cvTick = null, cvUndo = null;
+  function cvStop() {
+    cvT.forEach(clearTimeout); cvT = [];
+    if (cvTick) { clearInterval(cvTick); cvTick = null; }
+    if (cvUndo) { var u = cvUndo; cvUndo = null; u(); }
+  }
+  function cvStream(RS, CV, D) {
+    var ans = document.getElementById('d2dCvAns');
+    var paras = [].slice.call(ans.children);
+    var src = document.getElementById('d2dCvSrc'), card = document.getElementById('d2dCvCard'),
+      fq = document.getElementById('d2dCvFq'), bub = CV.querySelector('.d2d-cv-bub');
+    var tail = [src, card, fq];
+    tail.forEach(function (e) { e.style.opacity = '0'; });
+    paras.forEach(function (p) { p.style.visibility = 'hidden'; });
+    cvUndo = function () {
+      paras.forEach(function (el) {
+        var iEl = el.firstChild;
+        if (iEl && iEl.nodeType === 1) iEl.textContent = iEl.textContent;
+        el.style.visibility = '';
+      });
+      tail.forEach(function (e) { e.style.opacity = ''; });
+      [].forEach.call(CV.querySelectorAll('.d2d-cv-think,.d2d-cv-caret'), function (e) { e.remove(); });
+    };
+    if (bub) moOne(bub, [{ opacity: 0, transform: 'translateY(8px) scale(.97)' }, { opacity: 1, transform: 'none' }],
+      { duration: 300, easing: 'cubic-bezier(.22,.61,.36,1)' });
+    /* 思考态：深度思考 icon + 文案 + 三点呼吸（finite 4 轮，播完自摘） */
+    var th = box('d2d-cv-think', 0, D.greetH + 22 + D.rowH + 22, 220, 28, CV);
+    img('deepthink14', 0, 7, 14, 14, th);
+    T('正在思考', { x: 20, y: 4, s: 14, lh: 19.6, w: 500, f: 'p', col: '#5F6F66' }, th);
+    var dots = mk('div', 'd2d-cv-dots', 'left:82px;top:12px', th);
+    for (var d = 0; d < 3; d++) {
+      var dot = mk('i', '', 'left:' + d * 8 + 'px', dots);
+      moOne(dot, [{ opacity: .25 }, { opacity: 1, offset: .5 }, { opacity: .25 }],
+        { duration: 420, iterations: 4, delay: d * 140, easing: 'ease-in-out' });
+    }
+    var pi = 0;
+    function nextPara() {
+      if (pi >= paras.length) {
+        tail.forEach(function (e, i) {
+          cvT.push(setTimeout(function () {
+            e.style.opacity = '';
+            moOne(e, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
+              { duration: 320, easing: 'cubic-bezier(.22,.61,.36,1)' });
+          }, i * 140));
+        });
+        return;
+      }
+      var el = paras[pi], iEl = el.firstChild;
+      var head = +getComputedStyle(el).fontWeight >= 600;
+      el.style.visibility = '';
+      if (head) {
+        moOne(el, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
+          { duration: 260, easing: 'cubic-bezier(.22,.61,.36,1)' });
+        pi++; cvT.push(setTimeout(nextPara, 150));
+        return;
+      }
+      /* 正文打字机：span 全量占位（换行与终态一致），逐 tick 点亮 3 字 */
+      var full = iEl.textContent;
+      iEl.textContent = '';
+      var spans = [];
+      full.split('').forEach(function (ch) {
+        var s = document.createElement('span');
+        s.textContent = ch; s.style.visibility = 'hidden';
+        iEl.appendChild(s); spans.push(s);
+      });
+      var caret = mk('div', 'd2d-cv-caret', '', el);
+      var idx = 0, lh = parseFloat(getComputedStyle(el).lineHeight) || 26;
+      cvTick = setInterval(function () {
+        idx = Math.min(spans.length, idx + 3);
+        for (var k = 0; k < idx; k++) spans[k].style.visibility = '';
+        var last = spans[idx - 1];
+        caret.style.left = (last.offsetLeft + last.offsetWidth) + 'px';
+        caret.style.top = (last.offsetTop + 2) + 'px';
+        caret.style.height = (lh - 4) + 'px';
+        var y = el.offsetTop + last.offsetTop + lh;
+        if (y > RS.scrollTop + RS.clientHeight - 48) RS.scrollTop = y - RS.clientHeight + 96;
+        if (idx >= spans.length) {
+          clearInterval(cvTick); cvTick = null;
+          caret.remove(); iEl.textContent = full;
+          pi++; cvT.push(setTimeout(nextPara, 90));
+        }
+      }, 30);
+    }
+    cvT.push(setTimeout(function () { th.remove(); nextPara(); }, 900));
   }
 
   /* ============================================================
      成长档案 34:3602 — 左卡 34:3713 / 中列 34:3817 / 右列 34:4068
      全部坐标取自 _d2d/full-arch-left|col1|col2.txt，渐变取自 fills_css.py 现算
      ============================================================ */
-  /* 第 4 列 = 右列目标卡下标（v17 六卡走 flex 自动布局，落点运行时取 offsetTop，不再写死像素） */
+  /* v19：左导航 = 右列六维度卡的分类定位索引（文案 / 徽章宽 / 图标切图序 / 目标卡下标 / 环气泡下标）。
+     计数不写死：paintAnav 从 AK 同一数据源取维度分，统一单位「分」，与右卡大数字逐一对应。 */
   var ANAV = [
-    ['能力画像', '6 维', 32, 0], ['成长记录', '2', 19, 5], ['学分毕业', '148', 31, 0],
-    ['绿色素养', '3', 19, 3], ['证书实践', '5', 19, 2], ['资源足迹', '2', 19, 4]
+    ['课程学习', 40, 5, 0, 0], ['证书技能', 40, 4, 1, 1], ['实践经历', 40, 2, 2, 2],
+    ['绿色素养', 40, 3, 3, 3], ['资源使用', 40, 0, 4, 4], ['成长记录', 40, 1, 5, 7]
   ];
-  /* 图标白/暗切换：只有 arch-nav1-on 是白色切图，arch-nav2..6 是暗绿切图。
+  /* 图标白/暗切换：只有 arch-nav1-on 是白色切图，其余是暗绿切图。
      缺的那一态用同一张切图做 mask + 目标色填充，几何与描边宽度零损伤。
      暗绿 = strokes[渐变绿 → 黑.5] 合成：#009A44→#004D22 / #1D7A5B→#0F3D2E */
-  function aNavIcon(el, i, on) {
-    var white = i === 0, src = (window.__D2D_ASSETS && window.__D2D_ASSETS[white ? 'arch-nav1-on' : 'arch-nav' + (i + 1)]) ||
-      (A + (white ? 'arch-nav1-on' : 'arch-nav' + (i + 1)) + '.png');
-    if (white === on) { img(white ? 'arch-nav1-on' : 'arch-nav' + (i + 1), 12, 13, 18, 18, el); return; }
+  function aNavIcon(el, idx, on) {
+    var white = idx === 0, src = (window.__D2D_ASSETS && window.__D2D_ASSETS[white ? 'arch-nav1-on' : 'arch-nav' + (idx + 1)]) ||
+      (A + (white ? 'arch-nav1-on' : 'arch-nav' + (idx + 1)) + '.png');
+    if (white === on) { img(white ? 'arch-nav1-on' : 'arch-nav' + (idx + 1), 12, 13, 18, 18, el); return; }
     mk('div', 'di d2d-anav-ic', 'left:12px;top:13px;width:18px;height:18px;' +
       '-webkit-mask-image:url("' + src + '");mask-image:url("' + src + '");' +
       (on ? 'background:#FFFFFF' : 'background-image:linear-gradient(90deg,#004D22,#0F3D2E)'), el);
   }
-  function paintAnav(el, i, on) {
+  function paintAnav(el, i, on, count) {
     el.innerHTML = '';
     el.className = 'd2d-anav' + (on ? ' on' : '');
-    aNavIcon(el, i, on);
+    aNavIcon(el, ANAV[i][2], on);
     T(ANAV[i][0], { x: 39, y: 12, s: 14, lh: 19.6, w: on ? 900 : 400, c: on ? null : 'anav', col: on ? '#FFFFFF' : null }, el);
-    var bw = ANAV[i][2], bh = on ? 15 : 17;
+    var bw = ANAV[i][1], bh = on ? 15 : 17;
     var bd = box('', 188 - bw, on ? 14.5 : 13.5, bw, bh, el,
       'border-radius:' + (on ? 60 : 8) + 'px;background:' + (on ? 'rgba(255,253,246,.2)' : '#F5F3EA'));
-    T(ANAV[i][1], { x: 6, y: on ? 1 : 2, s: 11, lh: 13.2, w: 400, c: on ? 'abadgeon' : 'abadge', wd: bw - 12, al: 'right' }, bd);
+    T(count || '', { x: 6, y: on ? 1 : 2, s: 11, lh: 13.2, w: 400, c: on ? 'abadgeon' : 'abadge', wd: bw - 12, al: 'right' }, bd);
   }
 
   /* 9 气泡（34:3828 内）：n=维度序号，g=金色高亮 */
@@ -1547,13 +1667,7 @@
       var b = box('', c[1], c[2], c[3], 23, LC, 'border-radius:6px;background:#F5F3EA;box-shadow:inset 0 0 0 1px #E3DDCB');
       T(c[0], { x: 8, y: 4, s: 9.5, lh: 15.2, w: 400, col: '#5F6F66' }, b);
     });
-    var navs = [];
-    ANAV.forEach(function (n, i) {
-      var b = mk('div', 'd2d-anav', 'top:' + (302 + i * 46) + 'px', LC);
-      b.setAttribute('data-act', 'anav'); b.setAttribute('data-i', i);
-      paintAnav(b, i, i === 0);
-      navs.push(b);
-    });
+    var navs = [];   /* v19：导航在 AK 数据就位后建（徽章计数与右卡同源），见 AK.forEach 之后 */
     var bot = mk('div', '', 'position:absolute;left:0;top:' + (LH - 62) + 'px;width:220px;height:62px', LC);
     var as = box('d2d-aassist', 16, 16, 145, 30, bot);
     as.setAttribute('data-act', 'aassist');
@@ -1690,6 +1804,13 @@
         ai: '记录还少。写下来才算数——一条具体的记录比十句「我学了」有用。' }
     ];
     AK.forEach(function (o) { aCardU(W2, o); });
+    /* v19 左导航 = 右列六维度卡索引：徽章 = 该卡维度分 + 统一单位「分」（与右卡大数字同源同值） */
+    ANAV.forEach(function (n, i) {
+      var b = mk('div', 'd2d-anav', 'top:' + (302 + i * 46) + 'px', LC);
+      b.setAttribute('data-act', 'anav'); b.setAttribute('data-i', i);
+      paintAnav(b, i, i === 0, AK[i].num + ' 分');
+      navs.push(b);
+    });
 
     /* 列内滚动条（舞台语言）+ 视口自适应：左卡与内卡始终等于可视高，菜单永不滚动 */
     S.bars = [];
@@ -1706,12 +1827,25 @@
 
     /* 交互：菜单高亮 + 右列定位 / 学年切换 / 维度循环 */
     var TERMS = ['2026-2027 学年第一学期', '2026-2027 学年第二学期', '2025-2026 学年第二学期'], ti = 0, ni = 0;
+    function paintNavs() { navs.forEach(function (b, i) { paintAnav(b, i, i === ni, AK[i].num + ' 分'); }); }
+    /* 滚动spy：右列滚到哪张卡，左导航高亮就跟到哪（rAF 节流） */
+    var spyQ = false;
+    C2.addEventListener('scroll', function () {
+      if (spyQ) return; spyQ = true;
+      requestAnimationFrame(function () {
+        spyQ = false;
+        var idx = 0;
+        [].forEach.call(W2.children, function (c, i) { if (c.offsetTop <= C2.scrollTop + 60) idx = i; });
+        if (idx !== ni) { ni = idx; paintNavs(); }
+      });
+    });
     S.act = function (a, t) {
       if (a === 'anav') {
         ni = +t.getAttribute('data-i');
-        navs.forEach(function (b, i) { paintAnav(b, i, i === ni); });
+        paintNavs();
         C2.scrollTop = W2.children[ANAV[ni][3]].offsetTop;
-        toast('已切换：' + ANAV[ni][0]);
+        setGold(ANAV[ni][4]);
+        toast('已定位：维度' + (ni + 1) + ' · ' + ANAV[ni][0] + '（' + AK[ni].num + ' 分）');
       } else if (a === 'aterm') {
         ti = (ti + 1) % TERMS.length;
         ddt.firstChild.textContent = TERMS[ti];
@@ -1800,6 +1934,8 @@
           toast('先输入问题，或点一条快捷问题');
           return;
         }
+        /* v19：舞台 8 个快捷胶囊无论点哪条，发送后统一进稿面演示那一问一答（55:5697） */
+        if (page === 'chat' && CAPS_L.concat(CAPS_R).some(function (c) { return c[3] === ask; })) ask = CV_CANON;
         /* 发送 → 「问题已发送」对话态 55:5697，气泡与当前对话带走本次问题 */
         render('conv', ask);
       } else if (a === 'cvq') {
@@ -1889,6 +2025,8 @@
       S.body.style.margin = '76px 24px 24px';
       buildAlmanac(L); buildRes(L); buildPlan(L); buildCourses(L); buildFeed(L);
       buildChatCard(R); buildStudy(R); buildTasks(R);
+      /* v19：L/R 为绝对定位 → body 自身高 0，滚到底会贴边；显式补内容高，底留 24 由 body margin 给出 */
+      if (!CAP) S.body.style.height = Math.max(L.scrollHeight, R.scrollHeight) + 'px';
     } else {
       /* 三年路径 / 岗位地图 / 资源中心：旧原型内容搬进统一壳，顶栏与侧栏共用首页参数 */
       var host = mountLegacy(S.body);
