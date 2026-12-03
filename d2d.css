@@ -103,22 +103,30 @@
 .d2d-tb-user{position:absolute;left:1510px;top:1px;width:106px;height:42px;border-radius:12px;cursor:pointer;box-shadow:inset 0 0 0 1px #E5D8B8}
 
 /* ---------- Section 大标题（19:2170 组件） ---------- */
-.d2d-sh-icon{position:absolute;left:24px;top:30px;width:20px;height:20px}
-.d2d-sh-title{position:absolute;left:52px;top:26.8px}
-.d2d-sh-rule{position:absolute;top:39.5px;height:1px;background:var(--d-paper)}
-.d2d-sh-more{position:absolute;top:24px;width:88px;height:32px;border-radius:40px;background:var(--d-paper);cursor:pointer}
+.d2d-sh-icon{position:absolute;left:24px;top:29px;width:20px;height:20px}
+.d2d-sh-title{position:absolute;left:52px;top:26.5px}
+.d2d-sh-rule{position:absolute;top:38.5px;height:1px;background:var(--d-paper)}
+.d2d-sh-more{position:absolute;top:24px;width:88px;height:30px;border-radius:40px;background:var(--d-paper);cursor:pointer}
 .d2d-sh-more .dt{left:12px;top:8.2px;width:52px;text-align:center}
-.d2d-sh-more .di{left:64px;top:10px;width:12px;height:12px}
+.d2d-sh-more .di{left:64px;top:9px;width:12px;height:12px}
 
-/* ---------- Hero 13:6633 ---------- */
-.d2d-hero{background-image:radial-gradient(551.1848px 517.9236px at 1080.5009px -0.0000px,rgba(255,179,0,0.2) 0.0000%,rgba(255,188,32,0.175) 7.7500%,rgba(255,198,64,0.15) 15.5000%,rgba(255,207,96,0.125) 23.2500%,rgba(255,217,128,0.1) 31.0000%,rgba(255,226,159,0.075) 38.7500%,rgba(255,236,191,0.05) 46.5000%,rgba(255,245,223,0.025) 54.2500%,rgba(255,255,255,0.0) 62.0000%),linear-gradient(170.9100deg,#0C1F1A 7.7350%,#122B24 54.2265%,#1A3A30 92.2650%);overflow:hidden}
+/* ---------- 学习黄历 52:7997（440×278，左画右文） ----------
+   三层描边 gold a1 + white a.8 + black a.1 = #E5D8B8；Figma 描边绘于图片子元素之上，
+   .dm 的 inset 阴影被左图盖住，故 ::after 叠层补描边 */
+.d2d-alm{overflow:hidden}
+.d2d-alm::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;border-radius:24px;box-shadow:inset 0 0 0 1px #E5D8B8;pointer-events:none}
+.d2d-alm-pic{position:absolute;left:0;top:0;width:240px;height:278px;background-image:url("assets/d2d/almanac-paint.png");background-position:center;background-size:cover;background-repeat:no-repeat}
+.d2d-alm-gd{position:absolute;left:0;top:138px;width:240px;height:140px;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.4) 100%)}
+.d2d-alm .alm-w{text-shadow:0 4px 12px rgba(0,0,0,.16)}
+.d2d-alm-badge{position:absolute;width:20px;height:20px;border-radius:30px}
+.d2d-alm-rule{position:absolute;left:260px;top:223.2px;width:80px;height:1.6px;background:rgba(105,74,0,.51)}
 
-/* ---------- 资源宫格 13:7064 ---------- */
-.d2d-tile{position:absolute;width:274px;height:84px;border-radius:20px;overflow:hidden;cursor:pointer;box-shadow:inset 0 0 0 1px #F7F0DF}
-.d2d-tile .di.ic{left:21px;top:21px;width:42px;height:42px}
-.d2d-tile .nm{left:79px;top:21.4px;width:146px;overflow:hidden}
-.d2d-tile .sb{left:79px;top:46.7px;width:146px;overflow:hidden}
-.d2d-tile .di.ar{left:241px;top:36px;width:12px;height:12px}
+/* ---------- 资源宫格 52:7003（3×2 六格，217.3 宽） ---------- */
+.d2d-tile{position:absolute;width:217.3px;height:84px;border-radius:20px;overflow:hidden;cursor:pointer;box-shadow:inset 0 0 0 1px #F7F0DF}
+.d2d-tile .di.ic{left:17px;top:21px;width:42px;height:42px}
+.d2d-tile .nm{left:71px;top:22px;width:109.3px;overflow:hidden}
+.d2d-tile .sb{left:71px;top:47.8px;width:109.3px;overflow:hidden}
+.d2d-tile .di.ar{left:192.3px;top:36px;width:12px;height:12px}
 
 /* ---------- 方案行 13:6721 / 待办行 13:7004 ---------- */
 .d2d-prow{position:absolute;left:24px;width:1132px;border-radius:20px;box-shadow:inset 0 0 0 1px #F7F0DF}
@@ -132,7 +140,7 @@
 .d2d-btn.r6{border-radius:6px;gap:3px}
 
 /* ---------- 课程卡 13:6894 / 13:6931 / 13:6962 ---------- */
-.d2d-cc{position:absolute;top:76px;width:366.7px;height:182px;border-radius:20px;overflow:hidden;box-shadow:inset 0 0 0 1px #F7F0DF}
+.d2d-cc{position:absolute;top:74px;width:366.7px;height:182px;border-radius:20px;overflow:hidden;box-shadow:inset 0 0 0 1px #F7F0DF}
 .d2d-cc1{background-color:var(--d-green);box-shadow:none}
 /* 首卡描边 13:6894：底 SOLID 绿 + 顶 GRADIENT_RADIAL(白 .88→.98 @0→.756, 层 opacity .8)
    手柄剪切椭圆 → M·Mᵀ 特征分解得半轴 304.6151/233.6452、主轴 36.1168°、心 (122.413,0)
@@ -161,12 +169,12 @@
 .d2d-sq .d2d-chip .dt{position:static}
 
 /* ---------- 学情 13:7264 ---------- */
-.d2d-sum{position:absolute;left:24px;top:76px;width:372px;height:129px;border-radius:16px;box-shadow:inset 0 0 0 1px #F7F0DF}
+.d2d-sum{position:absolute;left:24px;top:74px;width:372px;height:129px;border-radius:16px;box-shadow:inset 0 0 0 1px #F7F0DF}
 .d2d-trk{position:absolute;border-radius:26px;overflow:hidden}
 .d2d-trk-in{position:absolute;left:0;top:0;height:12px;border-radius:6px;background-color:var(--d-green);background-image:linear-gradient(90deg,rgba(255,255,255,.03) 0%,rgba(255,255,255,.4) 93.38%,rgba(255,255,255,.6) 100%)}
 /* 进度内条描边 13:7304：GRADIENT_LINEAR 白 a0@.5020785 → a.2@1，1px INSIDE */
 .d2d-trk-in::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;border-radius:6px;padding:1px;background-image:linear-gradient(90deg,rgba(255,255,255,0) 50.2078%,rgba(255,255,255,.2) 100%);pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
-.d2d-wk{position:absolute;left:24px;top:225px;width:372px;height:264px}
+.d2d-wk{position:absolute;left:24px;top:223px;width:372px;height:264px}
 .d2d-wkrow{position:absolute;left:0;width:372px;height:70px;border-radius:12px;box-shadow:inset 0 0 0 1px #F7F0DF}
 .d2d-tip{position:absolute;left:0;top:202px;width:372px;height:62px;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px #F0E1C0}
 

@@ -19,6 +19,9 @@
     lab: ['rgba(0,154,68,.3)', 'rgba(0,0,0,.5)'],
     unit: ['rgba(0,154,68,.1)', 'rgba(0,0,0,.25)'],
     gold: ['rgba(255,179,0,.2)', 'rgba(0,0,0,.5)'],
+    /* 学习黄历 52:7997 文字双层真值（_d2d/v15-almanac-spec.txt） */
+    ghead: ['rgba(255,179,0,.7)', 'rgba(0,0,0,.7)'],
+    gbody: ['rgba(255,179,0,.2)', 'rgba(0,0,0,.7)'],
     blue: ['rgba(10,190,255,.2)', 'rgba(0,0,0,.5)'],
     red: ['rgba(235,60,33,.2)', 'rgba(0,0,0,.5)'],
     tip: ['rgba(255,179,0,.5)', 'rgba(0,0,0,.5)'],
@@ -84,12 +87,20 @@
     i.alt = ''; i.draggable = false;
     return i;
   }
-  /* 活写文字：o={x,y,s,lh,w,f(s=Serif/p=PingFang),c(预设),col,wd,ls,al,flow,clip,k} */
+  /* 活写文字：o={x,y,s,lh,w,f(s=Serif/p=PingFang),c(预设),col,wd,ls,al,flow,clip,k,nx,ny}
+     nx/ny：墨迹校准位移（CSS px）。Figma 行盒基线与浏览器 half-leading 有 0.5~1px 差，
+     逐块互相关实测后补偿；flow 块走 relative 偏移（不参与 flex 布局），绝对块直接并入 x/y。
+     实测 Chrome 字形墨迹按 1 CSS px 量化（0.25/0.5/0.75 与整数同像素），故取整步长，
+     参照稿落在两档之间时保留 ±0.5px 残差，按零位移差值择优。 */
   function T(txt, o, par) {
     var d = mk('div', 'dt' + (o.k ? ' ' + o.k : '') + (o.clip ? ' clip' : '') + (o.runs ? ' runs' : ''));
     var s = [];
-    if (!o.flow) s.push('left:' + o.x + 'px', 'top:' + o.y + 'px');
-    else s.push('position:relative');
+    if (!o.flow) s.push('left:' + (o.x + (o.nx || 0)) + 'px', 'top:' + (o.y + (o.ny || 0)) + 'px');
+    else {
+      s.push('position:relative');
+      if (o.nx) s.push('left:' + o.nx + 'px');
+      if (o.ny) s.push('top:' + o.ny + 'px');
+    }
     s.push('font:' + o.w + ' ' + o.s + 'px/' + o.lh + 'px ' +
       (o.f === 's' ? 'var(--d-serif)' : o.f === 'p' ? 'var(--d-ping)' : 'var(--d-sans)'));
     if (o.wd != null) s.push('width:' + o.wd + 'px');
@@ -124,36 +135,36 @@
     return d;
   }
 
-  /* ---------- Section 大标题（19:2170 组件） ---------- */
+  /* ---------- Section 大标题（19:2170 组件，v15 标题 20px） ---------- */
   function secHead(par, mw, title, tw) {
-    img('section-icon', 24, 30, 20, 20, par);
-    T(title, { x: 52, y: 26.8, s: 22, lh: 26.4, w: 900, f: 's', c: 'dk' }, par);
+    img('section-icon', 24, 29, 20, 20, par);
+    T(title, { x: 52, y: 26.5, s: 20, lh: 24, w: 900, f: 's', c: 'dk' }, par);
     var rl = 24 + 20 + 8 + tw + 16, ml = mw - 24 - 88;
     mk('div', 'd2d-sh-rule', 'left:' + rl + 'px;width:' + (ml - rl) + 'px', par);
-    var more = box('d2d-sh-more', ml, 24, 88, 32, par);
+    var more = box('d2d-sh-more', ml, 24, 88, 30, par);
     more.setAttribute('data-act', 'more');
     T('查看更多', { x: 12, y: 8.2, s: 13, lh: 15.6, w: 400, c: 'more', wd: 52, al: 'center' }, more);
-    img('arrow12-more', 64, 10, 12, 12, more);
+    img('arrow12-more', 64, 9, 12, 12, more);
     return more;
   }
   function mod(par, x, y, w, h) { return box('dm bg-g97', x, y, w, h, par); }
 
-  /* ---------- 通用 chip / 按钮组 ---------- */
-  function chip(par, x, y, w, bg, icon, txt, tc, h) {
+  /* ---------- 通用 chip / 按钮组（仅首页使用；nx/ny 为墨迹校准微位移） ---------- */
+  function chip(par, x, y, w, bg, icon, txt, tc, h, nx) {
     var c = box('d2d-chip ' + bg, x, y, w, h || 24, par);
     if (icon) img(icon, 0, 0, 14, 14, c);
-    T(txt, { flow: 1, s: 11, lh: 14.3, w: 400, c: tc }, c);
+    T(txt, { flow: 1, s: 11, lh: 14.3, w: 400, c: tc, nx: nx }, c);
     return c;
   }
-  function acts(par, x, y, h, ignPreset, ignSk) {
+  function acts(par, x, y, h, ignPreset, ignSk, ny) {
     var a = box('d2d-act', x, y, 146, h, par);
     var b1 = mk('div', 'd2d-btn bg-white' + (ignSk ? ' ' + ignSk : ''), 'width:52px;height:' + h + 'px', a);
     b1.setAttribute('data-act', 'ignore');
-    if (ignPreset) T('忽略', { flow: 1, s: 14, lh: 19.6, w: 500, c: ignPreset }, b1);
-    else T('忽略', { flow: 1, s: 14, lh: 19.6, w: 500, col: '#1C1B26' }, b1);
+    if (ignPreset) T('忽略', { flow: 1, s: 14, lh: 19.6, w: 500, c: ignPreset, ny: ny }, b1);
+    else T('忽略', { flow: 1, s: 14, lh: 19.6, w: 500, col: '#1C1B26', ny: ny }, b1);
     var b2 = mk('div', 'd2d-btn bg-go', 'width:80px;height:' + h + 'px', a);
     b2.setAttribute('data-act', 'go');
-    T('去学习', { flow: 1, s: 14, lh: 19.6, w: 500, col: '#009A44' }, b2);
+    T('去学习', { flow: 1, s: 14, lh: 19.6, w: 500, col: '#009A44', ny: ny }, b2);
     img('arrow10-green', 0, 0, 10, 10, b2);
     return a;
   }
@@ -168,7 +179,7 @@
 
   /* 页面元信息：顶栏大标题 / 副标 / 设计稿高（capture 截图用设计高，运行时用视口高） */
   var META = {
-    today: { t: '学习首页', c: '学习工作台', H: 1811 },
+    today: { t: '学习首页', c: '学习工作台', H: 1732 },
     path: { t: '三年路径', c: '课程地图与目标岗位', H: 980 },
     career: { t: '岗位地图', c: '环太湖机会与匹配度', H: 980 },
     res: { t: '资源中心', c: '超星资源与学习工具', H: 980 },
@@ -595,9 +606,12 @@
     SH.stage.style.height = H + 'px';
     SH.tex.style.height = H + 'px';
     SH.tex.style.backgroundSize = '260px ' + (H / 3.723076820373535).toFixed(2) + 'px';
-    SH.side.style.height = H + 'px';
-    SH.l2.style.top = (H - 96) + 'px';
-    SH.term.style.top = (H - 79) + 'px';
+    /* 侧栏为视口锚定（新稿 52:6989 实例高 1080）：capture 整页高于视口时侧栏仍止于 1080，
+       其下为画板底，与 Figma 整页导出一致；运行时 H 即视口高，行为不变 */
+    var sH = CAP ? Math.min(H, 1080) : H;
+    SH.side.style.height = sH + 'px';
+    SH.l2.style.top = (sH - 96) + 'px';
+    SH.term.style.top = (sH - 79) + 'px';
     SH.scroll.style.height = (H - 24) + 'px';
     SH.scr.style.height = CAP ? '' : (H - 24) + 'px';
     if (SH.lg) SH.lg.style.setProperty('--d2dH', H + 'px');
@@ -670,38 +684,46 @@
   /* ============================================================
      首页 · 左列
      ============================================================ */
-  function buildHero(L) {
-    var hero = box('d2d-hero', 0, 0, 1180, 109, L, 'border-radius:24px');
-    img('hero-arc', -13.2, 4.1, 121.4, 108.8, hero);
-    T('早上好，知远', { x: 30, y: 24.1, s: 24, lh: 28.8, w: 900, col: '#F5F1E2' }, hero);
-    img('hero-assistant', 30, 67, 18, 18, hero);
-    T('', { x: 53, y: 67.6, s: 14, lh: 16.8, w: 500, runs: [
-      ['今天 ', '#B9C6BC'], ['3 节课', '#C19A3D'], ['、', '#B9C6BC'], ['3 件待办', '#C19A3D'],
-      ['，本周方案已走 ', '#B9C6BC'], ['0/5', '#C19A3D'], [' 步。先交实验报告，再照着方案走，期末会从容很多。', '#B9C6BC']
-    ] }, hero);
+  /* 学习黄历 52:7997（440×278）：左 240 名画 + 底部渐变压白字，右 200 宜忌栏。
+     三层描边合成 #E5D8B8；Figma 描边画在图片子元素之上，.dm 的 inset 阴影会被图盖住，
+     故另挂 ::after 叠层补描边（见 d2d.css .d2d-alm）。 */
+  function buildAlmanac(L) {
+    var al = box('dm bg-g97 d2d-alm', 0, 0, 440, 278, L);
+    var pic = mk('div', 'd2d-alm-pic', '', al);
+    var gd = mk('div', 'd2d-alm-gd', '', pic);
+    T('12/03', { x: 30, y: 39.9, s: 26, lh: 31.2, w: 900, f: 's', col: '#FFFFFF', ls: 1.04, k: 'alm-w' }, gd);
+    T('星期四', { x: 30, y: 80.1, s: 24, lh: 28.8, w: 900, f: 's', col: '#FFFFFF', ls: 0.96, k: 'alm-w' }, gd);
+    T('今日学习运势', { x: 260, y: 23.1, s: 19, lh: 22.8, w: 900, f: 's', c: 'ghead' }, al);
+    var yi = box('d2d-alm-badge', 260, 65, 20, 20, al, 'background:var(--d-gold)');
+    T('宜', { x: 4, y: 2.8, s: 12, lh: 14.4, w: 900, f: 's', c: 'ghead', wd: 12, al: 'center' }, yi);
+    T('下课路上背五个词', { x: 260, y: 94.2, s: 14, lh: 19.6, w: 300, c: 'gbody', wd: 160 }, al);
+    var ji = box('d2d-alm-badge', 260, 125, 20, 20, al, 'background:var(--d-yellow)');
+    T('忌', { x: 4, y: 2.8, s: 12, lh: 14.4, w: 900, f: 's', c: 'ghead', wd: 12, al: 'center' }, ji);
+    T('边背边刷短视频，最后只记得短视频。', { x: 260, y: 154.4, s: 14, lh: 19.6, w: 300, c: 'gbody', wd: 160, k: 'wrap' }, al);
+    mk('div', 'd2d-alm-rule', '', al);
+    T('《秋日夕阳》，梵高，1888', { x: 260, y: 236, s: 12, lh: 18, w: 300, c: 'gold', wd: 160 }, al);
   }
 
+  /* 资源与工具 52:7003（724×278）：3×2 六格，顺序按稿面行优先 */
   var TILES = [
-    ['超星汇雅电子书', '一键发布作业，便捷收集批改，助力学习闭环管理'],
-    ['泛雅课程平台', '一键发布作业，便捷收集批改，助力学习闭环管理'],
-    ['学习通 APP / 小程序', '一键发布作业，便捷收集批改，助力学习闭环管理'],
-    ['中国大学 MOOC', '一键发布作业，便捷收集批改，助力学习闭环管理'],
-    ['虚拟仿真实验共享平台', '一键发布作业，便捷收集批改，助力学习闭环管理'],
-    ['Kimi 智能助手', '月之暗面'],
-    ['辅修申请', '学习通 · AI'],
-    ['绿色素养实践地图', '学工办 · 环保协会']
+    ['超星汇雅电子书', '一键发布作业，便捷收集批改，助力学习闭环管理', 1],
+    ['泛雅课程平台', '一键发布作业，便捷收集批改，助力学习闭环管理', 2],
+    ['中国大学 MOOC', '一键发布作业，便捷收集批改，助力学习闭环管理', 4],
+    ['虚拟仿真实验共享平台', '一键发布作业，便捷收集批改，助力学习闭环管理', 5],
+    ['Kimi 智能助手', '月之暗面', 6],
+    ['绿色素养实践地图', '学工办 · 环保协会', 8]
   ];
   function buildRes(L) {
-    var res = mod(L, 0, 125, 1180, 280);
-    secHead(res, 1180, '资源与工具', 110);
+    var res = mod(L, 456, 0, 724, 278);
+    secHead(res, 724, '资源与工具', 100);
     TILES.forEach(function (t, i) {
-      var x = 24 + (i % 4) * 286, y = 76 + Math.floor(i / 4) * 96;
-      var tl = box('d2d-tile bg-y99', x, y, 274, 84, res);
+      var x = [24, 253.3, 482.7][i % 3], y = 74 + Math.floor(i / 3) * 96;
+      var tl = box('d2d-tile bg-y99', x, y, 217.3, 84, res);
       tl.setAttribute('data-act', 'tile'); tl.setAttribute('data-name', t[0]);
-      img('res-' + (i + 1), 21, 21, 42, 42, tl, 'ic');
-      T(t[0], { x: 79, y: 21.4, s: 16, lh: 19.2, w: 700, c: 'dk', wd: 146, clip: 1, k: 'nm' }, tl);
-      T(t[1], { x: 79, y: 46.7, s: 13, lh: 15.6, w: 400, c: 'sub', wd: 146, clip: 1, k: 'sb' }, tl);
-      img('arrow12-tile', 241, 36, 12, 12, tl, 'ar');
+      img('res-' + t[2], 17, 21, 42, 42, tl, 'ic');
+      T(t[0], { x: 71, y: 22, s: 15, lh: 18, w: 700, c: 'dk', wd: 109.3, clip: 1, k: 'nm' }, tl);
+      T(t[1], { x: 71, y: 47.8, s: 12, lh: 14.4, w: 400, c: 'sub', wd: 109.3, clip: 1, k: 'sb' }, tl);
+      img('arrow12-tile', 192.3, 36, 12, 12, tl, 'ar');
     });
   }
 
@@ -713,17 +735,17 @@
   var PCOURSE = ['电工与电子技术', '电工与电子技术', '新能源汽车构造'];
   var PTIME = ['25 分钟', '30 分钟', '20 分钟'];
   function buildPlan(L) {
-    var plan = mod(L, 0, 421, 1180, 501);
-    secHead(plan, 1180, '本周学习方案', 132);
+    var plan = mod(L, 0, 294, 1180, 493);
+    secHead(plan, 1180, '本周学习方案', 120);
     PLANS.forEach(function (p, i) {
-      var row = box('d2d-prow bg-y99', 24, 76 + i * 139, 1132, 123, plan);
+      var row = box('d2d-prow bg-y99', 24, 74 + i * 137, 1132, 121, plan);
       row.setAttribute('data-act', 'plan'); row.setAttribute('data-name', p.t);
-      T(p.t, { x: 17, y: 17.2, s: 18, lh: 21.6, w: 700, c: 'dk' }, row);
-      T(p.d, { x: 17, y: 49.1, s: 14, lh: 16.8, w: 400, c: 'sub' }, row);
-      chip(row, 17, 82, 108, 'bg-chip sk-f0', 'chip-course', PCOURSE[i], 'gold');
-      chip(row, 133, 82, 70, 'bg-gtag sk-c0', 'chip-time', PTIME[i], 'sub');
-      chip(row, 211, 82, p.pw, 'bg-chip sk-f0', 'chip-platform', p.pf, 'gold');
-      acts(row, 969, 44.5, 34, null, 'skc-eb');
+      T(p.t, { x: 21, y: 17.2, s: 18, lh: 21.6, w: 700, c: 'dk' }, row);
+      T(p.d, { x: 21, y: 48.1, s: 14, lh: 16.8, w: 400, c: 'sub' }, row);
+      chip(row, 21, 80, 108, 'bg-chip sk-f0', 'chip-course', PCOURSE[i], 'gold');
+      chip(row, 137, 80, 70, 'bg-gtag sk-c0', 'chip-time', PTIME[i], 'sub', 24, 0.5);
+      chip(row, 215, 80, p.pw, 'bg-chip sk-f0', 'chip-platform', p.pf, 'gold', 24, i ? 0.5 : 0);
+      acts(row, 969, 43.5, 34, null, 'skc-eb', 1);
     });
   }
 
@@ -736,19 +758,19 @@
       info: [['course-time', '时间：14:00—15:35'], ['course-loc', '教室：图书馆报告厅'], ['course-teacher', '教师：学工办 · 环保协会']] }
   ];
   function buildCourses(L) {
-    var co = mod(L, 0, 938, 1180, 282);
-    secHead(co, 1180, '今日课程', 88);
+    var co = mod(L, 0, 803, 1180, 280);
+    secHead(co, 1180, '今日课程', 80);
     COURSES.forEach(function (c) {
-      var card = box('d2d-cc ' + (c.first ? 'd2d-cc1' : 'bg-y99'), c.x, 76, 366.7, 182, co);
+      var card = box('d2d-cc ' + (c.first ? 'd2d-cc1' : 'bg-y99'), c.x, 74, 366.7, 182, co);
       card.setAttribute('data-act', 'course'); card.setAttribute('data-name', c.nm);
       var fs = c.first ? 12 : 11, lh = c.first ? 14.4 : 13.2;
       T(c.nm, { x: 21, y: 21.2, s: 18, lh: 21.6, w: 700, c: 'dk' }, card);
       var st = box('st bg-status', 296.7, 21.5, 49, 21, card);
-      T('进行中', { flow: 1, s: 11, lh: 13.2, w: 900, col: '#FAF5E7' }, st);
+      T('进行中', { flow: 1, s: 11, lh: 13.2, w: 900, col: '#FAF5E7', ny: 0.5 }, st);
       c.info.forEach(function (r, j) {
         var ir = mk('div', 'ir', 'left:21px;top:' + (59 + j * 22) + 'px;width:324.7px', card);
         img(r[0], 0, 0, 14, 14, ir);
-        T(r[1], { flow: 1, s: fs, lh: lh, w: 400, col: '#5F6F66' }, ir);
+        T(r[1], { flow: 1, s: fs, lh: lh, w: 400, col: '#5F6F66', ny: c.first ? 0 : 0.5 }, ir);
       });
       var ft = mk('div', 'ft', 'left:21px;top:140px;width:52px', card);
       img('course-hash', 0, 0, 12, 12, ft);
@@ -757,10 +779,10 @@
       var b1 = mk('div', 'd2d-btn r6 bg-white skc-eb', 'width:83px;height:28px', ac);
       b1.setAttribute('data-act', 'res');
       img(c.first ? 'book12' : 'book12-dark', 0, 0, 12, 12, b1);
-      T('课程资源', { flow: 1, s: 12, lh: 16.8, w: 500, col: '#1C1B26' }, b1);
+      T('课程资源', { flow: 1, s: 12, lh: 16.8, w: 500, col: '#1C1B26', ny: 1 }, b1);
       var b2 = mk('div', 'd2d-btn r6 skc-eb ' + (c.first ? 'bg-go8' : 'bg-white'), 'width:' + c.gw + 'px;height:28px', ac);
       b2.setAttribute('data-act', 'go');
-      T('去学习', { flow: 1, s: 12, lh: 16.8, w: 500, col: c.first ? '#009A44' : '#1C1B26' }, b2);
+      T('去学习', { flow: 1, s: 12, lh: 16.8, w: 500, col: c.first ? '#009A44' : '#1C1B26', ny: 1 }, b2);
       img(c.first ? 'arrow8-green' : 'arrow10-dark', 0, 0, c.first ? 8 : 10, c.first ? 8 : 10, b2);
       if (c.first) { var skr = mk('div', 'skr', '', card); mk('div', 'skrg', '', skr); }
     });
@@ -773,32 +795,33 @@
     ['期末还有 4 周，先把最稳的分拿住', '第 12 周起 · 一封信一件事']
   ];
   function buildTasks(L) {
-    var tk = mod(L, 0, 1236, 1180, 460);
-    secHead(tk, 1180, '待办与提醒', 110);
+    var tk = mod(L, 0, 1099, 1180, 458);
+    secHead(tk, 1180, '待办与提醒', 100);
     TASKS.forEach(function (t, i) {
-      var row = box('d2d-prow bg-y99', 24, 76 + i * 94, 1132, 78, tk);
+      var row = box('d2d-prow bg-y99', 24, 74 + i * 94, 1132, 78, tk);
       row.setAttribute('data-act', 'task'); row.setAttribute('data-name', t[0]);
       T(t[0], { x: 17, y: 16.9, s: 16, lh: 19.2, w: 500, c: 'dk' }, row);
-      T(t[1], { x: 17, y: 44.1, s: 14, lh: 16.8, w: 400, col: '#93A198' }, row);
-      acts(row, 969, 24, 30, 'ign', i === 3 ? 'skc-cf' : 'skc-w');
+      T(t[1], { x: 17, y: 45.1, s: 14, lh: 16.8, w: 400, col: '#93A198' }, row);
+      acts(row, 969, 24, 30, 'ign', i === 3 ? 'skc-cf' : 'skc-w', 1);
     });
   }  /* ============================================================
      首页 · 右栏
      ============================================================ */
   var SQ = ['这些课学来干嘛', '挂科了怎么办', '我想换方向', '本课程有哪些未完成的任务', '第四章重点是什么'];
-  var SQPOS = [[0, 0, 125], [135, 0, 111], [256, 0, 97], [0, 44, 194], [204, 44, 139]];
+  /* [x, y, w, 墨迹校准 nx] */
+  var SQPOS = [[0, 0, 125, 0.5], [135, 0, 111, 0], [256, 0, 97, 0], [0, 44, 194, 0.5], [204, 44, 139, 0.5]];
   function buildChatCard(R) {
     var ch = box('dm d2d-chat', 0, 0, 420, 352, R);
     img('assistant-avatar', 24, -18, 100, 153.4, ch, 'd2d-ava');
     T('小鹭学伴', { x: 140, y: 24, s: 20, lh: 24, w: 700, c: 'chatname' }, ch);
-    T('AI智能体随时为你解答教学问题', { x: 140, y: 54.2, s: 13, lh: 15.6, w: 400, c: 'sub4' }, ch);
+    T('AI智能体随时为你解答教学问题', { x: 140, y: 55.2, s: 13, lh: 15.6, w: 400, c: 'sub4' }, ch);
     var fs = box('bg-g96 sk-e5', 366, 24, 30, 30, ch, 'border-radius:8px;cursor:pointer');
     fs.setAttribute('data-act', 'fullscreen');
     img('fullscreen', 8, 7, 16, 16, fs);
     /* 输入框 372×136 r16 白（底栏并入同一圆角容器，参照像素证实四角均 r16） */
     var inp = box('d2d-chat-in', 24, 94, 372, 136, ch);
     inp.id = 'd2dChatIn';
-    var ph = T('请输入你的问题和我聊聊～（Enter 发送）', { x: 20, y: 14.2, s: 16, lh: 25.6, w: 400, col: '#7F7E8C' }, inp);
+    var ph = T('请输入你的问题和我聊聊～（Enter 发送）', { x: 20, y: 15.2, s: 16, lh: 25.6, w: 400, col: '#7F7E8C' }, inp);
     ph.id = 'd2dChatPh';
     img('emoji-btn', 206, 92, 28, 28, inp, 'd2d-ib');
     img('image-btn', 244, 92, 28, 28, inp, 'd2d-ib');
@@ -812,30 +835,30 @@
       var p = SQPOS[i];
       var c = box('d2d-chip bg-chip3', p[0], p[1], p[2], 34, sq);
       c.setAttribute('data-act', 'sq'); c.setAttribute('data-q', q);
-      T(q, { flow: 1, s: 14, lh: 19.6, w: 400, col: '#494759' }, c);
+      T(q, { flow: 1, s: 14, lh: 19.6, w: 400, col: '#494759', nx: p[3], ny: 1 }, c);
     });
   }
 
   var STUDY = [['已修学分', '6', 52, 13], ['GPA', '3.42', 62, 46], ['本周学习', '4.5', 52, 33], ['资源使用', '2', 52, 13]];
   function buildStudy(R) {
-    var st = mod(R, 0, 368, 420, 513);
-    secHead(st, 420, '我的学情', 88);
-    var sum = box('d2d-sum bg-y99', 24, 76, 372, 129, st);
+    var st = mod(R, 0, 368, 420, 511);
+    secHead(st, 420, '我的学情', 80);
+    var sum = box('d2d-sum bg-y99', 24, 74, 372, 129, st);
     var cols = mk('div', '', 'position:absolute;left:21px;top:19px;width:330px;height:50px;display:flex;justify-content:space-between', sum);
     STUDY.forEach(function (c) {
       var col = mk('div', '', 'width:' + c[2] + 'px;display:flex;flex-direction:column;gap:8px', cols);
-      T(c[0], { flow: 1, s: 13, lh: 15.6, w: 400, c: 'lab' }, col);
+      T(c[0], { flow: 1, s: 13, lh: 15.6, w: 400, c: 'lab', ny: 1 }, col);
       var vr = mk('div', '', 'height:26px;display:flex;align-items:flex-end;gap:4px', col);
-      T(c[1], { flow: 1, s: 22, lh: 26.4, w: 700, c: 'dk' }, vr);
-      T('分', { flow: 1, s: 12, lh: 20.4, w: 400, c: 'unit' }, vr);
+      T(c[1], { flow: 1, s: 22, lh: 26.4, w: 700, c: 'dk', ny: 1 }, vr);
+      T('分', { flow: 1, s: 12, lh: 20.4, w: 400, c: 'unit', ny: 1 }, vr);
     });
     T('毕业进度', { x: 21, y: 93.05, s: 13, lh: 16.9, w: 400, c: 'more' }, sum);
     var trk = box('d2d-trk bg-track', 81, 95.5, 236, 12, sum);
     mk('div', 'd2d-trk-in', 'width:169px', trk);
     T('74%', { x: 325, y: 93.05, s: 13, lh: 16.9, w: 400, c: 'more', wd: 26, al: 'right' }, sum);
 
-    /* 薄弱知识点 16:10541 @(24,225) 372×264 */
-    var wk = box('d2d-wk', 24, 225, 372, 264, st);
+    /* 薄弱知识点 52:7264 @(24,223) 372×264 */
+    var wk = box('d2d-wk', 24, 223, 372, 264, st);
     img('warn18', 0, 0, 18, 18, wk);
     T('薄弱知识点', { x: 28, y: 0.2, s: 18, lh: 21.6, w: 700, c: 'dk' }, wk);
     var WEAK = [
@@ -846,8 +869,8 @@
       var row = box('d2d-wkrow bg-y99', 0, 38 + i * 82, 372, 70, wk);
       row.setAttribute('data-act', 'weak'); row.setAttribute('data-name', w[0]);
       T(w[0], { x: 17, y: 12.9, s: 16, lh: 19.2, w: 500, c: 'dk' }, row);
-      T(w[1], { x: 17, y: 40.1, s: 14, lh: 16.8, w: 400, c: 'sub' }, row);
-      chip(row, 276, 23, 79, w[3] + (w[4] === 'red' ? ' sk-ec' : ' sk-f0'), 'mastery14', w[2], w[4]);
+      T(w[1], { x: 17, y: 41.1, s: 14, lh: 16.8, w: 400, c: 'sub' }, row);
+      chip(row, 276, 23, 79, w[3] + (w[4] === 'red' ? ' sk-ec' : ' sk-f0'), 'mastery14', w[2], w[4], 24, 0.5);
     });
     var tip = box('d2d-tip bg-chip', 0, 202, 372, 62, wk);
     img('recommend16', 13, 14, 16, 16, tip);
@@ -861,15 +884,15 @@
     ['返乡实践', '1–2月', 39, 'bg-chip', 'gold', '寒假第 2 周']
   ];
   function buildNodes(R) {
-    var nd = mod(R, 0, 897, 420, 334);
-    secHead(nd, 420, '临近节点', 88);
+    var nd = mod(R, 0, 895, 420, 332);
+    secHead(nd, 420, '临近节点', 80);
     NODES.forEach(function (n, i) {
-      var row = box('d2d-nrow bg-y99', 24, 76 + i * 82, 372, 70, nd);
+      var row = box('d2d-nrow bg-y99', 24, 74 + i * 82, 372, 70, nd);
       row.setAttribute('data-act', 'node'); row.setAttribute('data-name', n[0]);
       T(n[0], { x: 17, y: 12.9, s: 16, lh: 19.2, w: 500, c: 'dk' }, row);
       var mc = box('d2d-mchip ' + n[3], 88, 13.5, n[2], 18, row);
-      T(n[1], { flow: 1, s: 11, lh: 14.3, w: 400, c: n[4] }, mc);
-      T(n[5], { x: 17, y: 40.1, s: 14, lh: 16.8, w: 400, c: 'sub' }, row);
+      T(n[1], { flow: 1, s: 11, lh: 14.3, w: 400, c: n[4], ny: 0.5 }, mc);
+      T(n[5], { x: 17, y: 41.1, s: 14, lh: 16.8, w: 400, c: 'sub' }, row);
       img('arrow12-node', 343, 29, 12, 12, row);
     });
   }
@@ -883,20 +906,20 @@
       u: '企业：智能制造学院', uw: 134, gx: 167, tm: '时间：12-10 截止', gw: 121 }
   ];
   function buildFeed(R) {
-    var fd = mod(R, 0, 1247, 420, 367);
-    secHead(fd, 420, '产业与校园', 110);
+    var fd = mod(R, 0, 1243, 420, 365);
+    secHead(fd, 420, '产业与校园', 100);
     FEED.forEach(function (f, i) {
-      var row = box('d2d-frow bg-y99', 24, 76 + i * 93, 372, 81, fd);
+      var row = box('d2d-frow bg-y99', 24, 74 + i * 93, 372, 81, fd);
       row.setAttribute('data-act', 'feed'); row.setAttribute('data-name', f.t);
       T(f.t, { x: 21, y: 16.9, s: 16, lh: 19.2, w: 500, c: 'dk', wd: f.tw, clip: 1 }, row);
       var tg = box('d2d-mchip ' + f.tc, f.tx, 17.5, 32, 18, row);
-      T(f.tag, { flow: 1, s: 11, lh: 14.3, w: 400, c: f.tt }, tg);
+      T(f.tag, { flow: 1, s: 11, lh: 14.3, w: 400, c: f.tt, ny: 0.5 }, tg);
       var m1 = mk('div', 'd2d-meta', 'left:21px;top:48px;width:' + f.uw + 'px', row);
       img('feed-unit', 0, 0, 14, 14, m1);
-      T(f.u, { flow: 1, s: 13, lh: 15.6, w: 400, c: 'sub' }, m1);
+      T(f.u, { flow: 1, s: 13, lh: 15.6, w: 400, c: 'sub', ny: 1 }, m1);
       var m2 = mk('div', 'd2d-meta', 'left:' + f.gx + 'px;top:48px;width:' + f.gw + 'px', row);
       img('feed-time', 0, 0, 14, 14, m2);
-      T(f.tm, { flow: 1, s: 13, lh: 15.6, w: 400, c: 'sub' }, m2);
+      T(f.tm, { flow: 1, s: 13, lh: 15.6, w: 400, c: 'sub', ny: 1 }, m2);
       img('arrow12-feed', 339, 34.5, 12, 12, row);
     });
   }
@@ -1444,7 +1467,9 @@
     } else if (page === 'today') {
       var L = mk('div', '', 'position:absolute;left:0;top:0;width:1180px', S.body);
       var R = mk('div', '', 'position:absolute;left:1196px;top:0;width:420px', S.body);
-      buildHero(L); buildRes(L); buildPlan(L); buildCourses(L); buildTasks(L);
+      /* v15 首页内容原点 y=88（顶栏带 76 高），容器底留 24 → 76+1608+24=1708=稿面 scroll 高 */
+      S.body.style.margin = '76px 24px 24px';
+      buildAlmanac(L); buildRes(L); buildPlan(L); buildCourses(L); buildTasks(L);
       buildChatCard(R); buildStudy(R); buildNodes(R); buildFeed(R);
     } else {
       /* 三年路径 / 岗位地图 / 资源中心：旧原型内容搬进统一壳，顶栏与侧栏共用首页参数 */

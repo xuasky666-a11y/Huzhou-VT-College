@@ -21,7 +21,7 @@ with open(os.path.join(BASE, '_tmp_fonts', 'chars.txt'), 'w', encoding='utf-8') 
     fp.write(text)
 print('unique chars:', len(chars))
 
-WEIGHTS = [('55-Regular', 400), ('65-Medium', 500), ('75-SemiBold', 600), ('85-Bold', 700), ('105-Heavy', 900)]
+WEIGHTS = [('45-Light', 300), ('55-Regular', 400), ('65-Medium', 500), ('75-SemiBold', 600), ('85-Bold', 700), ('105-Heavy', 900)]
 out_dir = os.path.join(BASE, 'assets', 'fonts')
 os.makedirs(out_dir, exist_ok=True)
 for name, w in WEIGHTS:

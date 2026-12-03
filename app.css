@@ -1,6 +1,7 @@
 /* 湖职·一鹭同行 PC 汇报优化版 v2 — 西塞山径 · 湖畔书院 */
 /* v7 字体统一（对齐 Figma）：正文 Alibaba PuHuiTi 3.0 / 标题 Source Han Serif CN
    本地子集 woff2（按全站用字裁剪，在线离线均可用；未收录字自动回退系统字体） */
+@font-face{font-family:'Alibaba PuHuiTi 3.0';font-style:normal;font-weight:300;font-display:swap;src:url('assets/fonts/puhuiti3-300.woff2') format('woff2')}
 @font-face{font-family:'Alibaba PuHuiTi 3.0';font-style:normal;font-weight:400;font-display:swap;src:url('assets/fonts/puhuiti3-400.woff2') format('woff2')}
 @font-face{font-family:'Alibaba PuHuiTi 3.0';font-style:normal;font-weight:500;font-display:swap;src:url('assets/fonts/puhuiti3-500.woff2') format('woff2')}
 @font-face{font-family:'Alibaba PuHuiTi 3.0';font-style:normal;font-weight:600;font-display:swap;src:url('assets/fonts/puhuiti3-600.woff2') format('woff2')}
