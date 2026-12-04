@@ -84,7 +84,7 @@
   function box(cls, x, y, w, h, par, extra) {
     return mk('div', cls, 'position:absolute;left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;' + (extra || ''), par);
   }
-  var ASSET_EXT = { 'career-map': '.webp' };
+  var ASSET_EXT = { 'career-map': '.webp', 'path-map': '.webp' };
   function st() { return S; }
   function img(name, x, y, w, h, par, cls, extra) {
     var i = mk('img', 'di' + (cls ? ' ' + cls : ''),
@@ -189,7 +189,7 @@
   /* 页面元信息：顶栏大标题 / 副标 / 设计稿高（capture 截图用设计高，运行时用视口高） */
   var META = {
     today: { t: '学习首页', c: '学习工作台', H: 1269 },
-    path: { t: '三年路径', c: '课程地图与目标岗位', H: 980 },
+    path: { t: '三年路径', c: '课程地图与目标岗位', H: 1465 },
     career: { t: '岗位地图', c: '环太湖机会与匹配度', H: 968 },
     res: { t: '资源中心', c: '超星资源与学习工具', H: 980 },
     archive: { t: '成长档案', c: '六维档案袋与毕业核对', H: 980 },
@@ -306,6 +306,7 @@
     else if (page === 'chat') units = [].slice.call(b.querySelectorAll('.d2d-stg > *')).filter(function (e) { return !e.classList.contains('d2d-stg-bg'); });
     else if (page === 'conv') units = [].slice.call(b.querySelectorAll('.d2d-cv-menu,.d2d-cv-col>*,.d2d-cv-in'))
       .filter(function (e) { return !/d2dCvSrc|d2dCvCard|d2dCvFq|d2dCvAns/.test(e.id) && !e.classList.contains('d2d-cv-bub'); });
+    else if (page === 'path') units = [].slice.call(b.querySelectorAll('.tp-head,.tp-pill,.tp-row')).slice(0, 12);
     else if (page === 'career') units = [].slice.call(b.querySelectorAll('.cm-head,.cm-stat,.cm-glass,.cm-job')).slice(0, 12);
     else if (page === 'archive') units = [].slice.call(b.children);
     else {
@@ -1745,6 +1746,93 @@
     c.setAttribute('data-act', 'cmjob'); c.setAttribute('data-id', j.id);
     return c;
   }
+  /* ============================================================
+     v26 · 三年路径页重构 1:1（Figma 58:7622）
+     山峰攀登路线图 + 选主线/选支线页签 + 学期明细表重排。
+     底图为稿面融合图（含主线光晕）；支线页签叠加侧峰光晕并切换表格重点列。
+     ============================================================ */
+  function tpSideFocus(i) {
+    var out = [];
+    SIDE_DIMS.forEach(function (d) {
+      d.nodes.forEach(function (n) {
+        if (n.win.indexOf(i + 1) >= 0 && out.length < 2) out.push(n.name);
+      });
+    });
+    return out.join(' / ') || '自由探索：证书 / 竞赛 / 阅读 / 绿色实践';
+  }
+  function buildPathD2D(S) {
+    S.body.style.margin = '76px 24px 24px';
+    var view = st().ptView || 'main';
+    var wrap = mk('div', 'tp-wrap', '', S.body);
+    /* ---- 地图卡 ---- */
+    var mc = box('tp-card', 0, 0, 1616, 820, wrap);
+    var mp = box('tp-map', 20, 20, 1576, 780, mc);
+    img('path-map', 0, 0, 1576, 780, mp, 'tp-art');
+    T(job().name + '·学习地图', { x: 470.5, y: 40, s: 30, lh: 36, w: 1000, col: '#FFFFFF', wd: 635, al: 'center', ls: 2.4 }, mp);
+    mk('i', 'tp-subline', 'left:470.5px;top:92px', mp);
+    mk('i', 'tp-subline', 'left:1045.5px;top:92px', mp);
+    T('L1专业新教师 · L2专业教师 · L3专业骨干教师 · L4专业带头人 · L5专业领军人物',
+      { x: 546.5, y: 82, s: 14, lh: 20, w: 400, col: '#FFFFFF', wd: 483, al: 'center' }, mp);
+    /* 选主线 / 选支线 页签 */
+    [[689, 196, '选主线', 'main'], [1006, 291, '选支线', 'side']].forEach(function (p) {
+      var g = mk('div', 'tp-node', 'left:' + p[0] + 'px;top:' + p[1] + 'px', mp);
+      mk('i', 'tp-dot', 'left:0.1px;top:26px', g);
+      mk('i', 'tp-stem', 'left:4.6px;top:36px', g);
+      var pill = box('tp-pill' + (view === p[3] ? ' on' : ''), 29.2, 0, 157, 61, g);
+      pill.setAttribute('data-act', 'pttab'); pill.setAttribute('data-v', p[3]);
+      T(p[2], { x: 30, y: 16, s: 24, lh: 29, w: 900, col: '#009A44', ls: .72 }, pill);
+      img('tp-arrow', 107, 20.5, 20, 20, pill);
+    });
+    if (view === 'side') mk('i', 'tp-glow-side', '', mp);
+    /* ---- 学期明细卡 ---- */
+    var tc = box('tp-card tp-card2', 0, 0, 1616, 505, wrap);
+    var hd = mk('div', 'tp-head', '', tc);
+    img('section-icon', 0, 2, 20, 20, hd);
+    T('学期明细', { x: 28, y: 0, s: 20, lh: 24, w: 900, f: 's', c: 'dk' }, hd);
+    mk('i', 'tp-rule', '', hd);
+    var more = box('tp-more', 0, 0, 234, 24, hd);
+    T('本学期重点按「' + jp().route + '」给出', { flow: 1, s: 13, lh: 16, w: 400, c: 'moregold' }, more);
+    var tb = box('tp-table', 0, 0, 1568, 417, tc);
+    var COLX = [0, 103, 492, 713, 1233, 1383], COLW = [103, 389, 221, 520, 150, 185];
+    var hr = mk('div', 'tp-hrow', '', tb);
+    ['学期', '主题', '课程 / 学分', '本学期重点', '状态', '操作'].forEach(function (h, i) {
+      var c = mk('div', 'tp-hcell', 'left:' + COLX[i] + 'px;width:' + COLW[i] + 'px', hr);
+      T(h, { x: 20, y: 16, s: 16, lh: 19, w: 400, col: '#664800' }, c);
+      if (i === 4) img('arch-info14', 52, 18, 14, 14, c);
+    });
+    PATH_ROWS.forEach(function (r, i) {
+      var row = mk('div', 'tp-row', 'top:' + (51 + i * 61) + 'px', tb);
+      var c0 = mk('div', 'tp-cell', 'left:0px;width:103px', row);
+      mk('i', 'tp-sem' + (r.st === '在修' ? ' on' : ''), 'left:20px;top:19px', c0);
+      T(String(i + 1), { x: 20, y: 22, s: 12, lh: 16, w: 700, col: r.st === '在修' ? '#FFFFFF' : '#7D8F80', wd: 22, al: 'center' }, c0);
+      var c1 = mk('div', 'tp-cell', 'left:103px;width:389px', row);
+      T(r.t, { x: 20, y: 10, s: 16, lh: 19, w: 500, col: '#1D2C24', wd: 349, k: 'wrap' }, c1);
+      T(r.sub, { x: 20, y: 33, s: 14, lh: 17, w: 400, col: '#758379', wd: 349, k: 'wrap' }, c1);
+      var c2 = mk('div', 'tp-cell', 'left:492px;width:221px', row);
+      T(r.cr, { x: 20, y: 21, s: 15, lh: 18, w: 400, col: '#3D5245' }, c2);
+      var c3 = mk('div', 'tp-cell', 'left:713px;width:520px', row);
+      T(view === 'side' ? tpSideFocus(i) : r.focus, { x: 20, y: view === 'side' ? 12 : 21, s: 15, lh: 18, w: 400, col: '#3D5245', wd: 480, k: 'wrap' }, c3);
+      var c4 = mk('div', 'tp-cell', 'left:1233px;width:150px', row);
+      var chip = box('tp-st chip-' + (r.st === '在修' ? 'g' : r.st === '岔口' ? 'gold' : 'mist'), 20, 19, 0, 22, c4);
+      T(r.st, { flow: 1, s: 11, lh: 14, w: 400 }, chip);
+      var c5 = mk('div', 'tp-cell', 'left:1383px;width:185px', row);
+      var btn = box('tp-detail', 20, 17, 67, 27, c5);
+      btn.setAttribute('data-act', 'ptdetail'); btn.setAttribute('data-sem', i + 1);
+      img('tp-eye', 12, 6, 15, 15, btn);
+      T('详情', { x: 31, y: 5, s: 12, lh: 17, w: 600, col: '#3A4A42' }, btn);
+    });
+    S.act = function (a, t) {
+      if (a === 'pttab') {
+        st().ptView = t.getAttribute('data-v'); save();
+        render('path');
+        return true;
+      }
+      if (a === 'ptdetail') { semDetail(+t.getAttribute('data-sem')); return true; }
+      return false;
+    };
+    if (CAP) setH(1465);
+  }
+
   function buildCareer(S) {
     st().mapLayers = st().mapLayers || { jobs: true, ind: true, route: true, label: true };
     var availH = CAP ? 844 : S.scr.clientHeight - 100;
@@ -2261,6 +2349,8 @@
       buildStage(S.body);
     } else if (page === 'conv') {
       buildConv(S, ask);
+    } else if (page === 'path') {
+      buildPathD2D(S);
     } else if (page === 'career') {
       buildCareer(S);
     } else if (page === 'archive') {
