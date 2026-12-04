@@ -321,6 +321,7 @@
         if (ar) moFloat(ar, 3, 0, 2800, i * 1400);
       });
       var gl = mp.querySelector('.tp-glow-gate'); if (gl) moPulse(gl, [1, .72, 1], 3600, 0);
+      var ip = mp.querySelector('.tp-ipfly'); if (ip) moFloat(ip, 5, 7, 5600, 0, 1.2);
     } else if (view === 'main') {
       var lv = mp.querySelector('.tp-lv.on'); if (lv) moPulse(lv, [1, .85, 1], 3000, 0);
     } else {
@@ -1808,7 +1809,7 @@
     var sal = mk('div', 'cm-jsal', '', foot);
     T('薪酬区间', { x: 0, y: 3, s: 12, lh: 14.4, w: 400, col: '#B19C84' }, sal);
     T(j.salary, { x: 52, y: 0, s: 18, lh: 21.6, w: 700, col: '#007B36', wd: 120 }, sal);
-    var btn = box('cm-set', 0, 0, 86, 27, foot);
+    var btn = box('cm-set', 0, 0, 85, 28, foot);
     btn.setAttribute('data-act', 'cmsetjob'); btn.setAttribute('data-id', j.id);
     img('cm-ic-target', 8, 6, 15, 15, btn);
     T('设为目标', { x: 25, y: 5, s: 13, lh: 15.6, w: 500, col: '#1C1B26' }, btn);
@@ -1858,6 +1859,8 @@
       T(p[2], { x: 30, y: 16, s: 24, lh: 29, w: 900, col: '#009A44', ls: .72 }, pill);
       img('tp-arrow', 131, 20.5, 20, 20, pill);
     });
+    /* v34：飞行 IP 形象落入默认山脉概览（右坡上空，照参考图位置） */
+    img('ip-fly', 950, 498, 220, null, mp, 'tp-ipfly');
     mk('i', 'tp-glow-gate', '', mp);
     mk('i', 'tp-frost-bottom', '', mp);
   }
