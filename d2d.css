@@ -37,8 +37,8 @@
 /* 自制滚动条（v22.2：用户 Figma 重调参数 —— 宽 6 / 圆角 24 / 填充三层 主色2 #FFB300 底 + 白 92% + 黑 4%，
    合成 ≈ #F5EFE1 暖奶油；hover 黑 8% / 拖拽 黑 14%；轨默认隐形。全站统一同一令牌） */
 .d2d-sbar{position:absolute;width:6px;border-radius:6px;background:transparent;cursor:pointer;transition:opacity .2s ease,background .16s ease}
-.d2d-sbar-t{position:absolute;left:0;top:0;width:6px;border-radius:24px;background-color:#FFB300;background-image:linear-gradient(rgba(0,0,0,.04),rgba(0,0,0,.04)),linear-gradient(rgba(255,255,255,.92),rgba(255,255,255,.92));transition:background-image .16s ease}
-.d2d-sbar:hover .d2d-sbar-t{background-image:linear-gradient(rgba(0,0,0,.08),rgba(0,0,0,.08)),linear-gradient(rgba(255,255,255,.92),rgba(255,255,255,.92))}
+.d2d-sbar-t{position:absolute;left:0;top:0;width:var(--sb-w);border-radius:var(--sb-r);background-color:var(--sb-base);background-image:linear-gradient(var(--sb-l1),var(--sb-l1)),linear-gradient(var(--sb-l2),var(--sb-l2));transition:background-image .16s ease}
+.d2d-sbar:hover .d2d-sbar-t{background-image:linear-gradient(var(--sb-l1h),var(--sb-l1h)),linear-gradient(var(--sb-l2),var(--sb-l2))}
 /* 旧原型页物理搬迁：#page 内容宽 1616 == .d2d-body 宽，抵消其自身 padding */
 .d2d-legacy{position:absolute;left:-24px;top:-12px;width:1664px}
 .d2d-legacy #page{position:static;display:block;width:1664px;max-height:none;height:auto;overflow:visible;padding:12px 24px 28px;scroll-behavior:auto}
@@ -46,10 +46,11 @@
 .d2d-legacy .joblist{max-height:calc(var(--d2dH,100vh) - 250px)}
 .d2d-legacy .xl-stage{min-height:calc(var(--d2dH,100vh) - 132px)}
 /* 旧原型内滚区的滚动条也迁到舞台语言（与 .d2d-sbar 同色同宽） */
-.d2d-legacy ::-webkit-scrollbar{width:6px;height:6px}
-.d2d-legacy ::-webkit-scrollbar-track{background:rgba(12,31,26,.07);border-radius:6px}
-.d2d-legacy ::-webkit-scrollbar-thumb{background-color:#FFB300;background-image:linear-gradient(rgba(0,0,0,.04),rgba(0,0,0,.04)),linear-gradient(rgba(255,255,255,.92),rgba(255,255,255,.92));border-radius:24px;border:none}
-.d2d-legacy ::-webkit-scrollbar-thumb:hover{background-image:linear-gradient(rgba(0,0,0,.08),rgba(0,0,0,.08)),linear-gradient(rgba(255,255,255,.92),rgba(255,255,255,.92))}
+.d2d-legacy ::-webkit-scrollbar{width:var(--sb-w);height:var(--sb-w)}
+.d2d-legacy ::-webkit-scrollbar-track{background:transparent}
+.d2d-legacy ::-webkit-scrollbar-thumb{background-color:var(--sb-base);background-image:linear-gradient(var(--sb-l1),var(--sb-l1)),linear-gradient(var(--sb-l2),var(--sb-l2));border-radius:var(--sb-r);border:none}
+.d2d-legacy ::-webkit-scrollbar-thumb:hover{background-image:linear-gradient(var(--sb-l1h),var(--sb-l1h)),linear-gradient(var(--sb-l2),var(--sb-l2))}
+.d2d-legacy ::-webkit-scrollbar-thumb:active{background-image:linear-gradient(var(--sb-l1a),var(--sb-l1a)),linear-gradient(var(--sb-l2),var(--sb-l2))}
 /* 二级页品牌标记统一回设计师切图（与首页 secHead 同一张 section-icon、同 20×20 / gap 8），
    覆盖旧壳 app.css 里 h3::before 的手写 SVG；作用域限 .d2d-legacy，教师/教务旧壳不受影响 */
 .d2d-legacy .phead h3{gap:8px}
@@ -227,8 +228,7 @@
 .d2d-cv{position:absolute;border-radius:24px;background:#FFFDF7;box-shadow:inset 0 0 0 1px #E6D8B8;overflow:hidden}
 /* 左菜单右边框：individualStrokeWeights right=1 INSIDE → 占 279..280；
    v19 运行态菜单填充容器高恒可见，矮视口下菜单自身可滚（原生条零占位） */
-.d2d-cv-menu{position:absolute;border-right:1px solid #F7F0DF;overflow-y:auto;scrollbar-width:none}
-.d2d-cv-menu::-webkit-scrollbar{width:0;height:0}
+.d2d-cv-menu{position:absolute;border-right:1px solid #F7F0DF;overflow-y:auto}
 /* v19 右栏独立滚动容器：滚动只发生在对话内容，左菜单与输入框不动 */
 .d2d-cv-rs{position:absolute;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
 .d2d-cv-rs::-webkit-scrollbar{width:0;height:0}
@@ -319,8 +319,7 @@
 /* 列容器：右列恒内部滚动；中列够高时不裁切（保 orbit 上溢由内卡收边） */
 .d2d-acol2{position:absolute;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
 .d2d-acol2::-webkit-scrollbar{width:0;height:0}
-.d2d-asub{position:absolute;overflow:visible;scrollbar-width:none}
-.d2d-asub::-webkit-scrollbar{width:0;height:0}
+.d2d-asub{position:absolute;overflow:visible}
 .dt.pre{white-space:pre-line}
 
 /* ---------- 交互反馈 ---------- */
@@ -419,7 +418,7 @@ body.d2d-on #login{z-index:260}
 .d2d-nav:not(.on):active{transform:translateX(3px) scale(.99);transition-duration:.08s}
 /* 自绘滚动条：hover 显轨、拖拽加深拇指（沿用舞台主题绿语言） */
 .d2d-sbar:hover{background:rgba(168,132,46,.08)}
-.d2d-sbar:active .d2d-sbar-t{background-image:linear-gradient(rgba(0,0,0,.14),rgba(0,0,0,.14)),linear-gradient(rgba(255,255,255,.92),rgba(255,255,255,.92))}
+.d2d-sbar:active .d2d-sbar-t{background-image:linear-gradient(var(--sb-l1a),var(--sb-l1a)),linear-gradient(var(--sb-l2),var(--sb-l2))}
 /* 键盘焦点：只在 focus-visible 时描边，鼠标点击不留痕 */
 #d2dApp :focus-visible{outline:2px solid #009A44;outline-offset:2px}
 /* ============================================================

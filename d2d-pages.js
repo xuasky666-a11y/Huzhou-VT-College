@@ -642,6 +642,7 @@
   function buildShell(page) {
     var M = META[page] || META.today;
     var app = document.getElementById('d2dApp');
+    if (SH && SH.ro) { try { SH.ro.disconnect(); } catch (e) {} }
     restorePage();
     app.innerHTML = '';
     var wrap = mk('div', 'd2d-wrap', '', app);
@@ -694,6 +695,14 @@
       scroll: scroll, scr: scr, band: band, top: top, body: body, page: page, M: M, H: H, bar: null, onH: null };
     setH(H);
     if (!CAP) SH.bar = sbar(scr, scroll, 1652, 88, H - 124);
+    /* v22.3：内容异步长高（资源封面图/字体）后自绘条须立即显形，
+       不能等首次滚动才 sync —— 否则「可滚却看不到条」= 又一类滚动条缺陷 */
+    if (SH.ro) { try { SH.ro.disconnect(); } catch (e) {} }
+    if (!CAP && window.ResizeObserver) {
+      var shellRef = SH;
+      SH.ro = new ResizeObserver(function () { if (SH === shellRef && shellRef.bar) shellRef.bar.sync(); });
+      SH.ro.observe(body);
+    }
     /* 下滑状态：一旦滚动，顶栏带淡入磨砂，滚上来的内容在带下淡出；侧栏/顶栏本身不动 */
     scr.addEventListener('scroll', function () {
       scroll.classList.toggle('scrolled', scr.scrollTop > 0);
@@ -2070,6 +2079,8 @@
     } else {
       /* 三年路径 / 岗位地图 / 资源中心：旧原型内容搬进统一壳，顶栏与侧栏共用首页参数 */
       var host = mountLegacy(S.body);
+      /* legacy host 绝对定位 → body 盒高恒 0，RO 须观察 host 才能感知内容长高 */
+      if (!CAP && host && SH.ro) SH.ro.observe(host);
       /* v21：岗位地图运行态填充可视高 —— 外层不滚，地图拖拽/缩放、岗位列表独立滚 */
       if (page === 'career' && !CAP && host) {
         host.classList.add('lg-fill');
@@ -2108,6 +2119,7 @@
   function hide() {
     var app = document.getElementById('d2dApp');
     moClean();
+    if (SH && SH.ro) { try { SH.ro.disconnect(); } catch (e) {} }
     restorePage();
     if (app) { app.classList.remove('on', 'cap', 'mo'); app.innerHTML = ''; }
     document.documentElement.classList.remove('cap');
