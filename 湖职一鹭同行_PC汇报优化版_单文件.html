@@ -39,9 +39,9 @@ button{font-family:var(--sans);cursor:pointer;border:none;background:none;color:
 input,textarea,select{font-family:var(--sans);font-size:14px;color:var(--txt)}
 ::-webkit-scrollbar{width:6px;height:6px}
 ::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:#B7C6B8;border-radius:6px;border:none}
-::-webkit-scrollbar-thumb:hover{background:#8FA891}
-.dark-scroll::-webkit-scrollbar-thumb{background:#B7C6B8;border:none}
+::-webkit-scrollbar-thumb{background-color:#FFB300;background-image:linear-gradient(rgba(0,0,0,.04),rgba(0,0,0,.04)),linear-gradient(rgba(255,255,255,.92),rgba(255,255,255,.92));border-radius:24px;border:none}
+::-webkit-scrollbar-thumb:hover{background-image:linear-gradient(rgba(0,0,0,.08),rgba(0,0,0,.08)),linear-gradient(rgba(255,255,255,.92),rgba(255,255,255,.92))}
+.dark-scroll::-webkit-scrollbar-thumb{background-color:#FFB300;background-image:linear-gradient(rgba(0,0,0,.04),rgba(0,0,0,.04)),linear-gradient(rgba(255,255,255,.92),rgba(255,255,255,.92));border:none}
 .icon{width:18px;height:18px;flex:none;display:inline-block;vertical-align:-3px}
 .icon svg{width:100%;height:100%;display:block}
 
@@ -84,7 +84,7 @@ input,textarea,select{font-family:var(--sans);font-size:14px;color:var(--txt)}
 .side .brand b{font-family:var(--serif);font-size:17px;color:#f5f1e2;letter-spacing:.06em;display:block;line-height:1.3}
 .side .brand span{font-size:10px;color:#8fa398;letter-spacing:.14em}
 .side .navs{flex:1;overflow-y:auto;padding:14px 12px}
-.side .navs::-webkit-scrollbar-thumb{background:#B7C6B8;border:none}
+.side .navs::-webkit-scrollbar-thumb{background-color:#FFB300;background-image:linear-gradient(rgba(0,0,0,.04),rgba(0,0,0,.04)),linear-gradient(rgba(255,255,255,.92),rgba(255,255,255,.92));border:none}
 .nav-label{font-size:10px;letter-spacing:.22em;color:#71857a;padding:6px 10px 8px}
 .nav{display:flex;gap:11px;align-items:center;width:100%;text-align:left;padding:10px 12px;border-radius:10px;color:#b9c6bc;margin-bottom:3px;position:relative;transition:.18s}
 .nav .icon{width:19px;height:19px;color:#8fa398;transition:.18s}
@@ -1657,11 +1657,11 @@ button.node-row:hover .icon{color:var(--moss)}
 .d2d-topband{position:absolute;left:0;top:0;width:1664px;height:76px;pointer-events:none;opacity:0;transition:opacity .18s ease;background:linear-gradient(180deg,#F5F3EA 0%,#F5F3EA 50.48%,rgba(245,243,234,.5) 100%);-webkit-backdrop-filter:blur(60px);backdrop-filter:blur(60px);border-bottom:1px solid rgba(255,255,255,.5)}
 .d2d-scroll.scrolled .d2d-topband{opacity:1}
 .d2d-top{position:absolute;left:24px;top:16px;width:1616px;height:44px}
-/* 自制滚动条（v21.1：全站统一浅苔绿拇指 #B7C6B8 / hover #8FA891 / 拖拽 #6E8A72，轨默认隐形；
-   v19 曾误用饱和深绿渐变，用户否决 → 回首页长期使用的浅苔绿语言并全站统一） */
+/* 自制滚动条（v22.2：用户 Figma 重调参数 —— 宽 6 / 圆角 24 / 填充三层 主色2 #FFB300 底 + 白 92% + 黑 4%，
+   合成 ≈ #F5EFE1 暖奶油；hover 黑 8% / 拖拽 黑 14%；轨默认隐形。全站统一同一令牌） */
 .d2d-sbar{position:absolute;width:6px;border-radius:6px;background:transparent;cursor:pointer;transition:opacity .2s ease,background .16s ease}
-.d2d-sbar-t{position:absolute;left:0;top:0;width:6px;border-radius:6px;background:#B7C6B8;transition:background .16s ease}
-.d2d-sbar:hover .d2d-sbar-t{background:#8FA891}
+.d2d-sbar-t{position:absolute;left:0;top:0;width:6px;border-radius:24px;background-color:#FFB300;background-image:linear-gradient(rgba(0,0,0,.04),rgba(0,0,0,.04)),linear-gradient(rgba(255,255,255,.92),rgba(255,255,255,.92));transition:background-image .16s ease}
+.d2d-sbar:hover .d2d-sbar-t{background-image:linear-gradient(rgba(0,0,0,.08),rgba(0,0,0,.08)),linear-gradient(rgba(255,255,255,.92),rgba(255,255,255,.92))}
 /* 旧原型页物理搬迁：#page 内容宽 1616 == .d2d-body 宽，抵消其自身 padding */
 .d2d-legacy{position:absolute;left:-24px;top:-12px;width:1664px}
 .d2d-legacy #page{position:static;display:block;width:1664px;max-height:none;height:auto;overflow:visible;padding:12px 24px 28px;scroll-behavior:auto}
@@ -1671,8 +1671,8 @@ button.node-row:hover .icon{color:var(--moss)}
 /* 旧原型内滚区的滚动条也迁到舞台语言（与 .d2d-sbar 同色同宽） */
 .d2d-legacy ::-webkit-scrollbar{width:6px;height:6px}
 .d2d-legacy ::-webkit-scrollbar-track{background:rgba(12,31,26,.07);border-radius:6px}
-.d2d-legacy ::-webkit-scrollbar-thumb{background:#B7C6B8;border-radius:6px;border:none}
-.d2d-legacy ::-webkit-scrollbar-thumb:hover{background:#8FA891}
+.d2d-legacy ::-webkit-scrollbar-thumb{background-color:#FFB300;background-image:linear-gradient(rgba(0,0,0,.04),rgba(0,0,0,.04)),linear-gradient(rgba(255,255,255,.92),rgba(255,255,255,.92));border-radius:24px;border:none}
+.d2d-legacy ::-webkit-scrollbar-thumb:hover{background-image:linear-gradient(rgba(0,0,0,.08),rgba(0,0,0,.08)),linear-gradient(rgba(255,255,255,.92),rgba(255,255,255,.92))}
 /* 二级页品牌标记统一回设计师切图（与首页 secHead 同一张 section-icon、同 20×20 / gap 8），
    覆盖旧壳 app.css 里 h3::before 的手写 SVG；作用域限 .d2d-legacy，教师/教务旧壳不受影响 */
 .d2d-legacy .phead h3{gap:8px}
@@ -2041,8 +2041,8 @@ body.d2d-on #login{z-index:260}
 .d2d-nav:not(.on):hover{transform:translateX(3px)}
 .d2d-nav:not(.on):active{transform:translateX(3px) scale(.99);transition-duration:.08s}
 /* 自绘滚动条：hover 显轨、拖拽加深拇指（沿用舞台主题绿语言） */
-.d2d-sbar:hover{background:rgba(12,31,26,.06)}
-.d2d-sbar:active .d2d-sbar-t{background:#6E8A72}
+.d2d-sbar:hover{background:rgba(168,132,46,.08)}
+.d2d-sbar:active .d2d-sbar-t{background-image:linear-gradient(rgba(0,0,0,.14),rgba(0,0,0,.14)),linear-gradient(rgba(255,255,255,.92),rgba(255,255,255,.92))}
 /* 键盘焦点：只在 focus-visible 时描边，鼠标点击不留痕 */
 #d2dApp :focus-visible{outline:2px solid #009A44;outline-offset:2px}
 /* ============================================================
