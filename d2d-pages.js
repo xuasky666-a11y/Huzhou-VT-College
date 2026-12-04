@@ -1844,6 +1844,16 @@
     T(view === 'gate' ? '主线筑底 · 支线拓界' : view === 'main' ? '课程 · 素养 · 实践 三线并行' : '五维自由探索 · 推荐窗只是时机建议',
       { flow: 1, s: 14, lh: 20, w: 400, col: 'rgba(255,255,255,.9)' }, sub);
     mk('i', 'tp-subline r', '', sub);
+    if (view !== 'gate') {
+      var sw = box('tp-switch', 917.5, 41, 106, 36, mp);
+      sw.setAttribute('data-act', 'ptgate'); sw.setAttribute('data-v', view === 'main' ? 'side' : 'main');
+      T(view === 'main' ? '切换支线' : '切换主线', { flow: 1, s: 14, lh: 20, w: 500, col: '#FFFFFF' }, sw);
+      img('tp-switch', 0, 0, 14, 14, sw);
+      var bk = box('tp-back', 552.5, 41, 106, 36, mp);
+      bk.setAttribute('data-act', 'ptback');
+      img('tp-arrow-s', 0, 0, 12, 12, bk, 'tp-backic');
+      T('返回概览', { flow: 1, s: 14, lh: 20, w: 500, col: 'rgba(255,255,255,.92)' }, bk);
+    }
   }
   function buildPathGate(mp) {
     [[689, 196, '主线地图', 'main'], [1006, 291, '支线地图', 'side']].forEach(function (p) {
@@ -1996,7 +2006,8 @@
     if (view === 'gate') buildPathGate(mp);
     else if (view === 'main') buildPathMain(mp);
     else buildPathSide(mp);
-    /* ---- 学期明细卡（58:7622 表卡，恒在）---- */
+    /* ---- 学期明细卡（仅主线/支线详情；概览 gate 为纯山脉无学习数据）---- */
+    if (view !== 'gate') {
     var tc = box('tp-card tp-card2', 0, 0, 1616, 505, wrap);
     var hd = mk('div', 'tp-head', '', tc);
     img('section-icon', 0, 2, 20, 20, hd);
@@ -2033,6 +2044,7 @@
       img('tp-eye', 12, 6, 15, 15, btn);
       T('详情', { x: 31, y: 5, s: 12, lh: 17, w: 600, col: '#3A4A42' }, btn);
     });
+    }
     S.act = function (a, t) {
       if (a === 'ptgate' || a === 'ptback') {
         var nv = a === 'ptgate' ? t.getAttribute('data-v') : 'gate';
@@ -2051,7 +2063,7 @@
       if (a === 'ptdetail') { semDetail(+t.getAttribute('data-sem')); return true; }
       return false;
     };
-    if (CAP) setH(1465);
+    if (CAP) setH(view === 'gate' ? 920 : 1465);
   }
 
   function buildCareer(S) {

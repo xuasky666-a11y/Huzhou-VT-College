@@ -191,6 +191,7 @@ function go(page) {
   /* 学生端六页统一走 Figma 壳：侧栏 / 顶栏（大标题 + 头像组件）参数贯穿全部二级页。
      三年路径 / 岗位地图 / 资源中心先构建旧原型内容，再由 D2D 物理搬进统一壳的 body。 */
   if (window.D2D && S.role === 'student') {
+    if (page === 'path') S.ptView = 'gate';   /* v32：每次进入三年路径默认山脉概览 */
     const p = $('#page');
     if (page === 'today' || page === 'chat' || page === 'archive') p.innerHTML = '';
     else { p.innerHTML = BUILD[page](); hydrateIcons(); }
