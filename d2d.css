@@ -824,3 +824,96 @@ html.cap #d2dApp *{animation:none!important;transition:none!important}
 .d2d-odo-reel{display:flex;flex-direction:column;will-change:transform}
 .d2d-odo-reel span{height:26px;line-height:26.4px;font-family:var(--d-serif);font-weight:700;font-size:22px;color:#0C1F1A;text-align:center}
 .d2d-odo-dot{height:26px;line-height:26.4px;font-family:var(--d-serif);font-weight:700;font-size:22px;color:#0C1F1A;width:6px;text-align:center}
+
+/* ============================================================
+   v40 · 学校端（教师/教务）同壳规范：KPI/统计卡、行卡、表格、节点卡、
+   分布条、边界卡、头像色牌、身份下拉 —— 全部收进学生端设计令牌
+   ============================================================ */
+.d2d-tb-ava{position:absolute;width:26px;height:26px;border-radius:8px}
+.d2d-tb-ava.mentor{background:#E6EFE4}
+.d2d-tb-ava.admin{background:#F6EEDA}
+.d2d-legacy .kpis{grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+.d2d-legacy .kpi{background:#FFFFFC;border:none;box-shadow:inset 0 0 0 1px #F7F0E3;border-radius:16px;padding:16px 20px}
+.d2d-legacy .kpi::after{display:none}
+.d2d-legacy .kpi .kl{font-size:14px;line-height:18.2px;color:#66756D;letter-spacing:0;gap:6px}
+.d2d-legacy .kpi .kl .icon{width:14px;height:14px;color:#93A198}
+.d2d-legacy .kpi.gold .kl .icon{color:#C19A3D}
+.d2d-legacy .kpi.lake .kl .icon{color:#1F5B68}
+.d2d-legacy .kpi.clay .kl .icon{color:#A8402F}
+.d2d-legacy .kpi b{font-family:var(--d-serif);font-size:24px;line-height:28.8px;font-weight:700;color:#0C1F1A}
+.d2d-legacy .kpi span{font-size:12px;line-height:15.6px;color:#93A198}
+/* 行卡语言（同资源中心足迹行）：白底 r12 + 1px #F0EDE3 + 16 隙 */
+.d2d-legacy .task-row,.d2d-legacy .week-row,.d2d-legacy .risk-row,.d2d-legacy .condrow,.d2d-legacy .rec-item{background:#FFFFFF;border:none;box-shadow:inset 0 0 0 1px #F0EDE3;border-radius:12px;padding:14px 16px;margin:0 0 12px}
+.d2d-legacy .task-row:last-child,.d2d-legacy .week-row:last-of-type,.d2d-legacy .risk-row:last-child,.d2d-legacy .condrow:last-child,.d2d-legacy .rec-item:last-child{margin-bottom:0}
+.d2d-legacy .task-row{gap:16px}
+.d2d-legacy .task-row .tb b{font-size:16px;line-height:19.2px;font-weight:500;color:#1A2920}
+.d2d-legacy .task-row .tb span{font-size:14px;line-height:18.2px;color:#66756D}
+.d2d-legacy .task-row .acts{gap:8px}
+.d2d-legacy .stu-ava{width:40px;height:40px;border-radius:12px;font-family:var(--d-serif);font-size:16px;font-weight:700;color:#1A2920}
+.d2d-legacy .week-row{gap:12px;font-size:14px}
+.d2d-legacy .week-row b{font-family:var(--d-serif);font-size:14px;color:#166349;width:36px}
+.d2d-legacy .week-row>span:first-of-type{color:#66756D}
+.d2d-legacy .risk-row{gap:12px}
+.d2d-legacy .risk-row .rb b{font-size:16px;line-height:19.2px;font-weight:500;color:#1A2920}
+.d2d-legacy .risk-row .rb span{font-size:14px;line-height:18.2px;color:#66756D}
+.d2d-legacy .condrow{gap:12px;font-size:14px;color:#1A2920}
+.d2d-legacy .condrow .need{font-size:12px;color:#93A198}
+.d2d-legacy .rec-item{gap:14px}
+.d2d-legacy .rec-item .rd b{font-family:var(--d-serif);font-size:18px;line-height:21.6px;color:#166349}
+.d2d-legacy .rec-item .rd span{font-size:11px;color:#93A198}
+.d2d-legacy .rec-item .rb b{font-size:16px;line-height:19.2px;font-weight:500;color:#1A2920}
+.d2d-legacy .rec-item .rb p{font-size:14px;line-height:18.2px;color:#66756D;margin-top:4px}
+/* 表格：奶油面板内 14px 行 + 实线分隔 */
+.d2d-legacy .stu-table th{font-size:12px;letter-spacing:.02em;color:#66756D;padding:10px 12px;border-bottom:1px solid #F0EDE3;font-weight:500}
+.d2d-legacy .stu-table td{padding:14px 12px;border-bottom:1px solid #F0EDE3;font-size:14px;color:#1A2920}
+.d2d-legacy .stu-table tr:hover td{background:#FFFDF7}
+.d2d-legacy .stu-cell{gap:12px}
+.d2d-legacy .stu-cell b{font-size:16px;line-height:19.2px;font-weight:500;color:#1A2920}
+.d2d-legacy .stu-cell span{font-size:12px;color:#93A198}
+/* 节点卡 / 参与卡 / 分布条 / 边界卡 / 学分结构 */
+.d2d-legacy .node-grid{gap:16px}
+.d2d-legacy .node-card{background:#FFFFFC;border:none;box-shadow:inset 0 0 0 1px #F0EDE3;border-radius:16px;padding:16px}
+.d2d-legacy .node-card .nm{font-size:12px;color:#66756D;letter-spacing:0}
+.d2d-legacy .node-card b{font-family:var(--d-sans);font-size:16px;line-height:19.2px;font-weight:500;color:#1A2920;margin:6px 0 4px}
+.d2d-legacy .node-card .nw{font-size:12px;color:#93A198;margin-bottom:10px}
+.d2d-legacy .node-card.now{box-shadow:inset 0 0 0 1.5px #C19A3D}
+.d2d-legacy .node-card:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px #E3D9C4,0 12px 28px -18px rgba(12,31,26,.25)}
+.d2d-legacy .node-card.now:hover{box-shadow:inset 0 0 0 1.5px #C19A3D,0 12px 28px -18px rgba(12,31,26,.25)}
+.d2d-legacy .engage-grid{gap:16px}
+.d2d-legacy .engage-grid .eg{background:#FFFFFC;border:none;box-shadow:inset 0 0 0 1px #F7F0E3;border-radius:16px;padding:16px 20px}
+.d2d-legacy .engage-grid .eg b{font-family:var(--d-serif);font-size:24px;line-height:28.8px;font-weight:700;color:#0C1F1A}
+.d2d-legacy .engage-grid .eg span{font-size:14px;line-height:18.2px;color:#66756D}
+.d2d-legacy .engage-grid .eg small{font-size:12px;color:#93A198}
+.d2d-legacy .dist-row{gap:12px;padding:8px 0;font-size:14px}
+.d2d-legacy .dist-row .dn{width:96px;color:#66756D}
+.d2d-legacy .dist-row .db{position:static;display:block;flex:1;height:12px;background:#F0EDE3;border:none;border-radius:6px;overflow:hidden}
+.d2d-legacy .dist-row .db i{border-radius:6px}
+.d2d-legacy .dist-row .dv{width:56px;font-family:var(--d-serif);font-size:16px;font-weight:700;color:#1A2920}
+.d2d-legacy .boundary{background:#FFF9E8;border:none;box-shadow:inset 0 0 0 1px #F0E1C0;border-radius:16px;padding:16px 20px}
+.d2d-legacy .boundary li{font-size:14px;color:#66756D;line-height:1.8;margin-left:18px;margin-bottom:6px}
+.d2d-legacy .boundary li::marker{color:#C19A3D}
+.d2d-legacy .cred-bar{height:12px;border-radius:6px;border:none;margin:12px 0 8px}
+.d2d-legacy .cred-legend{gap:12px;font-size:12px;color:#66756D}
+.d2d-legacy .cred-legend i{width:10px;height:10px;border-radius:3px}
+.d2d-legacy .stat-row{gap:16px}
+.d2d-legacy .stat-row .st{background:#FFFFFC;border:none;box-shadow:inset 0 0 0 1px #F7F0E3;border-radius:16px;padding:16px}
+.d2d-legacy .stat-row .st b{font-family:var(--d-serif);font-size:24px;line-height:28.8px;font-weight:700;color:#0C1F1A}
+.d2d-legacy .stat-row .st span{font-size:12px;color:#93A198}
+.d2d-legacy .mem-item{background:#FFFFFF;border:none;box-shadow:inset 0 0 0 1px #F0EDE3;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:14px;color:#1A2920}
+.d2d-legacy .mem-item time{font-size:12px;color:#93A198}
+.d2d-legacy .rec-form input,.d2d-legacy .rec-form select,.d2d-legacy .rec-form textarea{border:none;box-shadow:inset 0 0 0 1px #E3DDCB;border-radius:12px;background:#FFFFFF;padding:10px 14px;font-size:14px;color:#1A2920}
+.d2d-legacy .rec-form input:focus,.d2d-legacy .rec-form textarea:focus{border-color:transparent;box-shadow:inset 0 0 0 1px #009A44}
+.d2d-legacy .school-grid{gap:16px}
+/* capture 整页：旧壳 100vh 占位会在短内容页下方留奶油空带 → 隐藏 */
+html.cap body.d2d-on #app{display:none}
+/* 身份下拉：奶油卡语言（三角色通用） */
+body.d2d-on #drop{background:#FFFDF7;border:none;box-shadow:inset 0 0 0 1px #E5D8B8,0 18px 44px -20px rgba(12,31,26,.35);border-radius:12px;padding:8px}
+body.d2d-on #drop .dhead{border-bottom:1px solid #F0EDE3;padding:10px 12px}
+body.d2d-on #drop .dhead b{font-size:14px;font-weight:600;color:#1A2920}
+body.d2d-on #drop .dhead span{font-size:12px;color:#93A198}
+body.d2d-on .ditem{border-radius:8px;font-size:14px;color:#1A2920;padding:9px 12px}
+body.d2d-on .ditem:hover{background:#F5F3EA}
+body.d2d-on .ditem .icon{color:#66756D}
+body.d2d-on .ditem small{font-size:11px;color:#8C6200;background:rgba(255,179,0,.16);border-radius:6px}
+body.d2d-on .ditem.danger{color:#A8402F}
+body.d2d-on .ditem.danger .icon{color:#A8402F}

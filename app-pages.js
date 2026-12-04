@@ -645,7 +645,7 @@ function buildMwork() {
   const fbPanel = '<div class="panel"><div class="phead"><h3>最近反馈</h3><span class="rule"></span><span class="more">学生端学伴记忆可见</span></div>' + fb + '</div>';
   const week = [['周一', '约谈周文博 · 先聊兴趣再谈方向', 'chip-gold'], ['周三', '复核沈嘉禾 · 实践节点认定材料', 'chip-g'], ['周五', '与学院确认证书名录 · 低压电工 / 装配钳工', 'chip-lake']];
   const weekPanel = '<div class="panel"><div class="phead"><h3>本周指导节律</h3><span class="rule"></span><span class="more">试点班样例安排</span></div>' + week.map(w => '<div class="week-row"><b>' + w[0] + '</b><span>' + w[1] + '</span><span class="chip ' + w[2] + '">计划</span></div>').join('') + '<p class="muted" style="margin-top:10px">每次面谈后发一条反馈，学生端学伴记忆只读可见。</p></div>';
-  return kpis + '<div class="school-grid">' + taskPanel + '<div style="display:grid;gap:18px;align-content:start">' + fbPanel + weekPanel + '</div></div>';
+  return kpis + '<div class="school-grid">' + taskPanel + '<div style="display:grid;gap:16px;align-content:start">' + fbPanel + weekPanel + '</div></div>';
 }
 function buildMstu() {
   const rows = TEACHER_STUDENTS.map((s, i) => {
@@ -661,7 +661,7 @@ function buildMstu() {
   const act = '<div class="panel"><div class="phead"><h3>风险与活跃</h3><span class="rule"></span></div><div class="engage-grid">' +
     [['1', '高风险', '赵小满 · 12 周未探索'], ['2', '中风险', '周文博 / 李慕白'], ['2', '今天活跃', '林知远 / 沈嘉禾'], ['1', '8 天未活跃', '赵小满 · 建议约谈']].map(e => '<div class="eg"><b>' + e[0] + '</b><span>' + e[1] + '</span><small>' + e[2] + '</small></div>').join('') + '</div></div>';
   return '<div class="panel"><div class="phead"><h3>我的学生</h3><span class="rule"></span><span class="more">新能源 2601 · 6 人 · 点击摘要看补齐项</span></div><table class="stu-table"><thead><tr><th>学生</th><th>目标方向</th><th>学分</th><th>状态</th><th>待办</th><th>活跃</th><th>风险</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-    '<div class="grid" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);margin-top:18px">' + sumPanel + act + '</div>';
+    '<div class="grid" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);margin-top:16px">' + sumPanel + act + '</div>';
 }
 function studentDrawer(sid) {
   const s = TEACHER_STUDENTS.find(x => x.sid === sid);
@@ -699,7 +699,7 @@ function buildAover() {
     PROGRAM.parts.map(pt => '<i style="width:' + (pt.value / PROGRAM.credits * 100) + '%;background:' + pt.color + '" title="' + pt.name + ' ' + pt.value + '"></i>').join('') + '</div><div class="cred-legend">' +
     PROGRAM.parts.map(pt => '<span><i style="background:' + pt.color + '"></i>' + pt.name + ' ' + pt.value + '</span>').join('') + '</div>' +
     '<p class="muted" style="margin-top:12px">实践学时 1638，占总学时 62%；SGAVE 模块 15 学分在第 5 学期路线分流后认定。结构口径与教务培养方案一致。</p></div>';
-  return kpis + '<div class="school-grid"><div style="display:grid;gap:18px;align-content:start">' + dist + struct + '</div><div style="display:grid;gap:18px;align-content:start">' + risks + engage + '</div></div>';
+  return kpis + '<div class="school-grid"><div style="display:grid;gap:16px;align-content:start">' + dist + struct + '</div><div style="display:grid;gap:16px;align-content:start">' + risks + engage + '</div></div>';
 }
 function buildAnode() {
   const cards = NODES.map(n => {
@@ -712,7 +712,7 @@ function buildAnode() {
   const dataPanel = '<div class="panel"><div class="phead"><h3>待对接数据清单</h3><span class="rule"></span><span class="more">' + gaps.length + ' 项 · 对接前节点降级呈现</span></div>' +
     gaps.map(g => '<div class="condrow"><b>' + g[0] + '</b><span class="chip chip-clay">待对接</span><span class="need">' + g[1] + ' · ' + g[2] + '</span></div>').join('') + '</div>';
   return '<div class="panel"><div class="phead"><h3>学年服务节点</h3><span class="rule"></span><span class="more">一期 12 个 · 一封信一件事 · 每日最多 1 条，可推迟</span></div><div class="node-grid">' + cards + '</div></div>' +
-    '<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);margin-top:18px">' + rules + dataPanel + '</div>';
+    '<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);margin-top:16px">' + rules + dataPanel + '</div>';
 }
 function nodeDrawer(id) {
   const n = NODES.find(x => x.id === id);
@@ -738,7 +738,7 @@ function buildAreview() {
     groups.map(g => '<div class="dist-row"><span class="dn">' + g.name + '</span><span class="db"><i style="width:' + (g.n / gmax * 100) + '%;background:' + g.color + '"></i></span><span class="dv">' + g.n + '</span></div>').join('') +
     '<p class="muted" style="margin-top:12px">企业采集条目一律先审后发；官方与媒体资讯保留原文链接备查。</p></div>';
   return '<div class="panel"><div class="phead"><h3>内容审核</h3><span class="rule"></span><span class="more">' + S.reviews.filter(r => r.state === '待审核').length + ' 条待审核</span></div><table class="stu-table"><thead><tr><th>类型</th><th>标题</th><th>来源</th><th>状态</th><th>操作</th></tr></thead><tbody>' + rows + '</tbody></table><p class="muted" style="margin-top:12px">岗位入库需企业采集 ＋ 人工审核；资讯与活动注明来源后方可发布。发布后进入学生端「资源中心 · 产业资讯与校园活动」。</p></div>' +
-    '<div class="grid" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);margin-top:18px">' + rules + srcPanel + '</div>';
+    '<div class="grid" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);margin-top:16px">' + rules + srcPanel + '</div>';
 }
 
 /* ---------- 页面级事件 ---------- */

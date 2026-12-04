@@ -185,6 +185,13 @@
     ['home', '学习首页', 'today'], ['path', '三年路径', 'path'], ['map', '岗位地图', 'career'],
     ['res', '资源中心', 'res'], ['archive', '成长档案', 'archive'], ['chat', '小鹭学伴', 'chat']
   ];
+  /* v40：教师/教务共用同一壳规范 —— 导航集合按角色分离，图标为设计稿线性组件补切（nav-msg/people/org/time/search） */
+  var ROLE_NAVS = {
+    mentor: [['msg', '指导工作台', 'mwork'], ['people', '我的学生', 'mstu']],
+    admin: [['org', '年级概览', 'aover'], ['time', '服务节点', 'anode'], ['search', '内容审核', 'areview']]
+  };
+  function roleNow() { try { return (typeof S !== 'undefined' && S.role) || 'student'; } catch (e) { return 'student'; } }
+  function navSet() { return ROLE_NAVS[roleNow()] || NAVS; }
 
   /* 页面元信息：顶栏大标题 / 副标 / 设计稿高（capture 截图用设计高，运行时用视口高） */
   var META = {
@@ -195,7 +202,13 @@
     archive: { t: '成长档案', c: '六维档案袋与毕业核对', H: 980 },
     chat: { t: '小鹭学伴', c: '问答与记忆', H: 980 },
     /* 问题已发送对话态 55:5697：整页 1920×1653（容器 1538 + 顶 75 + 底 16 + scroll 24） */
-    conv: { t: '小鹭学伴', c: '问答与记忆', H: 1653 }
+    conv: { t: '小鹭学伴', c: '问答与记忆', H: 1653 },
+    /* v40：学校端五页走同一壳（旧内容物理搬迁），capture 高由 legacy 自然高反推 */
+    mwork: { t: '指导工作台', c: '学校端 · 就业指导教师', H: 980 },
+    mstu: { t: '我的学生', c: '学校端 · 就业指导教师', H: 980 },
+    aover: { t: '年级概览', c: '学校端 · 教务管理', H: 980 },
+    anode: { t: '服务节点', c: '学校端 · 教务管理', H: 980 },
+    areview: { t: '内容审核', c: '学校端 · 教务管理', H: 980 }
   };
   var CAP = location.search.indexOf('capture=1') >= 0;
   var SH = null;
@@ -326,7 +339,7 @@
     } else if (view === 'main') {
       var lv = mp.querySelector('.tp-lv.on'); if (lv) moPulse(lv, [1, .85, 1], 3000, 0);
     } else {
-      /* v38：删除自造环境光晕——tp-goodglow 因 .tp-good 未定位而锚到整个矩阵容器，
+      /* v40：删除自造环境光晕——tp-goodglow 因 .tp-good 未定位而锚到整个矩阵容器，
          形成画面中央橙色光团；tp-sideglow 亦为稿面不存在的叠层。支线只保留入场动效。 */
     }
     moEnter(mp.querySelector('.tp-art'), [
@@ -378,7 +391,7 @@
     else if (page === 'archive') units = [].slice.call(b.children);
     else {
       var lg = b.querySelector('.d2d-legacy #page');
-      if (lg) units = [].slice.call(lg.querySelectorAll('.panel,.career-grid>*,.res-grid>*,.grid>*,.trail2-card,.jobcard,.res-card'));
+      if (lg) units = [].slice.call(lg.querySelectorAll('.panel,.career-grid>*,.res-grid>*,.grid>*,.trail2-card,.jobcard,.res-card,.kpis>*,.node-grid>*,.engage-grid>*'));
     }
     units = outermost(units);
     /* 档案气泡 / 学伴胶囊改用 v14 专属入场（环上 pop / 侧向滑入），不再走通用级联 */
@@ -712,6 +725,8 @@
 
   function buildShell(page) {
     var M = META[page] || META.today;
+    var role = roleNow();
+    var navs = ROLE_NAVS[role] || NAVS;
     var app = document.getElementById('d2dApp');
     if (SH && SH.ro) { try { SH.ro.disconnect(); } catch (e) {} }
     restorePage();
@@ -726,7 +741,7 @@
     /* 侧栏：满高固定，不随内容滚动（贯穿全部二级页，参数与首页完全一致） */
     var side = mk('div', 'd2d-side', '', stage);
     img('wordmark', 18, 20, 188, 32, side);
-    NAVS.forEach(function (n, i) {
+    navs.forEach(function (n, i) {
       var on = n[2] === page || (page === 'conv' && n[2] === 'chat');
       var b = mk('div', 'd2d-nav' + (on ? ' on' : ''), 'top:' + (81 + i * 50) + 'px', side);
       b.setAttribute('data-nav', n[2]);
@@ -749,21 +764,28 @@
     var band = mk('div', 'd2d-topband', '', scroll);
     var top = mk('div', 'd2d-top', '', scroll);
 
-    /* 顶栏（34:5063 与首页 19:2893 逐像素同位：title 16/10、crumb 116/13.6、bell 1454、user 1510/1） */
+    /* 顶栏（34:5063 与首页 19:2893 逐像素同位：title 16/10、crumb 随题宽 +20、bell 1454、user 1510/1） */
     T(M.t, { x: 16, y: 10, s: 20, lh: 24, w: 900, f: 's', c: 'dk' }, top);
-    T(M.c, { x: 116, y: 13.6, s: 14, lh: 16.8, w: 400, c: 'sub4' }, top);
+    T(M.c, { x: 36 + M.t.length * 20, y: 13.6, s: 14, lh: 16.8, w: 400, c: 'sub4' }, top);
     var msg = mk('div', 'd2d-tb-msg bg-g96', '', top);
     msg.setAttribute('data-act', 'bell');
     img('topbar-bell', 13, 13, 18, 18, msg);   // 两页实例均为「线性/铃铛」（首页 I19:2897;19:2819 / 学伴 I22:5074;19:2819）
     mk('div', 'd2d-tb-dot', '', msg);
     var usr = mk('div', 'd2d-tb-user bg-g96', '', top);
     usr.setAttribute('data-act', 'user');
-    img('avatar-user', 8, 8, 26, 26, usr, '', 'border-radius:8px');
-    T('林知远', { x: 42, y: 11.2, s: 14, lh: 19.6, w: 600, c: 'dk' }, usr);
+    /* v40：头像组件同规范 —— 学生用稿面照片切图；教师/教务用同尺寸圆角色牌 + 宋体姓（稿面未出角色照片） */
+    if (role === 'student') {
+      img('avatar-user', 8, 8, 26, 26, usr, '', 'border-radius:8px');
+      T('林知远', { x: 42, y: 11.2, s: 14, lh: 19.6, w: 600, c: 'dk' }, usr);
+    } else {
+      var av = mk('div', 'd2d-tb-ava ' + role, 'left:8px;top:8px', usr);
+      T(role === 'mentor' ? '陈' : '教', { x: 0, y: 0, wd: 26, al: 'center', s: 12, lh: 26, w: 900, f: 's', col: role === 'mentor' ? '#166349' : '#8C6200' }, av);
+      T((typeof ROLES !== 'undefined' && ROLES[role] ? ROLES[role].name : ''), { x: 42, y: 11.2, s: 14, lh: 19.6, w: 600, c: 'dk' }, usr);
+    }
     img('chev-down', 86, 15, 12, 12, usr);
 
     SH = { app: app, wrap: wrap, stage: stage, tex: tex, side: side, l2: l2, term: term,
-      scroll: scroll, scr: scr, band: band, top: top, body: body, page: page, M: M, H: H, bar: null, onH: null };
+      scroll: scroll, scr: scr, band: band, top: top, body: body, page: page, M: M, H: H, bar: null, onH: null, role: role };
     setH(H);
     if (!CAP) SH.bar = sbar(scr, scroll, 1652, 88, H - 124);
     /* v22.3：内容异步长高（资源封面图/字体）后自绘条须立即显形，
@@ -2666,7 +2688,7 @@
   function syncShell(page) {
     var M = META[page] || META.today;
     SH.M = M; SH.page = page;
-    NAVS.forEach(function (n) {
+    navSet().forEach(function (n) {
       var on = n[2] === page || (page === 'conv' && n[2] === 'chat');
       var b = SH.side.querySelector('.d2d-nav[data-nav="' + n[2] + '"]');
       if (!b) return;
@@ -2687,7 +2709,10 @@
     });
     var dts = SH.top.querySelectorAll('.dt');
     if (dts[0] && dts[0].querySelector('i')) dts[0].querySelector('i').textContent = M.t;
-    if (dts[1] && dts[1].querySelector('i')) dts[1].querySelector('i').textContent = M.c;
+    if (dts[1] && dts[1].querySelector('i')) {
+      dts[1].querySelector('i').textContent = M.c;
+      dts[1].style.left = (36 + M.t.length * 20) + 'px';
+    }
   }
   function buildBody(page, S, ask) {
     if (page === 'chat') {
@@ -2741,7 +2766,7 @@
     moClean();   /* 换页先断 IO / 清计时器，避免旧舞台的揭示回调落到新节点上 */
     /* cap 类必须先挂：旧原型内滚区的放开规则依赖它，否则舞台高会按未放开的内容算 */
     if (CAP) { app.classList.add('cap'); document.documentElement.classList.add('cap'); }
-    var reuse = !CAP && SH && SH.stage && SH.stage.isConnected;
+    var reuse = !CAP && SH && SH.stage && SH.stage.isConnected && SH.role === roleNow();
     var S;
     if (reuse) {
       S = SH; syncShell(page); restorePage();

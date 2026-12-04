@@ -122,16 +122,14 @@ const score = j => Math.round(j.fit * j.weight);
 function enterRole(role) {
   S.role = role; S.loggedIn = true; save();
   $('#app').classList.add('on');
-  $('#veilText').textContent = '正在进入 ' + ROLES[role].label + ' · ' + ROLES[role].name;
-  $('#veil').classList.add('on');
-  setTimeout(() => {
-    $('#veil').classList.remove('on');
-    renderSide(); syncTop(); go(NAVS[role][0].id);
+  /* v40：加载中间页唯一口径 = 设计师的奔跑 IP 加载页（41:11203）——先落目标角色壳，再盖加载页 ≥2s */
+  renderSide(); syncTop(); go(NAVS[role][0].id);
+  startLoad(function () {
     if (role === 'student') {
       preloadWzRun();
-      if (!S.wizard) setTimeout(openWizard, 350);
+      if (!S.wizard) setTimeout(openWizard, 250);
     }
-  }, 620);
+  });
 }
 function logout() {
   /* v37：身份选择页已删除 → 退出登录 = 清空会话并回到学生默认入口（加载 + 三步引导） */
@@ -184,12 +182,12 @@ function go(page) {
   if (tour.on) tourStop();
   cur = page;
   $('#pageTitle').textContent = PAGES[page].t; $('#pageCrumb').textContent = PAGES[page].c;
-  /* 学生端六页统一走 Figma 壳：侧栏 / 顶栏（大标题 + 头像组件）参数贯穿全部二级页。
-     三年路径 / 岗位地图 / 资源中心先构建旧原型内容，再由 D2D 物理搬进统一壳的 body。 */
-  if (window.D2D && S.role === 'student') {
-    if (page === 'path') S.ptView = 'gate';   /* v32：每次进入三年路径默认山脉概览 */
+  /* 学生端六页 + 学校端五页统一走 Figma 壳：侧栏 / 顶栏（大标题 + 头像组件）参数贯穿全部二级页。
+     三年路径 / 岗位地图 / 资源中心 / 学校端先构建旧原型内容，再由 D2D 物理搬进统一壳的 body。 */
+  if (window.D2D) {
+    if (S.role === 'student' && page === 'path') S.ptView = 'gate';   /* v32：每次进入三年路径默认山脉概览 */
     const p = $('#page');
-    if (page === 'today' || page === 'chat' || page === 'archive') p.innerHTML = '';
+    if (S.role === 'student' && (page === 'today' || page === 'chat' || page === 'archive')) p.innerHTML = '';
     else { p.innerHTML = BUILD[page](); hydrateIcons(); }
     syncTop(); closeDrop(); D2D.render(page); return;
   }
@@ -685,17 +683,17 @@ function renderWizard() {
   fitWizard();
 }
 
-/* ---------- 引导完成 → 加载中间页（41:11203）：奔跑 GIF + 进度条，至少 2s 再落三年路径 ---------- */
-function startPathLoad() {
+/* ---------- 加载中间页（41:11203）唯一口径：奔跑 IP + 进度条，至少 2s；身份切换 / 引导落地共用 ---------- */
+function startLoad(done) {
   const scroll = document.querySelector('.d2d-scroll');
-  if (!scroll) { toast('引导完成，这是你的三年路径', 'route'); return; }
+  if (!scroll) { if (done) done(); return; }
   const old = document.getElementById('pload'); if (old) old.remove();
   const ov = document.createElement('div');
   ov.className = 'pload'; ov.id = 'pload';
   ov.innerHTML = '<div class="pload-in">' +
     '<div class="pl-b"><div class="pl-t">正在加载中，请稍候.....</div>' +
     '<div class="pl-row"><span class="pl-track"><i class="pl-fill"></i></span><b class="pl-pct">0%</b></div></div></div>';
-  /* 预载已 complete 时直接克隆该 img：图像数据已在内存，挂载当帧即起播，不再等网络 */
+  /* 预载已 complete 时直接克隆该 img：图像数据已在内存，挂载当帧即起播，不再等 网络 */
   const pre = preloadWzRun();
   const run = (pre.complete && pre.naturalWidth) ? pre.cloneNode() : document.createElement('img');
   run.className = 'run'; run.alt = ''; run.src = wzImg('wz-run.webp');
@@ -709,9 +707,10 @@ function startPathLoad() {
     pct.textContent = Math.round(p * 100) + '%';
     if (p < 1) return requestAnimationFrame(tick);
     ov.classList.add('out');
-    setTimeout(() => { ov.remove(); toast('引导完成，这是你的三年路径', 'route'); }, 240);
+    setTimeout(() => { ov.remove(); if (done) done(); }, 240);
   })(t0);
 }
+function startPathLoad() { startLoad(function () { toast('引导完成，这是你的三年路径', 'route'); }); }
 
 /* ---------- 来信 / 换岗位 ---------- */
 function openLetter(n) {
@@ -823,6 +822,8 @@ document.addEventListener('keydown', e => {
 /* ---------- 启动 ---------- */
 function init() {
   hydrateIcons();
+  /* v40：旧原型加载遮罩节点物理移除（index.html 存在 IDE 待审冲突不能直改）——加载中间页唯一口径为设计师奔跑 IP 页 */
+  const veil = document.getElementById('veil'); if (veil) veil.remove();
   const qs = new URLSearchParams(location.search);
   if (qs.get('d2d') === '1') { S.role = 'student'; S.loggedIn = true; }
   if (S.loggedIn) {
