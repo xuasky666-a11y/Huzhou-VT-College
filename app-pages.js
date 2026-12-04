@@ -366,56 +366,66 @@ function useRows(n, withGo) {
 }
 /* v21：封面源优先查单文件内联映射（__D2D_ASSETS），服务态回退相对路径 */
 function resCover(id) { return (window.__D2D_ASSETS && window.__D2D_ASSETS['res-' + id]) || ('assets/d2d/res-' + id + '.webp'); }
+/* v35c：设计稿线性图标同口径取源（动态拼接名须先查内联映射） */
+function d2dAsset(n) { return (window.__D2D_ASSETS && window.__D2D_ASSETS[n]) || ('assets/d2d/' + n + '.png'); }
 function resCard(r) {
   const fav = S.favRes.indexOf(r.id) >= 0;
-  /* v31：照 Figma 58:19092 卡片语言 —— 图标_tile + 标题/提供方 + 星标 + 描述 + 标签 + 链接/忽略/去使用 */
-  const tags = '<span class="chip ' + kindChip(r.kind) + '">' + r.kind + '</span>' +
-    '<span class="chip">' + r.use + '</span>' +
-    r.courses.slice(0, 2).map(c => '<span class="chip chip-mist">' + c + '</span>').join('');
+  /* v35c：照 Figma 58:19092 卡片 —— 60 图标 tile + 18 题/14 提供方 + 20 星标 + 14 描述 + 12 奶油标签 + 分隔线 + 15 链接/忽略/去使用 */
+  const tags = '<span class="chip">' + r.kind + '</span>' +
+    '<span class="chip"><img class="ck-ic" src="' + d2dAsset('res-chip-use12') + '" alt="">' + r.use + '</span>' +
+    r.courses.slice(0, 2).map(c => '<span class="chip"><img class="ck-ic" src="' + d2dAsset('res-chip-book12') + '" alt="">' + c + '</span>').join('');
   return '<div class="res-card" data-res="' + r.id + '">' +
+    '<div class="rc-body">' +
     '<div class="rc-top"><span class="rc-ic"><img src="' + resCover(r.id) + '" alt="" loading="lazy"></span>' +
     '<div class="rc-t"><b>' + r.name + '</b><span>' + r.provider + '</span></div>' +
-    '<button class="fav' + (fav ? ' on' : '') + '" data-favres="' + r.id + '" title="' + (fav ? '取消收藏' : '收藏') + '">' + (fav ? '★' : '☆') + '</button></div>' +
+    '<button class="fav' + (fav ? ' on' : '') + '" data-favres="' + r.id + '" title="' + (fav ? '取消收藏' : '收藏') + '"><img class="f-off" src="' + d2dAsset('res-fav-off') + '" alt=""><img class="f-on" src="' + d2dAsset('res-fav-on') + '" alt=""></button></div>' +
     '<p>' + r.desc + '</p>' +
     '<div class="rc-m">' + tags + '</div>' +
-    '<div class="rc-f"><span class="url">' + IC('attach') + r.url.replace('https://', '') + '</span>' +
-    '<button class="btn btn-o btn-sm" data-resignore="' + r.id + '">忽略</button>' +
-    '<button class="btn btn-p btn-sm" data-resuse="' + r.id + '">去使用 ›</button></div></div>';
+    '</div>' +
+    '<div class="rc-rule"></div>' +
+    '<div class="rc-f"><span class="url"><img src="' + d2dAsset('res-link16') + '" alt="">' + r.url.replace('https://', '') + '</span>' +
+    '<span class="rc-acts"><button class="btn btn-o" data-resignore="' + r.id + '">忽略</button>' +
+    '<button class="btn btn-use" data-resuse="' + r.id + '">去使用<img src="' + d2dAsset('arrow10-green') + '" alt=""></button></span></div></div>';
 }
 function buildRes() {
-  const counts = {}; RESOURCES.forEach(r => { counts[r.kind] = (counts[r.kind] || 0) + 1; });
-  const kinds = [['all', '全部', RESOURCES.length]].concat(RES_KINDS.map(k => [k, k, counts[k] || 0]));
-  const filters = kinds.map(k => '<button data-reskind="' + k[0] + '" class="' + (S.resKind === k[0] ? 'on' : '') + '">' + k[1] + '<i>' + k[2] + '</i></button>').join('');
-  const stats = '<div class="map-stats res-stats"><div><b>' + RESOURCES.length + '</b><span>资源入口</span></div><div><b>' + RES_KINDS.length + '</b><span>资源类别</span></div><div><b>128 万</b><span>汇雅电子书</span></div><div><b id="resUseStat">' + S.resUse.length + '次</b><span>我的使用记录</span></div></div>';
-  const ign = (S.resIgnore || []).length;
-  const head = '<div class="panel res-head"><div class="phead"><h3>学习与资源工具</h3><span class="rule"></span>' +
-    '<span id="resRestoreSlot"></span>' +
-    '<span class="more" id="resCount"></span></div>' +
-    '<div class="res-headrow"><div class="res-tools"><div class="filters res-kinds">' + filters + '</div>' +
-    '<div class="res-search">' + IC('search') + '<input id="resSearch" placeholder="输入搜索内容" value="' + esc(S.resQ) + '"><button class="rc-x" id="resClear" data-resclear title="清空筛选">' + IC('x') + '</button></div></div>' +
-    stats + '</div></div>';
-  const mine = '<div class="panel"><div class="phead"><h3>我的收藏与足迹</h3><span class="rule"></span><span class="more">' + S.favRes.length + ' 收藏 · ' + S.resUse.length + ' 次使用</span></div>' +
-    '<div class="fav-row" id="favRow">' + favChips() + '</div><div id="resRecent">' + useRows(3, true) + '</div></div>';
-  const tabs = '<div class="tabs res-tabs"><button data-feed="news" class="' + (S.feed === 'news' ? 'on' : '') + '">产业资讯</button><button data-feed="acts" class="' + (S.feed === 'acts' ? 'on' : '') + '">校园活动</button></div>';
+  /* v35c：头部照 Figma 58:19092 —— 胶囊类别切换（平台口径计数）+ 220×36 搜索胶囊 + 右侧 520 宽四统计卡；宫格收进头卡、默认两行 6 卡 */
+  const pills = [['all', '全部', '1249'], ['图书资源', '图书资源', '123'], ['课程资源', '课程资源', '231'], ['AI工具', 'AI工具', '123'], ['小程序', '小程序', '5']];
+  const filters = pills.map(k => '<button data-reskind="' + k[0] + '" class="' + (S.resKind === k[0] ? 'on' : '') + '">' + k[1] + ' ' + k[2] + '</button>').join('');
+  const stats = '<div class="res-stats"><div><b>' + RESOURCES.length + '</b><span>资源入口</span></div><div><b>' + RES_KINDS.length + '</b><span>资源类别</span></div><div><b>128 万</b><span>汇雅电子书</span></div><div><b id="resUseStat">' + S.resUse.length + '次</b><span>我的使用记录</span></div></div>';
+  const head = '<div class="panel res-head"><div class="res-headrow"><div class="res-headleft">' +
+    '<div class="phead res-title"><h3>学习与资源工具</h3></div>' +
+    '<div class="res-filterrow"><div class="filters res-kinds">' + filters + '</div>' +
+    '<div class="res-search"><img class="rs-ic" src="' + d2dAsset('res-search18') + '" alt=""><input id="resSearch" placeholder="输入搜索内容" value="' + esc(S.resQ) + '"><button class="rc-x" id="resClear" data-resclear title="清空筛选">' + IC('x') + '</button></div>' +
+    '</div></div>' + stats + '</div>' +
+    '<div class="res-grid" id="resGrid"></div></div>';
+  const mine = '<div class="panel"><div class="phead res-subhead"><h3>我的收藏与足迹</h3><span class="more" id="resFavCount">' + S.favRes.length + ' 收藏 · ' + S.resUse.length + ' 次使用</span></div>' +
+    '<div id="resRecent">' + resUseRows(3) + '</div></div>';
+  const tabs = '<div class="res-tabs"><button data-feed="news" class="' + (S.feed === 'news' ? 'on' : '') + '">产业资讯</button><button data-feed="acts" class="' + (S.feed === 'acts' ? 'on' : '') + '">校园活动</button></div>';
   const items = (S.feed === 'news' ? NEWS : ACTIVITIES).slice(0, 3).map(f =>
-    '<div class="feed-item"><div class="fi-l"><span class="chip ' + (S.feed === 'news' ? 'chip-lake' : 'chip-g') + '">' + f.tag + '</span><b>' + f.title + '</b></div>' +
-    '<div class="fm"><span>' + IC('info') + f.source + '</span><span>' + IC('clock') + f.date + '</span>' + (f.place ? '<span>' + IC('pin') + f.place + '</span>' : '') + '</div>' +
-    '<span class="fi-chev">' + IC('chev') + '</span></div>').join('');
-  const feed = '<div class="panel"><div class="phead"><h3>产业资讯与校园活动</h3><span class="rule"></span>' + tabs + '</div>' + items + '</div>';
+    '<div class="feed-item"><div class="fi-b"><div class="fi-l"><span class="chip chip-feed">' + f.tag + '</span><b>' + f.title + '</b></div>' +
+    '<div class="fm"><span><img src="' + d2dAsset('feed-unit') + '" alt="">' + f.source + '</span><span><img src="' + d2dAsset('feed-time') + '" alt="">' + f.date + '</span></div></div>' +
+    '<img class="fi-chev" src="' + d2dAsset('res-feed-arrow12') + '" alt=""></div>').join('');
+  const feed = '<div class="panel"><div class="phead res-subhead res-switchhead"><h3>产业资讯与校园活动</h3>' + tabs + '</div><div class="res-feedlist">' + items + '</div></div>';
   setTimeout(renderResGrid, 0);
-  return head + '<div class="res-grid" id="resGrid"></div><div class="res-more" id="resMore"></div><div class="grid res-bottom">' + mine + feed + '</div>';
+  return head + '<div class="grid res-bottom">' + mine + feed + '</div>';
+}
+/* v35c：足迹行照稿 —— 40 色 tile + 16 线性 icon + 16/14 文案 + 再用一次描边钮（档案页仍走 useRows 旧口径） */
+function resUseRows(n) {
+  if (!S.resUse.length) return '<div class="empty">' + IC('library') + '还没有使用记录，点任意资源的「去使用」开始</div>';
+  return S.resUse.slice(0, n).map(u => {
+    const r = resById(u.id); if (!r) return '';
+    const book = r.kind === '图书资源';
+    return '<div class="use-row"><span class="ur-ic' + (book ? ' gold' : '') + '"><img src="' + d2dAsset(book ? 'res-row-book16' : 'res-row-play16') + '" alt=""></span>' +
+      '<div class="ur-b"><b>' + r.name + '</b><span>' + r.provider + ' · ' + r.use + '</span></div>' +
+      '<button class="btn btn-again" data-resuse="' + r.id + '"><img src="' + d2dAsset('res-again15') + '" alt="">再用一次</button></div>';
+  }).join('');
 }
 function renderResGrid() {
   const grid = $('#resGrid'); if (!grid) return;
   const list = RESOURCES.filter(resMatch);
   const plain = S.resKind === 'all' && !(S.resQ || '').trim();
-  const expanded = !!S.resExpand;
-  const show = (plain && !expanded) ? list.slice(0, 9) : list;
+  const show = plain ? list.slice(0, 6) : list;
   grid.innerHTML = show.length ? show.map(resCard).join('') : '<div class="empty" style="grid-column:1/-1">' + IC('search') + '没有匹配的资源，换个关键词或类别试试</div>';
-  const more = $('#resMore');
-  if (more) more.innerHTML = (plain && !expanded && list.length > 9) ? '<button class="btn btn-o" data-resexpand>展开全部 ' + list.length + ' 个入口 ›</button>' : (plain && expanded && list.length > 9 ? '<button class="btn btn-o" data-resexpand>收起 · 只看 3×3 ›</button>' : '');
-  const c = $('#resCount'); if (c) c.textContent = show.length + ' / ' + RESOURCES.length + ' 个入口';
-  const rs = $('#resRestoreSlot'); if (rs) rs.innerHTML = (S.resIgnore||[]).length ? '<button class="more res-restore" data-resrestore>已忽略 ' + (S.resIgnore||[]).length + ' 个 · 恢复</button>' : '';
   const inp = $('#resSearch'); if (inp && inp.value !== S.resQ) inp.value = S.resQ;
   const x = $('#resClear'); if (x) x.style.display = S.resQ ? 'grid' : 'none';
   $$('[data-reskind]').forEach(b => b.classList.toggle('on', b.dataset.reskind === S.resKind));
@@ -444,10 +454,11 @@ function recordUse(id) {
 function refreshResBits() {
   const rc = $('#recentRow'); if (rc) rc.innerHTML = recentChips();
   const uc = $('#useCount'); if (uc) uc.innerHTML = S.resUse.length + '<i>分</i>';
-  const rr = $('#resRecent'); if (rr) rr.innerHTML = useRows(5, true);
+  const rr = $('#resRecent'); if (rr) rr.innerHTML = resUseRows(3);
   const fr = $('#favRow'); if (fr) fr.innerHTML = favChips();
   const ar = $('#archRecent'); if (ar) ar.innerHTML = useRows(6, false);
-  const st = $('#resUseStat'); if (st) st.textContent = S.resUse.length;
+  const st = $('#resUseStat'); if (st) st.textContent = S.resUse.length + '次';
+  const fc = $('#resFavCount'); if (fc) fc.innerHTML = S.favRes.length + ' 收藏 · ' + S.resUse.length + ' 次使用';
 }
 
 /* ---------- 小鹭学伴 · AI 工作台 ---------- */
@@ -756,9 +767,15 @@ window.pageClick = function (e) {
     if (cur === 'res') { renderResGrid(); refreshResBits(); }
     return;
   }
-  if (el = hit('[data-resignore]')) { S.resIgnore = (S.resIgnore || []).concat(el.dataset.resignore); save(); toast('已忽略，可在标题旁恢复', 'info'); return renderResGrid(); }
+  if (el = hit('[data-resignore]')) {
+    const id = el.dataset.resignore;
+    S.resIgnore = (S.resIgnore || []).concat(id); save();
+    /* v35c：稿面头部无恢复槽 → 恢复入口收进 toast 动作（4.2s 可点） */
+    toast('已忽略 ' + resById(id).name, 'info', { label: '恢复', attr: 'data-resrestoreone="' + id + '"' });
+    return renderResGrid();
+  }
+  if (el = hit('[data-resrestoreone]')) { S.resIgnore = (S.resIgnore || []).filter(x => x !== el.dataset.resrestoreone); save(); toast('已恢复该资源', 'check'); return renderResGrid(); }
   if (hit('[data-resrestore]')) { S.resIgnore = []; save(); return renderResGrid(); }
-  if (hit('[data-resexpand]')) { S.resExpand = !S.resExpand; save(); return renderResGrid(); }
   if (el = hit('[data-reskind]')) { S.resKind = el.dataset.reskind; save(); return renderResGrid(); }
   if (el = hit('[data-rescourse]')) { S.resQ = S.resQ === el.dataset.rescourse ? '' : el.dataset.rescourse; S.resKind = 'all'; save(); return renderResGrid(); }
   if (hit('[data-resclear]')) { S.resQ = ''; S.resKind = 'all'; save(); return renderResGrid(); }

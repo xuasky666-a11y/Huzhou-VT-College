@@ -215,9 +215,9 @@ function openDrawer(o) {
 }
 function closeDrawer() { $('#drawerRoot').innerHTML = ''; }
 let toastTimer = null;
-function toast(msg, icon) {
-  const t = $('#toast'); t.innerHTML = IC(icon || 'check') + esc(msg); t.classList.add('on');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2200);
+function toast(msg, icon, act) {
+  const t = $('#toast'); t.innerHTML = IC(icon || 'check') + esc(msg) + (act ? '<button class="toast-act" ' + act.attr + '>' + esc(act.label) + '</button>' : ''); t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), act ? 4200 : 2200);
 }
 
 /* ---------- 学习首页 · 工作台 ---------- */
