@@ -731,7 +731,7 @@ function jobModal() {
 function setJob(id) {
   S.job = id; save(); closeModal();
   toast('已切换目标方向：' + JOBS.find(j => j.id === id).name, 'swap');
-  if (cur === 'career') go('career'); else if (cur === 'path') go('path'); else syncTop();
+  if (cur === 'career' && window.D2D && window.D2D.cmSync) window.D2D.cmSync(); else if (cur === 'path') go('path'); else syncTop();
 }
 /* ---------- 事件 ---------- */
 document.addEventListener('click', e => {

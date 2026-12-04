@@ -563,7 +563,7 @@ body.d2d-on #login{z-index:260}
 .cm-stats{display:flex;gap:16px;flex:none}
 .cm-stat{flex:1;position:relative;height:86px;background:#FFF9EB;border-radius:16px;box-shadow:inset 0 0 0 1px #F7F0DF}
 .cm-map{position:relative!important;left:auto!important;top:auto!important;width:auto!important;border-radius:20px;box-shadow:inset 0 0 0 1px #E3DDCB;overflow:hidden;flex:1;min-height:0;margin-top:-4px;cursor:grab;touch-action:none}
-.cm-map.hide-jobs .cm-badge,.cm-map.hide-jobs .cm-halo{visibility:hidden}
+.cm-map.hide-jobs .cm-badge{visibility:hidden}
 .cm-map.hide-ind .cm-pill{visibility:hidden}
 .cm-map.hide-route .cm-route{visibility:hidden}
 .cm-map.hide-label .cm-ntext{visibility:hidden}
@@ -574,7 +574,6 @@ body.d2d-on #login{z-index:260}
 .cm-lake{text-shadow:0 4px 36px rgba(0,0,0,.24)}
 .cm-node{position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
 .cm-node.row{flex-direction:row;align-items:center;gap:6px}
-.cm-halo{position:absolute;border-radius:50%;border:1.5px solid rgba(255,255,255,.28)}
 .cm-badge{position:relative;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#009A44;border-style:solid;border-color:#FFFDF6;box-shadow:0 8px 36px rgba(13,128,128,.6)}
 .cm-badge.gold{background:#C19A3D}
 .cm-node.on .cm-badge{box-shadow:0 0 0 3px rgba(255,179,0,.55),0 8px 36px rgba(13,128,128,.6)}
@@ -606,6 +605,9 @@ body.d2d-on #login{z-index:260}
 .cm-list::-webkit-scrollbar{width:0;height:0}
 .cm-job{position:relative!important;left:auto!important;top:auto!important;height:auto!important;width:312px;flex:none;padding:16px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.9) 0%,rgba(255,255,255,.94) 30%),#FFB300;box-shadow:inset 0 0 0 1px #F7EDD5;display:flex;flex-direction:column;gap:14px;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
 .cm-job:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px #F7EDD5,0 12px 28px -14px rgba(12,31,26,.3)}
+/* v35：列表局部刷新时卡片错峰出现（仅右列动，左地图不动） */
+.cm-job.cm-enter{animation:cmIn .4s cubic-bezier(.22,.9,.3,1) backwards;animation-delay:var(--d,0ms)}
+@keyframes cmIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .cm-jtop{position:relative;display:flex;align-items:flex-start;gap:10px;min-height:24px}
 .cm-jbar{width:4px;height:12px;border-radius:20px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.1)),#FFB300;flex:none;margin-top:6px}
 .cm-jmeta{display:flex;flex-direction:column;gap:10px;margin-top:2px}
@@ -730,10 +732,6 @@ body.d2d-on #login{z-index:260}
 html.cap #d2dApp *{animation:none!important;transition:none!important}
 .tp-halo{position:absolute;inset:-9px;border-radius:74px;background:radial-gradient(60% 60% at 50% 50%,rgba(0,154,68,.30),rgba(0,154,68,0) 72%);opacity:0;pointer-events:none}
 .tp-sonar{position:absolute;inset:-4px;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);opacity:0;pointer-events:none}
-.cm-sonar{position:absolute;inset:-3px;border-radius:50%;border:2px solid rgba(255,253,246,.6);opacity:0;pointer-events:none}
-.cm-sonar.gold{border-color:rgba(255,213,110,.75)}
-.cm-halo2{position:absolute;inset:-7px;border-radius:50%;background:radial-gradient(50% 50% at 50% 50%,rgba(13,128,128,.5),rgba(13,128,128,0) 72%);opacity:0;pointer-events:none}
-.cm-halo2.gold{background:radial-gradient(50% 50% at 50% 50%,rgba(255,179,0,.5),rgba(255,179,0,0) 72%)}
 .cm-route-fly{position:absolute;pointer-events:none;opacity:0;filter:brightness(1.8) saturate(1.4);-webkit-mask-image:linear-gradient(115deg,transparent 42%,#000 50%,transparent 58%);mask-image:linear-gradient(115deg,transparent 42%,#000 50%,transparent 58%);-webkit-mask-size:300% 300%;mask-size:300% 300%}
 .cm-map.hide-route .cm-route-fly{visibility:hidden}
 .d2d-legacy .res-stats{margin-top:0;width:520px;max-width:100%;gap:12px}
@@ -752,3 +750,18 @@ html.cap #d2dApp *{animation:none!important;transition:none!important}
 
 /* v34：默认山脉概览的飞行 IP */
 .tp-ipfly{position:absolute;pointer-events:none;filter:drop-shadow(0 14px 28px rgba(8,40,60,.28))}
+
+/* v35：学伴输入框选中态 + 打字光标；我的学情数字滚轮 */
+.d2d-chat-in{cursor:text;outline:none;transition:box-shadow .2s ease}
+.d2d-chat-in.is-focus{box-shadow:inset 0 0 0 1.5px #009A44,0 0 0 4px rgba(0,154,68,.12)}
+.d2d-caret{position:absolute;left:20px;top:16px;width:2px;height:24px;border-radius:1px;background:#009A44;display:none}
+.d2d-chat-in.is-focus .d2d-caret{display:block;animation:d2dCaret 1.06s steps(1) infinite}
+.d2d-chat-in.is-focus #d2dChatPh{transform:translateX(10px);color:#A9A8B4}
+#d2dChatPh{transition:transform .2s ease,color .2s ease}
+@keyframes d2dCaret{0%,55%{opacity:1}56%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.d2d-chat-in.is-focus .d2d-caret{animation:none}}
+.d2d-odo{display:flex;align-items:flex-end;height:26px;overflow:hidden}
+.d2d-odo-col{width:13px;height:26px;overflow:hidden}
+.d2d-odo-reel{display:flex;flex-direction:column;will-change:transform}
+.d2d-odo-reel span{height:26px;line-height:26.4px;font-family:var(--d-serif);font-weight:700;font-size:22px;color:#0C1F1A;text-align:center}
+.d2d-odo-dot{height:26px;line-height:26.4px;font-family:var(--d-serif);font-weight:700;font-size:22px;color:#0C1F1A;width:6px;text-align:center}

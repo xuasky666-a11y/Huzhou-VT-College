@@ -199,6 +199,7 @@
   };
   var CAP = location.search.indexOf('capture=1') >= 0;
   var SH = null;
+  var cmSyncFn = null;   /* v35：career 页内局部刷新句柄（buildCareer 装配） */
 
   /* ============================================================
      动效编排（v13）：入场错峰 + 滚动揭示 + 三年路径描线
@@ -342,11 +343,7 @@
   }
   function careerMotion(pan) {
     [].forEach.call(pan.querySelectorAll('.cm-route-fly'), function (f, i) { moSweep(f, 3400, i * 450); });
-    [].forEach.call(pan.querySelectorAll('.cm-node'), function (g, i) {
-      var bd = g.querySelector('.cm-badge'), gold = bd.classList.contains('gold');
-      moPulse(mk('i', 'cm-halo2 d2d-mofx' + (gold ? ' gold' : ''), '', bd), [0, .55, 0], 3200, i * 400);
-      moSonar(mk('i', 'cm-sonar d2d-mofx' + (gold ? ' gold' : ''), '', bd), 3200, i * 400);
-    });
+    /* v35：徽章脉冲环/声纳环为设计稿不存在的自造装饰，已删（含静态 cm-halo 残留） */
     var lk = pan.querySelector('.cm-lake'); if (lk) moPulse(lk, [1, .82, 1], 4000, 0);
     moEnter(pan.querySelector('.cm-art'), [
       { transform: 'scale(1.06)', opacity: 0, filter: 'blur(4px)' },
@@ -367,6 +364,10 @@
     if (!MO) return;
     moClean(true);   /* 入场编排不清流式回答计时器（conv 的打字机刚在 buildConv 启动） */
     S.app.classList.add('mo');
+    /* v35：学情数字滚轮须在 moClean 之后登记，否则刚建即被清 */
+    if (page === 'today') [].forEach.call(S.body.querySelectorAll('[data-odo]'), function (vr) {
+      odoRoll(vr, vr.firstElementChild, vr.getAttribute('data-odo'), +vr.getAttribute('data-si'));
+    });
     if (page === 'path') { var mp = S.body.querySelector('.tp-map'); if (mp) pathMotion(mp, st().ptView || 'gate'); }
     else if (page === 'career') { var pn = S.body.querySelector('.cm-pan'); if (pn) careerMotion(pn); }
     [].forEach.call(S.side.querySelectorAll('.d2d-nav'), function (n, i) { n.style.setProperty('--i', i); });
@@ -925,9 +926,14 @@
     /* 输入框 372×120 r16 白（底栏并入同一圆角容器，参照像素证实四角均 r16） */
     var inp = box('d2d-chat-in', 24, 94, 372, 120, ch);
     inp.id = 'd2dChatIn';
+    inp.setAttribute('tabindex', '0'); inp.setAttribute('role', 'textbox'); inp.setAttribute('aria-label', '和小鹭学伴聊聊');
+    var caret = mk('i', 'd2d-caret', '', inp);
     var ph = T('请输入你的问题和我聊聊～（Enter 发送）', { x: 20, y: 15.2, s: 16, lh: 25.6, w: 400, col: '#7F7E8C' }, inp);
     ph.id = 'd2dChatPh';
     ph.setAttribute('data-ph', ph.textContent);
+    /* v35：点击文本域 → 选中态（绿环 + 打字光标闪烁），失焦回默认 */
+    inp.addEventListener('focus', function () { inp.classList.add('is-focus'); });
+    inp.addEventListener('blur', function () { inp.classList.remove('is-focus'); });
     img('emoji-btn', 206, 76, 28, 28, inp, 'd2d-ib');
     img('image-btn', 244, 76, 28, 28, inp, 'd2d-ib');
     img('voice-btn', 282, 76, 28, 28, inp, 'd2d-ib');
@@ -952,17 +958,47 @@
     ['检验记录的范围界定', 125, '掌握 53%', 54, '目标岗位 · 质量检验', '#F89B5E'],
     ['UML类图与系统建模', 126, '掌握率 56%', 64, '《软件需求工程》', '#F9CA65']
   ];
+  /* v35：我的学情数字间隔滚动（odometer）：逐位滚轮 + 逐统计项间隔 stagger，播完塌回纯文本保静帧一致 */
+  function odoRoll(vr, unit, value, si) {
+    var wrap = mk('div', 'd2d-odo', '', vr);
+    vr.insertBefore(wrap, unit);
+    var pending = 0;
+    function settle() {
+      pending--;
+      if (pending <= 0) {
+        wrap.remove();
+        vr.insertBefore(T(value, { flow: 1, s: 22, lh: 26.4, w: 700, c: 'dk', ny: 1 }, vr), unit);
+      }
+    }
+    value.split('').forEach(function (ch, di) {
+      if (ch < '0' || ch > '9') {
+        mk('span', 'd2d-odo-dot', ch, wrap);
+        return;
+      }
+      pending++;
+      var col = mk('div', 'd2d-odo-col', '', wrap);
+      var reel = mk('div', 'd2d-odo-reel', '', col);
+      for (var n = 0; n <= 9; n++) mk('span', '', String(n), reel);
+      var target = (+ch) * 26;
+      var a = moOne(reel, [{ transform: 'translateY(0px)' }, { transform: 'translateY(-' + target + 'px)' }],
+        { duration: 900, delay: si * 300 + di * 70, easing: 'cubic-bezier(.22,.9,.24,1)', fill: 'forwards' });
+      var prev = a.onfinish;
+      a.onfinish = function () { if (prev) prev(); settle(); };
+    });
+    if (pending === 0) settle();
+  }
   function buildStudy(R) {
     var st = mod(R, 0, 344, 420, 462);
     secHead(st, 420, '我的学情');
     var sum = box('d2d-sum bg-y99', 24, 64, 372, 123, st);
     var cols = mk('div', '', 'position:absolute;left:21px;top:19px;width:330px;height:48px;display:flex;justify-content:space-between', sum);
-    STUDY.forEach(function (c) {
+    STUDY.forEach(function (c, si) {
       var col = mk('div', '', 'width:' + c[2] + 'px;display:flex;flex-direction:column;gap:6px', cols);
       T(c[0], { flow: 1, s: 13, lh: 15.6, w: 400, c: 'lab', ny: 1 }, col);
       var vr = mk('div', '', 'height:26px;display:flex;align-items:flex-end;gap:4px', col);
-      T(c[1], { flow: 1, s: 22, lh: 26.4, w: 700, c: 'dk', ny: 1 }, vr);
-      T('分', { flow: 1, s: 12, lh: 20.4, w: 400, c: 'unit', ny: 1 }, vr);
+      var unit = T('分', { flow: 1, s: 12, lh: 20.4, w: 400, c: 'unit', ny: 1 }, vr);
+      if (MO) { vr.setAttribute('data-odo', c[1]); vr.setAttribute('data-si', si); }
+      else vr.insertBefore(T(c[1], { flow: 1, s: 22, lh: 26.4, w: 700, c: 'dk', ny: 1 }, vr), unit);
     });
     T('毕业进度', { x: 21, y: 87.05, s: 13, lh: 16.9, w: 400, c: 'more' }, sum);
     var trk = box('d2d-trk bg-track', 81, 89.5, 236, 12, sum);
@@ -2051,17 +2087,49 @@
         var oldArt = document.querySelector('.tp-art');
         if (MO && oldArt) {
           moOne(oldArt, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.12)', opacity: 0 }], { duration: 190, easing: 'ease-in' });
-          setTimeout(function () { render('path'); }, 180);
-        } else render('path');
+          setTimeout(function () { ptViewSync(); }, 180);
+        } else ptViewSync();
         return true;
       }
-      if (a === 'ptsem') { pt().tab = +t.getAttribute('data-i'); save(); render('path'); return true; }
+      if (a === 'ptsem') { pt().tab = +t.getAttribute('data-i'); save(); ptSemSync(); return true; }
       if (a === 'ptsidedrawer') { p2NodeDrawer(t.getAttribute('data-id')); return true; }
       if (a === 'ptlv') { toast('当前档：' + t.getAttribute('data-lv') + ' · 打卡可自评升档', 'info'); return true; }
       if (a === 'ptdetail') { semDetail(+t.getAttribute('data-sem')); return true; }
       return false;
     };
     if (CAP) setH(view === 'gate' ? 920 : 1465);
+  }
+
+  /* v35：三年路径页内局部切换 —— 保留壳/滚动/地图底图，不整页重建。
+     ptSemSync 只换学期三列；ptViewSync 只换地图卡+明细卡（视图级）。 */
+  function ptPruneIdle() {
+    moIdle = moIdle.filter(function (a) {
+      var t = a.effect && a.effect.target;
+      if (t && !t.isConnected) { try { a.cancel(); } catch (e) {} return false; }
+      return true;
+    });
+  }
+  function ptSemSync() {
+    if (!SH) return;
+    var mp = SH.body.querySelector('.tp-map'); if (!mp) return;
+    ptPruneIdle();
+    var old = mp.querySelector('.tp-learn'); if (old) old.remove();
+    buildPathMain(mp);
+    if (MO) {
+      var lv = mp.querySelector('.tp-lv.on'); if (lv) moPulse(lv, [1, .85, 1], 3000, 0);
+      [].forEach.call(mp.querySelectorAll('.tp-col'), function (el, i) { moEnter(el, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], 420, i * 70); });
+    }
+    if (SH.bar) SH.bar.sync();
+  }
+  function ptViewSync() {
+    if (!SH) return;
+    var st0 = SH.scr.scrollTop;
+    moClean(true);
+    var w = SH.body.querySelector('.tp-wrap'); if (w) w.remove();
+    buildPathD2D(SH);
+    if (MO) { var mp = SH.body.querySelector('.tp-map'); if (mp) pathMotion(mp, st().ptView || 'gate'); }
+    SH.scr.scrollTop = st0;
+    if (SH.bar) SH.bar.sync();
   }
 
   function buildCareer(S) {
@@ -2097,7 +2165,7 @@
     CAREER_NODES.forEach(function (n) {
       var g = mk('div', 'cm-node' + (n.row ? ' row' : '') + (st().city === n.id ? ' on' : ''), 'left:' + n.x + 'px;top:' + n.y + 'px', pan);
       g.setAttribute('data-act', 'cmcity'); g.setAttribute('data-id', n.id);
-      var halo = n.halo ? mk('i', 'cm-halo', 'width:' + n.halo + 'px;height:' + n.halo + 'px;left:' + ((n.d - n.halo) / 2) + 'px;top:' + ((n.d - n.halo) / 2) + 'px', g) : null;
+      /* v35：删除自造白环残留（设计稿 60:4499 仅为尺寸 wrapper、无描边）；徽章脉冲环同删 */
       var bd = mk('i', 'cm-badge' + (n.gold ? ' gold' : ''), 'width:' + n.d + 'px;height:' + n.d + 'px;border-width:' + n.sw + 'px', g);
       /* v33b：数字改 flex 居中。原 left:0 绝对定位相对描边内缘(padding box)放置，被 sw 描边推偏右/下；
          flex 居中作用于对称的 padding box，数字墨迹对准圆心（badge 中心）。 */
@@ -2199,7 +2267,7 @@
         if (map.__suppress) return true;
         var id = t.getAttribute('data-id');
         st().city = st().city === id ? null : id; save();
-        render('career');
+        cmSync(true);   /* v35：局部刷新，左地图/壳不动 */
         return true;
       }
       if (a === 'cmlayer') {
@@ -2212,13 +2280,35 @@
       if (a === 'cmreset') {
         st().mapLayers = { jobs: true, ind: true, route: true, label: true }; st().city = null; save();
         vt.x = 0; vt.y = 0; vt.k = 1; apply();
-        render('career');
+        [].forEach.call(lay.querySelectorAll('.cm-lbtn[data-k]'), function (b) { b.classList.toggle('on', st().mapLayers[b.getAttribute('data-k')]); });
+        ['jobs', 'ind', 'route', 'label'].forEach(function (k2) { map.classList.toggle('hide-' + k2, !st().mapLayers[k2]); });
+        cmSync(true);
         return true;
       }
       if (a === 'cmsetjob') { setJob(t.getAttribute('data-id')); return true; }
       if (a === 'cmjob') { jobDrawer(t.getAttribute('data-id')); return true; }
       return false;
     };
+    /* v35：页内局部刷新 —— 只更新节点选中态 / 当前范围统计 / 右列卡片（错峰出现），
+       不重建壳与地图，保留拖拽/缩放视图与滚动位置，杜绝「点按钮整页刷新」。 */
+    function cmSync(anim) {
+      [].forEach.call(map.querySelectorAll('.cm-node'), function (g) { g.classList.toggle('on', g.getAttribute('data-id') === st().city); });
+      var sv = L.querySelectorAll('.cm-stat')[3];
+      if (sv) { var vi = sv.querySelector('.dt i'); if (vi) vi.textContent = st().city ? ((CITIES.find(function (c) { return c.id === st().city; }) || {}).name || '全部') : '全部'; }
+      list.innerHTML = '';
+      var js = cmJobs();
+      js.forEach(function (j, i) {
+        var cd = cmCard(j);
+        if (anim && MO) { cd.classList.add('cm-enter'); cd.style.setProperty('--d', (i * 45) + 'ms'); }
+        list.appendChild(cd);
+      });
+      if (anim && MO) setTimeout(function () {
+        [].forEach.call(list.querySelectorAll('.cm-enter'), function (el) { el.classList.remove('cm-enter'); el.style.removeProperty('--d'); });
+      }, js.length * 45 + 460);
+      list.scrollTop = 0;
+      if (S.bars && S.bars[0]) S.bars[0].sync();
+    }
+    cmSyncFn = cmSync;
     ['jobs', 'ind', 'route', 'label'].forEach(function (k) { map.classList.toggle('hide-' + k, !st().mapLayers[k]); });
     if (CAP) setH(968);
   }
@@ -2657,5 +2747,5 @@
   }
 
   window.addEventListener('resize', fit);
-  window.D2D = { render: render, hide: hide, fit: fit, moFreeze: moFreeze, get page() { return curPage; } };
+  window.D2D = { render: render, hide: hide, fit: fit, moFreeze: moFreeze, cmSync: function () { if (curPage === 'career' && cmSyncFn) cmSyncFn(true); }, get page() { return curPage; } };
 })();
