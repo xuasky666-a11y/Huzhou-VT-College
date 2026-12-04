@@ -966,7 +966,8 @@
     var s = 500 / 634;
     if (live) {
       h.src = HERO_WEBP;
-      h.style.left = (558 - 48 * s) + 'px'; h.style.top = (255 - 44 * s) + 'px';
+      /* v22.1：律动图整体上移 30px（用户指定）；静态兜底仍守稿面坐标 */
+      h.style.left = (558 - 48 * s) + 'px'; h.style.top = (255 - 44 * s - 30) + 'px';
       h.style.width = (768 * s) + 'px'; h.style.height = (432 * s) + 'px';
     } else {
       h.src = HERO_PNG;
