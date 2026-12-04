@@ -397,33 +397,161 @@ function trClusters() {
     return '<div class="t2-cluster" style="left:' + (trX(i) / TR_W * 100) + '%">' + gs.map(g => '<span class="t2-gpill">' + g + '</span>').join('') + '</div>';
   }).join('');
 }
+/* ---------- v22 · 三年路径双轨：学期页签主线 + 常驻支线五维 ----------
+   页签骨架移植教师能力模型（交互 idiom 复用 UIkit about-tabs：active 态 + 仅换内容 + 滚动回顶）。
+   主线属于学期（有截止/逾期）；支线属于维度（全学期恒可选，win 仅为推荐窗）。
+   页签切换只重排主线；支线轨容器不卸载，仅刷新推荐徽标与排序。 */
+function pt() { return S.pt || (S.pt = { main: {}, side: {}, tab: 0, matrix: false }); }
+function sideNode(id) { for (const d of SIDE_DIMS) { const n = d.nodes.find(x => x.id === id); if (n) return n; } return null; }
+function sideDimOf(id) { return SIDE_DIMS.find(d => d.nodes.some(x => x.id === id)); }
+function p2Items(i) {
+  const s = SEMESTERS[i];
+  return s.courses.map((c, k) => ({ key: 'c' + s.id + ':' + k, name: c.name }))
+    .concat(PATH_DUTY[s.id].map((d, k) => ({ key: 'd' + s.id + ':' + k, name: d.name })))
+    .concat(PATH_CAPS[s.id].map((c, k) => ({ key: 'k' + s.id + ':' + k, name: c.name })));
+}
+function p2Done(i) { const t = pt(); return p2Items(i).filter(x => t.main[x.key]).length; }
+function p2Ring(f, size) {
+  const r = (size - 6) / 2, C = 2 * Math.PI * r;
+  return '<svg viewBox="0 0 ' + size + ' ' + size + '" class="p2-ring" style="width:' + size + 'px;height:' + size + 'px"><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="#E3DDCB" stroke-width="3.4"/>' +
+    '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="#166349" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="' + (C * Math.min(1, f)) + ' ' + C + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')"/></svg>';
+}
+function p2Summary() {
+  const t = pt();
+  const stations = SEMESTERS.filter((s, i) => p2Done(i) === p2Items(i).length).length;
+  const all = SIDE_DIMS.reduce((a, d) => a + d.nodes.length, 0);
+  const lit = SIDE_DIMS.reduce((a, d) => a + d.nodes.filter(n => t.side[n.id]).length, 0);
+  const cur = SEMESTERS.findIndex(s => s.cur) + 1;
+  return '<div class="p2-sum"><span>主线 <b>' + stations + '/6</b> 站完成</span><i></i><span>支线 <b>' + lit + '/' + all + '</b> 点亮</span><i></i><span class="p2-now"><em></em>你在第 ' + cur + ' 学期</span><i></i><span class="muted">主线按学期截止 · 支线全学期累计</span></div>';
+}
+function p2Main() {
+  const t = pt(), i = t.tab, s = SEMESTERS[i], p = jp();
+  const LV = ['认知', '了解', '掌握', '熟悉'];
+  const courseRows = s.courses.map((c, k) => {
+    const key = 'c' + s.id + ':' + k, done = t.main[key];
+    return '<div class="p2-row' + (done ? ' done' : '') + '"><span class="p2-dot"></span><div class="p2-rb"><b>' + c.name + '</b><i>' + c.credits + ' 学分 · ' + c.hours + ' 学时 · ' + c.cat + '</i></div>' +
+      '<span class="chip ' + (done ? 'chip-g' : 'chip-mist') + '">' + (done ? '已完成' : c.state) + '</span>' +
+      '<button class="btn btn-o btn-sm" data-plearn-course="' + c.name + '">去学习</button>' +
+      '<button class="btn ' + (done ? 'btn-o' : 'btn-p') + ' btn-sm" data-pcheck="' + key + '">' + (done ? '撤销' : '打卡') + '</button></div>';
+  });
+  const bookRows = (PATH_BOOKS[s.id] || []).map(b => '<div class="p2-row book"><span class="p2-dot book"></span><div class="p2-rb"><b>' + b.name + '</b><i>' + b.ed + ' · 教材</i></div><button class="btn btn-o btn-sm" data-plearn-book="1">去阅读</button></div>');
+  const capRows = PATH_CAPS[s.id].map((c, k) => {
+    const key = 'k' + s.id + ':' + k, done = t.main[key], lv = Math.min(3, c.lv + (done ? 1 : 0));
+    return '<div class="p2-row' + (done ? ' done' : '') + '"><span class="p2-dot cap"></span><div class="p2-rb"><b>' + c.name + '</b><i>' + c.dim + '</i><span class="p2-bar"><i style="width:' + (lv / 3 * 100) + '%"></i></span></div>' +
+      '<span class="chip chip-lake">' + LV[lv] + '</span><button class="btn ' + (done ? 'btn-o' : 'btn-p') + ' btn-sm" data-pcheck="' + key + '">' + (done ? '撤销' : '打卡') + '</button></div>';
+  });
+  const dutyRows = PATH_DUTY[s.id].map((d, k) => {
+    const key = 'd' + s.id + ':' + k, done = t.main[key];
+    return '<div class="p2-row' + (done ? ' done' : '') + '"><span class="p2-dot duty"></span><div class="p2-rb"><b>' + d.name + '</b><i>截止 ' + d.due + ' · 证据 ' + d.ev + '</i></div>' +
+      '<span class="chip ' + (done ? 'chip-g' : 'chip-gold') + '">' + (done ? '已完成' : '主线') + '</span>' +
+      '<button class="btn ' + (done ? 'btn-o' : 'btn-p') + ' btn-sm" data-pcheck="' + key + '">' + (done ? '撤销' : '打卡') + '</button></div>';
+  });
+  const col = (k, title, rows) => '<div class="p2-col" style="--i:' + k + '"><div class="p2-ch"><span class="p2-lb">' + 'ABC'[k] + '</span><b>' + title + '</b><i>' + rows.length + ' 项</i></div>' + rows.join('') + '</div>';
+  return '<div class="p2-focus">' + IC('target') + '<span>本学期重点（按「' + p.route + '」）：' + p.focus[s.id] + '</span></div>' +
+    '<div class="p2-grid">' + col(0, '课程与教材', courseRows.concat(bookRows)) + col(1, '能力素养', capRows) + col(2, '主线实践与竞赛', dutyRows) + '</div>';
+}
+function p2Lanes() {
+  const t = pt(), sem = SEMESTERS[t.tab].id;
+  return SIDE_DIMS.map(d => {
+    const lit = d.nodes.filter(n => t.side[n.id]).length;
+    const nodes = d.nodes.slice().sort((a, b) => (b.win.indexOf(sem) >= 0) - (a.win.indexOf(sem) >= 0)).map(n => {
+      const done = t.side[n.id], hot = n.win.indexOf(sem) >= 0;
+      return '<button class="p2-node hue-' + d.hue + (done ? ' done' : '') + (hot ? ' hot' : '') + '" data-pnode="' + n.id + '"><i class="p2-nd"></i><b>' + n.name + '</b><span class="p2-win">' + (done ? '已点亮' : hot ? '本学期好时机' : '随时可学') + '</span></button>';
+    }).join('');
+    return '<div class="p2-lane hue-' + d.hue + '"><div class="p2-ll">' + IC(d.icon) + '<b>' + d.name + '</b>' + p2Ring(lit / d.nodes.length, 30) + '<i>' + lit + '/' + d.nodes.length + '</i></div><div class="p2-ln">' + nodes + '</div></div>';
+  }).join('');
+}
+function p2Matrix() {
+  const t = pt();
+  const head = '<div class="p2-mrow head"><span></span>' + SEMESTERS.map(s => '<span>S' + s.id + '</span>').join('') + '</div>';
+  const rows = SIDE_DIMS.map(d => '<div class="p2-mrow"><b>' + d.name + '</b>' + SEMESTERS.map(s => {
+    const ns = d.nodes.filter(n => n.win.indexOf(s.id) >= 0);
+    const done = ns.filter(n => t.side[n.id]).length;
+    return '<button class="p2-cell hue-' + d.hue + (done ? ' some' : '') + (ns.length ? '' : ' empty') + '" data-pdim="' + d.id + '" title="' + d.name + ' · 第' + s.id + '学期推荐 ' + ns.length + ' 项">' + (ns.length ? done + '/' + ns.length : '·') + '</button>';
+  }).join('') + '</div>').join('');
+  return head + rows + '<p class="muted">每格皆可点：支线权限恒为全学期；格内数字 = 该学期推荐窗内节点数与已点亮数。</p>';
+}
+function p2Side() {
+  const t = pt();
+  return '<div class="p2-side" id="p2Side"><div class="p2-sh"><b>自由支线 · 全学期可选</b><span class="muted">支线不属于任何学期：推荐窗只是时机建议，不是门槛</span><button class="btn btn-o btn-sm" data-pmatrix>' + (t.matrix ? '收起全景' : '全景矩阵') + '</button></div>' +
+    '<div class="p2-lanes">' + p2Lanes() + '</div>' +
+    '<div class="p2-matrix" id="p2Matrix"' + (t.matrix ? '' : ' hidden') + '>' + p2Matrix() + '</div></div>';
+}
+function p2Rail() {
+  const t = pt();
+  return '<div class="p2-rail">' + SEMESTERS.map((s, i) => {
+    const total = p2Items(i).length, done = p2Done(i), full = done === total;
+    return '<button class="p2-tab' + (i === t.tab ? ' on' : '') + (s.cur ? ' cur' : '') + (full ? ' full' : '') + '" data-ptab="' + i + '"><span class="p2-tn">' + s.id + '</span><span class="p2-tt"><b>' + s.title + '</b><i>' + (s.cur ? '在修' : full ? '已完成' : '未开始') + ' · ' + done + '/' + total + '</i></span>' + p2Ring(done / total, 30) + (s.cur ? '<span class="p2-pulse"></span>' : '') + '</button>';
+  }).join('') + '</div>';
+}
+function p2Refresh() {
+  const t = pt();
+  const rail = document.querySelector('.p2-rail'); if (rail) rail.outerHTML = p2Rail();
+  const m = document.getElementById('p2Main'); if (m) m.innerHTML = p2Main();
+  const sum = document.querySelector('.p2-sum'); if (sum) sum.outerHTML = p2Summary();
+  /* 支线轨容器不卸载：只换泳道内容，保持「支线不属于任何学期」的连续感 */
+  const lanes = document.querySelector('.p2-lanes'); if (lanes) lanes.innerHTML = p2Lanes();
+  const mx = document.getElementById('p2Matrix'); if (mx && !mx.hidden) mx.innerHTML = p2Matrix();
+}
+function p2Switch(i) { pt().tab = i; save(); p2Refresh(); const m = document.getElementById('p2Main'); if (m) m.scrollTop = 0; }
+function p2Check(key) {
+  const t = pt(), on = !t.main[key];
+  if (on) t.main[key] = 1; else delete t.main[key];
+  const item = p2Items(t.tab).find(x => x.key === key);
+  const name = item ? item.name : key;
+  if (on) { S.records.unshift({ id: 'pt' + Date.now(), title: '完成主线：' + name, date: '12-04', type: '练习', text: '三年路径主线打卡确认；成绩与认定仍以教务 / 学院口径为准。' }); }
+  save(); p2Refresh();
+  toast(on ? '已打卡：' + name + ' · 记入成长档案' : '已撤销：' + name, 'check');
+}
+function p2SideCheck(id) {
+  const t = pt(), n = sideNode(id), d = sideDimOf(id), on = !t.side[id];
+  if (on) t.side[id] = 1; else delete t.side[id];
+  const TYPE = { cert: '证书', race: '竞赛', explore: '阅读', green: '绿色观察', proof: '实习' };
+  if (on) S.records.unshift({ id: 'sd' + Date.now(), title: '支线点亮：' + n.name, date: '12-04', type: TYPE[d.id] || '练习', text: n.desc + ' 证据：' + n.ev + '（认定以主办 / 学院为准）。' });
+  save(); p2Refresh(); closeDrawer();
+  toast(on ? '已点亮：' + n.name + ' · ' + d.name + ' +1' : '已撤销点亮：' + n.name, 'check');
+}
+function p2NodeDrawer(id) {
+  const n = sideNode(id), d = sideDimOf(id), t = pt();
+  openDrawer({ icon: d.icon, tone: d.hue === 'gold' ? 'gold' : '', title: n.name, sub: d.name + ' · 支线 · 全学期可选',
+    body: '<div class="jd-meta"><span class="chip chip-gold">推荐窗 S' + n.win.join(' / S') + '</span><span class="chip">约 ' + n.hours + ' 学时</span><span class="chip chip-mist">证据 ' + n.ev + '</span></div>' +
+      '<h4 class="jd-h">为什么推荐</h4><p class="jd-duty">' + n.desc + '</p>' +
+      '<h4 class="jd-h">支撑课程</h4><div class="jd-sup">' + n.sup.map(s => '<span class="chip chip-g">' + s + '</span>').join('') + '</div>' +
+      '<div class="wz-note" style="margin-top:14px">' + IC('info') + '<span>支线不属于任何学期：任何学期都可以开始与打卡，推荐窗只是时机建议。点亮后写入成长档案「' + d.name + '」对应维度。</span></div>',
+    foot: '<button class="btn btn-o" data-dclose>关闭</button><button class="btn btn-o" data-plearn-node="' + id + '">去学习</button><button class="btn btn-p" data-psidecheck="' + id + '">' + (t.side[id] ? '撤销点亮' : '打卡点亮') + '</button>' });
+}
+function p2DimDrawer(id) {
+  const d = SIDE_DIMS.find(x => x.id === id), t = pt();
+  openDrawer({ icon: d.icon, title: d.name + ' · 全部节点', sub: '支线 · 全学期可选 · 已点亮 ' + d.nodes.filter(n => t.side[n.id]).length + '/' + d.nodes.length,
+    body: d.nodes.map(n => '<div class="condrow"><b>' + n.name + '</b><span class="chip ' + (t.side[n.id] ? 'chip-g' : 'chip-mist') + '">' + (t.side[n.id] ? '已点亮' : '推荐 S' + n.win.join('/S')) + '</span><button class="btn btn-o btn-sm" data-pnode="' + n.id + '">查看</button></div>').join(''),
+    foot: '<button class="btn btn-o" data-dclose>关闭</button>' });
+}
+let p2TourT = null;
+function p2TourSync() { const b = document.querySelector('[data-ptour]'); if (b) b.innerHTML = p2TourT ? IC('x') + '停止巡览' : IC('play') + '播放三年'; }
+function p2Tour() {
+  if (p2TourT) { clearInterval(p2TourT); p2TourT = null; p2TourSync(); return; }
+  p2Switch(0);
+  p2TourT = setInterval(() => {
+    const t = pt();
+    if (t.tab >= 5) { clearInterval(p2TourT); p2TourT = null; p2TourSync(); toast('巡览完成 · 六学期主线 + 五维支线', 'route'); return; }
+    p2Switch(t.tab + 1);
+  }, 3000);
+  p2TourSync();
+}
 function buildPath() {
-  const j = job(), p = jp();
-  const map = '<div class="panel map-panel"><div class="phead map-head"><h3>三年课程地图</h3>' +
+  const j = job();
+  const head = '<div class="panel p2-head"><div class="phead map-head"><h3>三年路径 · 双轨成长图</h3>' +
     '<span class="target-mini">' + IC('briefcase') + '<b>' + j.name + '</b></span>' +
     '<button class="btn btn-o btn-sm" data-jobmodal>' + IC('swap') + '换岗位</button>' +
-    '<button class="btn btn-o btn-sm" data-tour>' + IC('play') + '播放三年</button>' +
-    '<span class="rule"></span><div class="legend"><span><i></i>学校规定</span><span><i class="dash"></i>自主发展</span><span><i class="stone"></i>学期站点</span><span><i class="dot"></i>服务节点</span></div></div>' +
-    '<div class="map-wrap"><div class="trail2">' + buildTrail() +
-    '<div class="t2-job">' + IC('briefcase') + '<span><b>' + j.name + '</b><i>推荐度 ' + score(j) + ' · ' + p.route + '</i></span></div>' +
-    trClusters() +
-    '<div class="t2-cards">' + trCards() + '</div>' +
-    '<div class="t2-pop" id="t2Pop" hidden></div>' +
-    '</div></div><div class="map-hint">' + IC('swap') + '窄屏可横向滑动看完整六学期</div></div>';
-  const rows = SEMESTERS.map(s => {
-    const cred = s.courses.reduce((a, c) => a + c.credits, 0);
-    const st = s.cur ? '<span class="chip chip-g">在修</span>' : s.fork ? '<span class="chip chip-gold">岔口</span>' : '<span class="chip chip-mist">未开始</span>';
-    return '<tr><td><span class="sem-num' + (s.cur ? ' cur' : '') + '">' + s.id + '</span></td><td><b>第' + s.id + '学期 · ' + s.title + '</b><span class="sm">' + s.summary + '</span></td><td>' + s.courses.length + ' 门 · ' + cred + ' 学分</td><td style="max-width:250px">' + p.focus[s.id] + '</td><td>' + st + '</td><td><button class="btn btn-o btn-sm" data-sem="' + s.id + '">' + IC('eye') + '详情</button></td></tr>';
-  }).join('');
-  const table = '<div class="panel"><div class="phead"><h3>学期明细</h3><span class="rule"></span><span class="more">本学期重点按「' + p.route + '」给出</span></div><table class="sem-table"><thead><tr><th>学期</th><th>主题</th><th>课程 / 学分</th><th>本学期重点</th><th>状态</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
-  const bar = PROGRAM.parts.map(pt => '<i style="width:' + (pt.value / PROGRAM.credits * 100) + '%;background:' + pt.color + '" title="' + pt.name + ' ' + pt.value + '"></i>').join('');
-  const legend = PROGRAM.parts.map(pt => '<span><i style="background:' + pt.color + '"></i>' + pt.name + ' ' + pt.value + '</span>').join('');
+    '<button class="btn btn-o btn-sm" data-ptour>' + IC('play') + '播放三年</button>' +
+    '<span class="rule"></span><div class="legend"><span><i></i>主线 · 学期规定</span><span><i class="dash"></i>支线 · 自由累计</span></div></div>' +
+    p2Summary() + '</div>';
+  const body = '<div class="panel p2-body"><div class="p2-wrap">' + p2Rail() + '<div class="p2-main" id="p2Main">' + p2Main() + '</div></div>' + p2Side() + '</div>';
+  const bar = PROGRAM.parts.map(pt2 => '<i style="width:' + (pt2.value / PROGRAM.credits * 100) + '%;background:' + pt2.color + '" title="' + pt2.name + ' ' + pt2.value + '"></i>').join('');
+  const legend = PROGRAM.parts.map(pt2 => '<span><i style="background:' + pt2.color + '"></i>' + pt2.name + ' ' + pt2.value + '</span>').join('');
   const extra = PROGRAM.extra.map(e => '<div class="condrow"><b>' + e.name + '</b><span class="chip ' + (e.state === '进行中' ? 'chip-g' : e.state === '待对接' ? 'chip-lake' : 'chip-mist') + '">' + e.state + '</span><span class="need">' + e.need + '</span></div>').join('');
   const credits = '<div class="panel"><div class="phead"><h3>学分与毕业条件</h3><span class="rule"></span></div><div style="display:flex;align-items:baseline;gap:10px"><span class="cred-big">148</span><span class="muted">毕业要求学分 · 已修 6 · 在修 11</span></div><div class="cred-bar">' + bar + '</div><div class="cred-legend">' + legend + '</div><div style="margin-top:12px">' + extra + '</div><button class="btn btn-o btn-sm" data-cond style="margin-top:12px">' + IC('clipboard') + '毕业核对清单</button></div>';
-  const plan = JOB_PLANS[S.job];
-  const branch = (icon, title, list) => '<div class="branch"><h4>' + IC(icon) + title + '</h4>' + list.map(b => '<div class="bitem"><b>' + b.name + '</b><span>' + b.evidence + '</span><span class="tag ' + (b.state === '进行中' ? 'ok' : b.state === '待对接' ? 'info' : '') + '" style="margin-top:4px"><i></i>' + b.state + '</span></div>').join('') + '</div>';
-  const branches = '<div class="panel"><div class="phead"><h3>三条支线 · 按当前岗位</h3><span class="rule"></span><span class="more">认定以学院 / 企业为准</span></div><div class="branch-grid">' + branch('award', '证书', plan.cert) + branch('target', '竞赛', plan.race) + branch('briefcase', '实践', plan.practice) + '</div></div>';
-  return map + table + '<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)">' + credits + branches + '</div>';
+  return head + body + credits;
 }
 
 /* ---------- 巡览：沿脊线逐站自动叙事（汇报动线用） ---------- */
@@ -628,6 +756,28 @@ document.addEventListener('click', e => {
   if (hit('[data-tour-next]')) return tourStep(1);
   if (hit('[data-tour-prev]')) return tourStep(-1);
   if (hit('[data-tour]')) return tour.on ? tourStop() : tourStart();
+  /* v22 双轨路径交互 */
+  if (el = hit('[data-ptab]')) return p2Switch(+el.dataset.ptab);
+  if (el = hit('[data-pcheck]')) return p2Check(el.dataset.pcheck);
+  if (el = hit('[data-pnode]')) return p2NodeDrawer(el.dataset.pnode);
+  if (el = hit('[data-psidecheck]')) return p2SideCheck(el.dataset.psidecheck);
+  if (el = hit('[data-plearn-node]')) { const n = sideNode(el.dataset.plearnNode); closeDrawer(); if (n.entry.res) return recordUse(n.entry.res); return go(n.entry.page); }
+  if (el = hit('[data-plearn-course]')) {
+    const name = el.dataset.plearnCourse;
+    const hitRes = RESOURCES.some(r => r.courses.indexOf(name) >= 0);
+    S.resQ = hitRes ? name : ''; save(); go('res');
+    return toast(hitRes ? '已按「' + name + '」筛出挂接资源' : '该课程暂无挂接入口，已为你打开全部资源', 'library');
+  }
+  if (hit('[data-plearn-book]')) return recordUse('r-lib');
+  if (hit('[data-pmatrix]')) {
+    const t = pt(); t.matrix = !t.matrix; save();
+    const mx = document.getElementById('p2Matrix');
+    if (mx) { mx.hidden = !t.matrix; if (t.matrix) mx.innerHTML = p2Matrix(); }
+    const b = document.querySelector('[data-pmatrix]'); if (b) b.innerHTML = t.matrix ? '收起全景' : '全景矩阵';
+    return;
+  }
+  if (el = hit('[data-pdim]')) return p2DimDrawer(el.dataset.pdim);
+  if (hit('[data-ptour]')) return p2Tour();
   if (el = hit('[data-sem]')) return semDetail(+el.dataset.sem);
   if (hit('[data-cond]')) return condDrawer();
   if (hit('[data-wexplore]')) { S.wizard = true; save(); closeModal(); go('chat'); return toast('已带你来到小鹭学伴，随时问我', 'spark'); }
