@@ -635,7 +635,7 @@ function fitWizard() {
   if (!el) return;
   const wrap = document.querySelector('#d2dApp.on .d2d-wrap');
   const base = (wrap && wrap.clientWidth) || window.innerWidth;
-  const s = Math.min(1, base / 1920, (window.innerHeight - 56) / 660);
+  const s = Math.min(1, base / 1920, (window.innerHeight - 56) / Math.max(660, el.offsetHeight));
   el.style.setProperty('--wzs', s);
 }
 window.addEventListener('resize', fitWizard);
@@ -694,6 +694,7 @@ function renderWizard() {
   /* 换步方向性：前进从右推入、回退从左推入（只动效参数，节点结构与文案不变） */
   b.innerHTML = '<div class="wz-swap' + (wz.dir < 0 ? ' back' : '') + '">' + body + '</div>';
   $('#wzFoot').innerHTML = foot;
+  fitWizard();
 }
 
 /* ---------- 引导完成 → 加载中间页（41:11203）：奔跑 GIF + 进度条，至少 2s 再落三年路径 ---------- */

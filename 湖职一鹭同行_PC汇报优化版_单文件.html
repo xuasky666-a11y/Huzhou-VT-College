@@ -625,14 +625,14 @@ input,textarea,select{font-family:var(--sans);font-size:14px;color:var(--txt)}
 
 /* ---------- v12.2 · 三步引导新壳（Figma 38:8546 / 44:3367 · 880×660） ---------- */
 #modalRoot .mask.wz2-mask{backdrop-filter:blur(12px)}
-.modal.WZ{--mw:880px;height:660px;max-width:none;max-height:none;flex:none;border-radius:24px;background:#FFFCF7;border:1px solid #F5EAD2;box-shadow:0 24px 64px rgba(12,31,26,.35);transform:scale(var(--wzs,1));transform-origin:center center;animation:wzpop .26s both}
+.modal.WZ{--mw:880px;height:auto;min-height:660px;max-width:none;max-height:none;flex:none;border-radius:24px;background:#FFFCF7;border:1px solid #F5EAD2;box-shadow:0 24px 64px rgba(12,31,26,.35);transform:scale(var(--wzs,1));transform-origin:center center;animation:wzpop .26s both}
 @keyframes wzpop{from{opacity:0;transform:scale(calc(var(--wzs,1)*.96))}to{opacity:1;transform:scale(var(--wzs,1))}}
 .wz2-head{flex:none;height:74px;display:flex;align-items:center;gap:12px;padding:24px 30px}
 .wz2-head b{font-family:var(--serif);font-weight:900;font-size:22px;line-height:26.4px;color:#19291F}
 .wz2-x{margin-left:auto;width:24px;height:24px;border-radius:6px;display:grid;place-items:center;transition:.15s}
 .wz2-x:hover{background:rgba(12,31,26,.06)}
 .wz2-x img{width:24px;height:24px}
-.wz2-main{flex:1;min-height:0;padding:16px 30px 0;display:flex;flex-direction:column}
+.wz2-main{flex:none;padding:16px 30px 0;display:flex;flex-direction:column}
 .wz2-steps{flex:none;display:flex;gap:12px;height:70px}
 .wz2-st{position:relative;flex:1;display:flex;flex-direction:column;gap:6px;border-radius:4px 4px 12px 12px;overflow:hidden}
 .wz2-st .bar{flex:none;height:10px;border-radius:20px;background:#E2E7E5}
@@ -644,7 +644,7 @@ input,textarea,select{font-family:var(--sans);font-size:14px;color:var(--txt)}
 .wz2-st.on::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 16px rgba(255,255,255,.5);pointer-events:none}
 .wz2-st.on .bar{background-color:transparent;background-size:100% 100%;background-repeat:no-repeat}
 .wz2-st.on b{font-weight:700;color:#007B36}
-.wz2-body{flex:1;min-height:0;overflow-y:auto}
+.wz2-body{flex:none;overflow:visible;padding-bottom:2px}
 .wz2-body.b1{margin-top:30px}
 .wz2-body.b2,.wz2-body.b3{margin-top:20px}
 /* 六层卡底：金底 + 白 .95 + 黑 .01 + 三径向（旋转层实现，同 .d2d-chat  precedent） */
@@ -1524,8 +1524,6 @@ button.node-row:hover .icon{color:var(--moss)}
 .wz2-job:active{transform:scale(.988);transition-duration:.09s}
 .wz2-btn:active,.wz2-explore:active{transform:scale(.965);transition-duration:.09s}
 .wz2-skip:active{opacity:.66}
-.wz2-feat{transition:transform .18s ease,box-shadow .18s ease}
-.wz2-feat:hover{transform:translateY(-2px);box-shadow:0 12px 24px -18px rgba(12,31,26,.3)}
 /* 旧壳通用控件：按压回弹 + 键盘焦点描边（鼠标点击不留痕） */
 .btn:active,.nav:active,.ditem:active{transform:scale(.975)}
 #app :focus-visible,#login :focus-visible,#drop :focus-visible,
@@ -6558,7 +6556,7 @@ function fitWizard() {
   if (!el) return;
   const wrap = document.querySelector('#d2dApp.on .d2d-wrap');
   const base = (wrap && wrap.clientWidth) || window.innerWidth;
-  const s = Math.min(1, base / 1920, (window.innerHeight - 56) / 660);
+  const s = Math.min(1, base / 1920, (window.innerHeight - 56) / Math.max(660, el.offsetHeight));
   el.style.setProperty('--wzs', s);
 }
 window.addEventListener('resize', fitWizard);
@@ -6617,6 +6615,7 @@ function renderWizard() {
   /* 换步方向性：前进从右推入、回退从左推入（只动效参数，节点结构与文案不变） */
   b.innerHTML = '<div class="wz-swap' + (wz.dir < 0 ? ' back' : '') + '">' + body + '</div>';
   $('#wzFoot').innerHTML = foot;
+  fitWizard();
 }
 
 /* ---------- 引导完成 → 加载中间页（41:11203）：奔跑 GIF + 进度条，至少 2s 再落三年路径 ---------- */
