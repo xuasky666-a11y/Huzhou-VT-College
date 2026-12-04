@@ -119,21 +119,9 @@ const jp = () => JOB_PATHS[S.job] || JOB_PATHS.j1;
 const score = j => Math.round(j.fit * j.weight);
 
 /* ---------- 登录 / 身份 ---------- */
-function renderLogin() {
-  const cards = Object.keys(ROLES).map(k => { const r = ROLES[k]; return '<button class="role-card" data-role="' + k + '"><span class="rava" style="background:' + r.color + '">' + r.ava + '</span><span><b>' + r.label + ' · ' + r.name + '</b><span>' + r.desc + '</span></span><span class="go">' + IC('arrow') + '</span></button>'; }).join('');
-  $('#login').innerHTML =
-    '<div class="login-brand"><div class="logo"><img src="assets/product-logo.png" alt=""></div><h1>一鹭同行</h1><div class="tagline">湖州职业技术学院智学平台</div><p>一鹭同行·湖州职业技术学院智学平台。把三年的课、环太湖的岗位和你做过的事，放在同一条看得见的山径上。</p><div class="login-feats">' +
-    '<div>' + IC('route') + '<span><b>一条三年路径</b>学校规定的课不变，金色是你为岗位多走的路</span></div>' +
-    '<div>' + IC('pin') + '<span><b>一张环太湖岗位地图</b>10 个真实岗位样例，匹配度摊开给你看</span></div>' +
-    '<div>' + IC('mail') + '<span><b>一封信一件事</b>12 个学年服务节点，每天最多一条，可推迟</span></div></div></div>' +
-    '<div class="login-side"><h2>选择身份进入</h2><div class="hint">演示环境 · 三个身份一键进入，各自独立界面</div>' + cards +
-    '<div class="login-note">培养方案与课程取自学校真实材料；岗位、薪资、权重、学情为演示样例口径。学生端首次进入会走三步引导。</div></div>';
-  $('#login').style.display = 'flex';
-  $('#app').classList.remove('on');
-}
 function enterRole(role) {
   S.role = role; S.loggedIn = true; save();
-  $('#login').style.display = 'none'; $('#app').classList.add('on');
+  $('#app').classList.add('on');
   $('#veilText').textContent = '正在进入 ' + ROLES[role].label + ' · ' + ROLES[role].name;
   $('#veil').classList.add('on');
   setTimeout(() => {
@@ -838,7 +826,7 @@ function init() {
   const qs = new URLSearchParams(location.search);
   if (qs.get('d2d') === '1') { S.role = 'student'; S.loggedIn = true; }
   if (S.loggedIn) {
-    $('#login').style.display = 'none'; $('#app').classList.add('on');
+    $('#app').classList.add('on');
     renderSide(); syncTop(); go(NAVS[S.role][0].id);
     if (qs.get('d2d') === '1' && qs.get('page')) go(qs.get('page'));
     if (S.role === 'student') {

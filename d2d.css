@@ -330,15 +330,15 @@
 /* ---------- 交互反馈 ---------- */
 .d2d-tile,.d2d-prow,.d2d-cc,.d2d-frow,.d2d-wkcard,.d2d-sk,.d2d-cap,.d2d-chip,.d2d-btn,.d2d-sh-more,.d2d-nav,.d2d-tb-msg,.d2d-tb-user,.d2d-ib,.d2d-tbtn,
 .d2d-cv-new,.d2d-cv-fn,.d2d-cv-hist,.d2d-cv-hz,.d2d-cv-exit,.d2d-cv-cover,.d2d-cv-kp,.d2d-cv-q{transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
-.d2d-tile:hover,.d2d-frow:hover,.d2d-wkcard:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px #F7F0DF,0 10px 24px -12px rgba(12,31,26,.28)}
+.d2d-tile:hover,.d2d-frow:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px #F7F0DF,0 10px 24px -12px rgba(12,31,26,.28)}
 .d2d-sk:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px #F2E8D0,0 10px 24px -12px rgba(12,31,26,.28)}
 .d2d-prow:hover,.d2d-cc:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px #F7F0DF,0 12px 28px -14px rgba(12,31,26,.3)}
 .d2d-cap:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px #F2EBDA,0 10px 28px rgba(31,42,36,.14)}
 .d2d-btn:hover,.d2d-sh-more:hover,.d2d-tbtn:hover,.d2d-ib:hover{filter:brightness(.96)}
 /* 对话态：历史项 / 功能项抬升，热区与 chip 走亮度反馈（描边宽窄不一，统一抬升会露边） */
-.d2d-cv-hist:hover{transform:translateY(-1px);box-shadow:0 8px 18px -10px rgba(12,31,26,.3)}
+.d2d-cv-hist:hover{box-shadow:inset 0 0 0 1px #BCD6CF}
 .d2d-cv-new:hover,.d2d-cv-fn:hover,.d2d-cv-cover:hover,.d2d-cv-kp:hover,.d2d-cv-q:hover{filter:brightness(.975)}
-.d2d-cv-cover:hover{transform:translateY(-2px);box-shadow:0 10px 22px -12px rgba(12,31,26,.4)}
+.d2d-cv-cover:hover{box-shadow:inset 0 0 0 1px #BCD6CF}
 .d2d-cv-q:hover{transform:translateX(2px)}
 .d2d-cv-hz:hover,.d2d-cv-exit:hover{filter:brightness(.94)}
 .d2d-cv-hist:active,.d2d-cv-new:active,.d2d-cv-fn:active,.d2d-cv-kp:active,.d2d-cv-q:active,.d2d-cv-cover:active{transform:scale(.985);transition-duration:.08s}
@@ -584,7 +584,7 @@ body.d2d-on #login{z-index:260}
 .d2d-legacy .ur-cover{width:40px;height:40px;object-fit:cover;border-radius:10px;box-shadow:inset 0 0 0 1px #F7F0DF;flex:none}
 /* 岗位卡： salary 大数字走思源宋 + 专业绿 */
 .d2d-legacy .jobcard{border:none;border-radius:20px;background:#FFFFFC;box-shadow:inset 0 0 0 1px #F7F0DF;padding:16px 18px}
-.d2d-legacy .jobcard:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px #F7F0DF,0 12px 28px -14px rgba(12,31,26,.3)}
+.d2d-legacy .jobcard:hover{box-shadow:inset 0 0 0 1px var(--moss)}
 .d2d-legacy .jobcard.cur{box-shadow:inset 0 0 0 1.5px #C19A3D}
 .d2d-legacy .jobcard .sal{font-family:var(--d-serif);font-size:20px;line-height:24px;font-weight:700;color:#166349}
 .d2d-legacy .jobcard .co{font-size:12px;color:#5F6F66}
@@ -669,7 +669,7 @@ body.d2d-on #login{z-index:260}
 .cm-list{position:relative;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:12px;flex:none;padding:0 16px 18px;margin:0 -16px -18px}
 .cm-list::-webkit-scrollbar{width:0;height:0}
 .cm-job{position:relative!important;left:auto!important;top:auto!important;height:auto!important;width:312px;flex:none;padding:16px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.9) 0%,rgba(255,255,255,.94) 30%),#FFB300;box-shadow:inset 0 0 0 1px #F7EDD5;display:flex;flex-direction:column;gap:14px;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
-.cm-job:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px #F7EDD5,0 12px 28px -14px rgba(12,31,26,.3)}
+.cm-job:hover{box-shadow:inset 0 0 0 1px #E3D9C4}
 /* v35：列表局部刷新时卡片错峰出现（仅右列动，左地图不动） */
 .cm-job.cm-enter{animation:cmIn .4s cubic-bezier(.22,.9,.3,1) backwards;animation-delay:var(--d,0ms)}
 @keyframes cmIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}

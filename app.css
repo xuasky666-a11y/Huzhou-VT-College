@@ -42,29 +42,6 @@ input,textarea,select{font-family:var(--sans);font-size:14px;color:var(--txt)}
 .icon svg{width:100%;height:100%;display:block}
 
 /* ---------- 登录 / 身份选择 ---------- */
-#login{position:fixed;inset:0;z-index:200;background:var(--ink);background-image:var(--topo);display:none;align-items:center;justify-content:center;gap:72px;padding:48px;overflow:auto}
-#login::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 500px at 18% 20%,rgba(193,154,61,.14),transparent 60%),radial-gradient(700px 500px at 85% 85%,rgba(47,111,126,.20),transparent 60%);pointer-events:none}
-.login-brand{position:relative;max-width:430px;color:#e9e4d2;animation:rise .7s .1s both}
-.login-brand .logo{width:64px;height:64px;border-radius:16px;background:#fffdf6;padding:8px;box-shadow:0 12px 32px -8px rgba(0,0,0,.5)}
-.login-brand .logo img{width:100%;height:100%;object-fit:contain}
-.login-brand h1{font-family:var(--serif);font-size:52px;letter-spacing:.08em;margin:26px 0 6px;color:#f5f1e2}
-.login-brand .tagline{font-family:var(--serif);font-size:17px;color:var(--gold);letter-spacing:.28em;margin-bottom:26px}
-.login-brand p{color:#a9b8ae;font-size:13.5px;max-width:380px}
-.login-feats{margin-top:30px;display:grid;gap:14px}
-.login-feats div{display:flex;gap:12px;align-items:flex-start;color:#cfd8cd;font-size:13px}
-.login-feats .icon{width:20px;height:20px;color:var(--gold);margin-top:1px}
-.login-feats b{color:#f0ecdc;font-weight:600;display:block;font-size:13.5px}
-.login-side{position:relative;width:400px;animation:rise .7s .25s both}
-.login-side h2{color:#f0ecdc;font-family:var(--serif);font-size:20px;margin-bottom:4px}
-.login-side .hint{color:#8fa398;font-size:12px;margin-bottom:18px}
-.role-card{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:rgba(255,253,246,.06);border:1px solid rgba(233,228,210,.16);border-radius:14px;padding:16px 18px;margin-bottom:12px;color:#e9e4d2;transition:.22s;backdrop-filter:blur(4px)}
-.role-card:hover{background:rgba(255,253,246,.12);border-color:var(--gold);transform:translateX(6px)}
-.role-card .rava{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-family:var(--serif);font-size:20px;color:var(--ink);flex:none}
-.role-card b{display:block;font-size:15px;color:#f5f1e2}
-.role-card span{display:block;font-size:12px;color:#9db0a5;margin-top:2px}
-.role-card .go{margin-left:auto;color:var(--gold);opacity:0;transition:.22s}
-.role-card:hover .go{opacity:1}
-.login-note{margin-top:16px;font-size:11.5px;color:#71857a;line-height:1.7}
 #veil{position:fixed;inset:0;z-index:190;background:var(--ink);background-image:var(--topo);display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;color:#e9e4d2}
 #veil.on{display:flex;animation:fadein .25s both}
 #veil img{width:88px;height:88px;object-fit:contain;animation:bob 1.6s ease-in-out infinite}
@@ -380,7 +357,7 @@ input,textarea,select{font-family:var(--sans);font-size:14px;color:var(--txt)}
 .citynode:hover .core{transform:scale(1.18)}
 .joblist{max-height:calc(100vh - 250px);overflow-y:auto;padding-right:6px;margin-right:-6px}
 .jobcard{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:11px;background:var(--surface);transition:.18s;position:relative}
-.jobcard:hover{border-color:var(--moss);box-shadow:var(--sh);transform:translateY(-1px)}
+.jobcard:hover{border-color:var(--moss);box-shadow:inset 0 0 0 1px var(--moss)}
 .jobcard.cur{border-color:var(--gold);background:linear-gradient(120deg,var(--goldbg),var(--surface))}
 .jobcard .jc-top{display:flex;align-items:flex-start;gap:10px}
 .jobcard b{font-size:13.5px;line-height:1.4}
@@ -1209,8 +1186,6 @@ button.node-row:hover .icon{color:var(--moss)}
   #app .res-grid{grid-template-columns:repeat(2,1fr)}
   #app .app-grid{grid-template-columns:repeat(3,1fr)}
   #app .wb-right .mini-stats{grid-template-columns:repeat(4,1fr)}
-  #login{gap:40px}
-  .login-brand h1{font-size:42px}
   #app .xl-stage{padding:38px 20px 24px;min-height:calc(100vh - 120px)}
   #app .xs-hi{font-size:34px}
   #app .xs-ip{width:138px;height:138px;margin:18px 0 0}
@@ -1502,12 +1477,6 @@ button.node-row:hover .icon{color:var(--moss)}
    全部为瞬时态或有限入场，不改任何静帧几何、配色与文案
    ============================================================ */
 /* 登录页：三条价值点在品牌区之后逐条浮起，备注最后淡入 */
-.login-feats>div{animation:rise .5s cubic-bezier(.22,.61,.36,1) backwards}
-.login-feats>div:nth-child(1){animation-delay:.42s}
-.login-feats>div:nth-child(2){animation-delay:.54s}
-.login-feats>div:nth-child(3){animation-delay:.66s}
-.login-note{animation:fadein .6s .82s backwards}
-.role-card:active{transform:translateX(6px) scale(.985);transition-duration:.09s}
 /* 引导弹窗：卡片 hover 只加投影不动几何（保住已校准的像素），按下才有位移 */
 .wz2-job{transition:background-color .15s,box-shadow .18s ease,transform .18s ease}
 .wz2-job:hover{box-shadow:0 0 0 1px #F5EAD2,0 12px 26px -16px rgba(12,31,26,.34)}
