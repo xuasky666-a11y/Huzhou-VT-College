@@ -763,7 +763,7 @@ body.d2d-on #login{z-index:260}
 .tp-scard.lit{box-shadow:inset 0 0 0 1px rgba(0,154,68,.45)}
 .tp-scard .dt{position:static}
 .tp-srow{display:flex;align-items:center;gap:10px;height:30px;margin-top:auto}
-.tp-good{height:22px;border-radius:7px;background:linear-gradient(160deg,#FFD500 0%,#FFB300 32.9%,#FF9500 100%);display:flex;align-items:center;gap:1px;padding:0 7px 0 6px;flex:none}
+.tp-good{position:relative;height:22px;border-radius:7px;background:linear-gradient(160deg,#FFD500 0%,#FFB300 32.9%,#FF9500 100%);display:flex;align-items:center;gap:1px;padding:0 7px 0 6px;flex:none}
 .tp-good .di{position:static;flex:none}
 .tp-good .dt{position:static}
 .tp-sgo{margin-left:auto;height:30px;border-radius:8px;border:none;background:#FFFBF2;box-shadow:inset 0 0 0 1px #F6EFDB;color:#473309;display:flex;align-items:center;gap:2px;padding:0 10px;cursor:pointer;flex:none}
@@ -805,9 +805,7 @@ html.cap #d2dApp *{animation:none!important;transition:none!important}
 .tp-switch .dt{position:static;text-shadow:0 1px 10px rgba(20,80,140,.35)}
 .tp-switch .di{position:static;flex:none}
 
-/* v33：支线柔和缓慢光感（替代掠光） */
-.tp-sideglow{position:absolute;left:-10%;top:-20%;width:120%;height:70%;background:radial-gradient(50% 50% at 50% 50%,rgba(120,220,255,.5),rgba(120,220,255,0) 70%);filter:blur(30px);opacity:0;pointer-events:none}
-.tp-goodglow{position:absolute;inset:-6px;border-radius:12px;background:radial-gradient(50% 50% at 50% 50%,rgba(255,190,60,.55),rgba(255,190,60,0) 72%);filter:blur(6px);opacity:0;pointer-events:none}
+/* v38：支线自造光晕叠层（tp-sideglow/tp-goodglow）已删——稿面不存在，且 goodglow 曾锚错容器形成中央橙团 */
 
 /* v34：默认山脉概览的飞行 IP */
 .tp-ipfly{position:absolute;pointer-events:none;filter:drop-shadow(0 14px 28px rgba(8,40,60,.28))}

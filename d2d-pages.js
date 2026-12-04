@@ -326,11 +326,8 @@
     } else if (view === 'main') {
       var lv = mp.querySelector('.tp-lv.on'); if (lv) moPulse(lv, [1, .85, 1], 3000, 0);
     } else {
-      /* v33：删除刺眼的掠光扫过，改柔和缓慢的环境光呼吸（8s/6s 低幅） */
-      moPulse(mk('i', 'tp-sideglow d2d-mofx', '', mp), [0, .14, 0], 8000, 0);
-      [].forEach.call(mp.querySelectorAll('.tp-good'), function (gd, i) {
-        moPulse(mk('i', 'tp-goodglow d2d-mofx', '', gd), [0, .4, 0], 6000, i * 900);
-      });
+      /* v38：删除自造环境光晕——tp-goodglow 因 .tp-good 未定位而锚到整个矩阵容器，
+         形成画面中央橙色光团；tp-sideglow 亦为稿面不存在的叠层。支线只保留入场动效。 */
     }
     moEnter(mp.querySelector('.tp-art'), [
       { transform: 'scale(1.16)', opacity: 0, filter: 'blur(8px)' },
