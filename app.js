@@ -492,6 +492,8 @@ function p2Refresh() {
   /* 支线轨容器不卸载：只换泳道内容，保持「支线不属于任何学期」的连续感 */
   const lanes = document.querySelector('.p2-lanes'); if (lanes) lanes.innerHTML = p2Lanes();
   const mx = document.getElementById('p2Matrix'); if (mx && !mx.hidden) mx.innerHTML = p2Matrix();
+  /* v27：三年路径已换 d2d 组件集三态壳，打卡/点亮后重渲染新 DOM */
+  if (cur === 'path' && document.querySelector('.tp-wrap') && window.D2D) window.D2D.render('path');
 }
 function p2Switch(i) { pt().tab = i; save(); p2Refresh(); const m = document.getElementById('p2Main'); if (m) m.scrollTop = 0; }
 function p2Check(key) {

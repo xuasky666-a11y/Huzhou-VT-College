@@ -84,7 +84,7 @@
   function box(cls, x, y, w, h, par, extra) {
     return mk('div', cls, 'position:absolute;left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;' + (extra || ''), par);
   }
-  var ASSET_EXT = { 'career-map': '.webp', 'path-map': '.webp' };
+  var ASSET_EXT = { 'career-map': '.webp', 'path-map': '.webp', 'path-gate': '.webp', 'path-main': '.webp', 'path-side': '.webp' };
   function st() { return S; }
   function img(name, x, y, w, h, par, cls, extra) {
     var i = mk('img', 'di' + (cls ? ' ' + cls : ''),
@@ -306,7 +306,7 @@
     else if (page === 'chat') units = [].slice.call(b.querySelectorAll('.d2d-stg > *')).filter(function (e) { return !e.classList.contains('d2d-stg-bg'); });
     else if (page === 'conv') units = [].slice.call(b.querySelectorAll('.d2d-cv-menu,.d2d-cv-col>*,.d2d-cv-in'))
       .filter(function (e) { return !/d2dCvSrc|d2dCvCard|d2dCvFq|d2dCvAns/.test(e.id) && !e.classList.contains('d2d-cv-bub'); });
-    else if (page === 'path') units = [].slice.call(b.querySelectorAll('.tp-head,.tp-pill,.tp-row')).slice(0, 12);
+    else if (page === 'path') units = [].slice.call(b.querySelectorAll('.tp-head,.tp-pill,.tp-semcard,.tp-col,.tp-scol,.tp-row')).slice(0, 12);
     else if (page === 'career') units = [].slice.call(b.querySelectorAll('.cm-head,.cm-stat,.cm-glass,.cm-job')).slice(0, 12);
     else if (page === 'archive') units = [].slice.call(b.children);
     else {
@@ -1760,31 +1760,171 @@
     });
     return out.join(' / ') || '自由探索：证书 / 竞赛 / 阅读 / 绿色实践';
   }
-  function buildPathD2D(S) {
-    S.body.style.margin = '76px 24px 24px';
-    var view = st().ptView || 'main';
-    var wrap = mk('div', 'tp-wrap', '', S.body);
-    /* ---- 地图卡 ---- */
-    var mc = box('tp-card', 0, 0, 1616, 820, wrap);
-    var mp = box('tp-map', 20, 20, 1576, 780, mc);
-    img('path-map', 0, 0, 1576, 780, mp, 'tp-art');
-    T(job().name + '·学习地图', { x: 470.5, y: 40, s: 30, lh: 36, w: 1000, col: '#FFFFFF', wd: 635, al: 'center', ls: 2.4 }, mp);
-    mk('i', 'tp-subline', 'left:470.5px;top:92px', mp);
-    mk('i', 'tp-subline', 'left:1045.5px;top:92px', mp);
-    T('L1专业新教师 · L2专业教师 · L3专业骨干教师 · L4专业带头人 · L5专业领军人物',
-      { x: 546.5, y: 82, s: 14, lh: 20, w: 400, col: '#FFFFFF', wd: 483, al: 'center' }, mp);
-    /* 选主线 / 选支线 页签 */
-    [[689, 196, '选主线', 'main'], [1006, 291, '选支线', 'side']].forEach(function (p) {
+  /* ---------- v27 · 三年路径学习地图组件集（Figma 69:12633）三态 ----------
+     gate 默认双山峰（主线地图/支线地图页签）→ main 主线（学期竖导航+三列）/ side 支线（五维×4 矩阵）。
+     底图 path-{gate,main,side}.webp 为 imageRef 原图按稿面 transform 合成 @2x；叠层全 DOM。 */
+  function pathHeader(mp, view) {
+    var ttl = view === 'gate' ? job().name + '·学习地图' : view === 'main' ? '主线学习地图' : '支线学习地图';
+    var t = T(ttl, { x: 470.5, y: 40, s: 30, lh: 36, w: 1000, col: '#FFFFFF', wd: 635, al: 'center', ls: view === 'gate' ? 2.4 : 3.6 }, mp);
+    if (view !== 'gate') { t.className += ' tp-title'; t.setAttribute('data-act', 'ptback'); }
+    var sub = mk('div', 'tp-sub', '', mp);
+    mk('i', 'tp-subline l', '', sub);
+    T(view === 'gate' ? '主线筑底 · 支线拓界' : view === 'main' ? '课程 · 素养 · 实践 三线并行' : '五维自由探索 · 推荐窗只是时机建议',
+      { flow: 1, s: 14, lh: 20, w: 400, col: 'rgba(255,255,255,.9)' }, sub);
+    mk('i', 'tp-subline r', '', sub);
+  }
+  function buildPathGate(mp) {
+    [[689, 196, '主线地图', 'main'], [1006, 291, '支线地图', 'side']].forEach(function (p) {
       var g = mk('div', 'tp-node', 'left:' + p[0] + 'px;top:' + p[1] + 'px', mp);
       mk('i', 'tp-dot', 'left:0.1px;top:26px', g);
-      mk('i', 'tp-stem', 'left:4.6px;top:36px', g);
-      var pill = box('tp-pill' + (view === p[3] ? ' on' : ''), 29.2, 0, 157, 61, g);
-      pill.setAttribute('data-act', 'pttab'); pill.setAttribute('data-v', p[3]);
+      mk('i', 'tp-stem', 'left:3.6px;top:36px', g);
+      var pill = box('tp-pill', 29.2, 0, 181, 61, g);
+      pill.setAttribute('data-act', 'ptgate'); pill.setAttribute('data-v', p[3]);
       T(p[2], { x: 30, y: 16, s: 24, lh: 29, w: 900, col: '#009A44', ls: .72 }, pill);
-      img('tp-arrow', 107, 20.5, 20, 20, pill);
+      img('tp-arrow', 131, 20.5, 20, 20, pill);
     });
-    if (view === 'side') mk('i', 'tp-glow-side', '', mp);
-    /* ---- 学期明细卡 ---- */
+    mk('i', 'tp-glow-gate', '', mp);
+    mk('i', 'tp-frost-bottom', '', mp);
+  }
+  var TP_CN = ['一', '二', '三', '四', '五', '六'];
+  var TP_LV = ['认知', '了解', '掌握', '熟悉'];
+  function tpCheckBtn(key, tone) {
+    var on = pt().main[key];
+    var b = mk('button', 'tp-btn ' + (on ? 'done' : tone), '', null);
+    b.textContent = on ? '已打卡' : '打卡';
+    b.setAttribute('data-pcheck', key);
+    return b;
+  }
+  function buildPathMain(mp) {
+    var outer = box('tp-learn', 40, 126, 1496, 614, mp);
+    var nav = mk('div', 'tp-nav', '', outer);
+    var tab = pt().tab || 0;
+    for (var k = 0; k < 6; k++) {
+      var i = 5 - k, s = SEMESTERS[i];
+      var card = mk('div', 'tp-semcard' + (i === tab ? ' on' : ''), 'left:40px;top:' + (57 + k * 90) + 'px', nav);
+      card.setAttribute('data-act', 'ptsem'); card.setAttribute('data-i', i);
+      var lv = mk('div', 'tp-lv' + (i === tab ? ' on' : ''), '', card);
+      T('L' + (i + 1) + '.', { flow: 1, s: 22, lh: 33, w: 700, col: '#FFFFFF', k: 'shu' }, lv);
+      if (i === tab) {
+        var det = mk('div', 'tp-semdet', '', card);
+        T('第' + TP_CN[i] + '学期', { flow: 1, s: 16, lh: 22.4, w: 900, col: '#267348' }, det);
+        T(s.title, { flow: 1, s: 12, lh: 14.4, w: 400, col: '#63746C' }, det);
+      } else {
+        T('第' + TP_CN[i] + '学期', { x: 79.3, y: 12.7, s: 18, lh: 25.2, w: 500, col: '#FFFFFF' }, card);
+      }
+    }
+    var margin = box('tp-margin', 360, 0, 1136, 614, outer);
+    var sem = SEMESTERS[tab], sid = sem.id;
+    var cols = [
+      { L: 'A', hue: 'g', t: '课程与教材', n: sem.courses.length + (PATH_BOOKS[sid] || []).length },
+      { L: 'B', hue: 'gold', t: '能力素养', n: PATH_CAPS[sid].length },
+      { L: 'C', hue: 'g', t: '主线实践与竞赛', n: PATH_DUTY[sid].length }
+    ];
+    cols.forEach(function (c, ci) {
+      var cc = mk('div', 'tp-col', '', margin);
+      var hd = mk('div', 'tp-chead', '', cc);
+      var bd = mk('div', 'tp-badge ' + c.hue, '', hd);
+      T(c.L, { flow: 1, s: 12, lh: 19.2, w: 700, col: '#FFFFFF' }, bd);
+      T(c.t, { flow: 1, s: 16, lh: 19.2, w: 900, f: 's', col: '#182820' }, hd);
+      T(c.n + ' 项', { flow: 1, s: 13, lh: 15.6, w: 400, col: '#ADA78B', fl: 'margin-left:auto' }, hd);
+      var list = mk('div', 'tp-list', '', cc);
+      if (ci === 0) {
+        sem.courses.forEach(function (co, ki) {
+          var it = mk('div', 'tp-item h65', '', list);
+          var tx = mk('div', 'tp-itxt', '', it);
+          T(co.name, { flow: 1, s: 14, lh: 16.8, w: 500, col: '#182820' }, tx);
+          T(co.credits + ' 学分 · ' + co.hours + ' 学时 · ' + co.cat, { flow: 1, s: 12, lh: 14.4, w: 400, col: '#66756C' }, tx);
+          var ac = mk('div', 'tp-acts', '', it);
+          var go = mk('button', 'tp-btn white', '', ac); go.textContent = '去学习';
+          go.setAttribute('data-plearn-course', co.name);
+          ac.appendChild(tpCheckBtn('c' + sid + ':' + ki, 'green'));
+        });
+        (PATH_BOOKS[sid] || []).forEach(function (b) {
+          var it = mk('div', 'tp-item h65', '', list);
+          var tx = mk('div', 'tp-itxt', '', it);
+          T(b.name, { flow: 1, s: 14, lh: 16.8, w: 500, col: '#182820' }, tx);
+          T(b.ed + ' · 教材', { flow: 1, s: 12, lh: 14.4, w: 400, col: '#66756C' }, tx);
+          var ac = mk('div', 'tp-acts', '', it);
+          var go = mk('button', 'tp-btn white', '', ac); go.textContent = '去阅读';
+          go.setAttribute('data-plearn-book', '1');
+        });
+      } else if (ci === 1) {
+        PATH_CAPS[sid].forEach(function (cp, ki) {
+          var it = mk('div', 'tp-item h77', '', list);
+          var tx = mk('div', 'tp-itxt g6', '', it);
+          T(cp.name, { flow: 1, s: 14, lh: 16.8, w: 500, col: '#182820' }, tx);
+          T(cp.dim, { flow: 1, s: 12, lh: 14.4, w: 400, col: '#66756C' }, tx);
+          var pg = mk('div', 'tp-prog', '', tx);
+          mk('i', '', 'width:' + Math.min(100, cp.lv * 50) + '%', pg);
+          var ac = mk('div', 'tp-acts', '', it);
+          var lb = mk('button', 'tp-btn white', '', ac); lb.textContent = TP_LV[cp.lv];
+          lb.setAttribute('data-act', 'ptlv'); lb.setAttribute('data-lv', TP_LV[cp.lv]);
+          ac.appendChild(tpCheckBtn('k' + sid + ':' + ki, 'gold'));
+        });
+      } else {
+        PATH_DUTY[sid].forEach(function (d, ki) {
+          var it = mk('div', 'tp-item h63', '', list);
+          var tx = mk('div', 'tp-itxt g6', '', it);
+          T(d.name, { flow: 1, s: 14, lh: 16.8, w: 500, col: '#182820' }, tx);
+          T('截止 ' + d.due + ' · 证据 ' + d.ev, { flow: 1, s: 12, lh: 14.4, w: 400, col: '#66756C' }, tx);
+          var ac = mk('div', 'tp-acts', '', it);
+          var mb = mk('button', 'tp-btn white', '', ac); mb.textContent = '主线';
+          mb.setAttribute('data-act', 'ptlv'); mb.setAttribute('data-lv', '主线必做');
+          ac.appendChild(tpCheckBtn('d' + sid + ':' + ki, 'green'));
+        });
+      }
+    });
+  }
+  var TP_SIDE_ORDER = { cert: ['c4', 'c1', 'c2', 'c3'], race: ['r1', 'r4', 'r2', 'r3'], explore: ['e1', 'e2', 'e3', 'e4'], green: ['g1', 'g2', 'g3', 'g4'], proof: ['p1', 'p2', 'p3', 'p4'] };
+  var TP_SIDE_IC = { cert: 'tp-ic-cert', race: 'tp-ic-cup', explore: 'tp-ic-ring', green: 'tp-ic-graph', proof: 'tp-ic-flask' };
+  function buildPathSide(mp) {
+    var margin = box('tp-margin side', 120, 126, 1336, 614, mp);
+    var hd = mk('div', 'tp-sidehead', '', margin);
+    mk('i', 'tp-goldbar', '', hd);
+    T('自由支线 · 全学期可选', { flow: 1, s: 20, lh: 24, w: 700, col: '#142620' }, hd);
+    T('支线不属于任何学期：推荐窗只是时机建议，不是门槛', { flow: 1, s: 12, lh: 14.4, w: 400, col: '#516C6B', fl: 'margin-left:14px' }, hd);
+    var inner = mk('div', 'tp-sidein', '', margin);
+    var cur = SEMESTERS.findIndex(function (s) { return s.cur; }) + 1;
+    SIDE_DIMS.forEach(function (d) {
+      var col = mk('div', 'tp-scol', '', inner);
+      var ch = mk('div', 'tp-shead', '', col);
+      img(TP_SIDE_IC[d.id], 0, 0, 20, 20, ch);
+      T(d.name, { flow: 1, s: 16, lh: 19.2, w: 700, col: '#182820' }, ch);
+      var lit = d.nodes.filter(function (n) { return pt().side[n.id]; }).length;
+      T(lit + '/4', { flow: 1, s: 12, lh: 14.4, w: 400, col: lit ? '#009A44' : '#637469', fl: 'margin-left:auto' }, ch);
+      var list = mk('div', 'tp-slist', '', col);
+      TP_SIDE_ORDER[d.id].forEach(function (nid) {
+        var n = d.nodes.find(function (x) { return x.id === nid; });
+        var card = mk('div', 'tp-scard' + (pt().side[nid] ? ' lit' : ''), '', list);
+        card.setAttribute('data-act', 'ptsidedrawer'); card.setAttribute('data-id', nid);
+        T(n.name, { flow: 1, s: 15, lh: 18, w: 700, col: '#192920', wd: 200, k: 'wrap' }, card);
+        var row = mk('div', 'tp-srow', '', card);
+        if (n.win.indexOf(cur) >= 0) {
+          var gd = mk('div', 'tp-good', '', row);
+          img('tp-thumb', 0, 0, 14, 14, gd);
+          T('本学期好时机', { flow: 1, s: 10, lh: 13, w: 500, col: '#FFFFFF' }, gd);
+        }
+        var go = mk('button', 'tp-sgo', '', row);
+        T('去学习', { flow: 1, s: 13, lh: 18.2, w: 500, col: '#473309' }, go);
+        img('tp-arrow-s', 0, 0, 10, 10, go);
+        go.setAttribute('data-plearn-node', nid);
+      });
+    });
+  }
+  function buildPathD2D(S) {
+    S.body.style.margin = '76px 24px 24px';
+    var view = st().ptView || 'gate';
+    var wrap = mk('div', 'tp-wrap', '', S.body);
+    /* ---- 地图卡（组件集三态）---- */
+    var mc = box('tp-card', 0, 0, 1616, 820, wrap);
+    var mp = box('tp-map', 20, 20, 1576, 780, mc);
+    img('path-' + view, 0, 0, 1576, 780, mp, 'tp-art');
+    if (view === 'side') mk('i', 'tp-blue', '', mp);
+    pathHeader(mp, view);
+    if (view === 'gate') buildPathGate(mp);
+    else if (view === 'main') buildPathMain(mp);
+    else buildPathSide(mp);
+    /* ---- 学期明细卡（58:7622 表卡，恒在）---- */
     var tc = box('tp-card tp-card2', 0, 0, 1616, 505, wrap);
     var hd = mk('div', 'tp-head', '', tc);
     img('section-icon', 0, 2, 20, 20, hd);
@@ -1811,7 +1951,7 @@
       var c2 = mk('div', 'tp-cell', 'left:492px;width:221px', row);
       T(r.cr, { x: 20, y: 21, s: 15, lh: 18, w: 400, col: '#3D5245' }, c2);
       var c3 = mk('div', 'tp-cell', 'left:713px;width:520px', row);
-      T(view === 'side' ? tpSideFocus(i) : r.focus, { x: 20, y: view === 'side' ? 12 : 21, s: 15, lh: 18, w: 400, col: '#3D5245', wd: 480, k: 'wrap' }, c3);
+      T(r.focus, { x: 20, y: 21, s: 15, lh: 18, w: 400, col: '#3D5245', wd: 480, k: 'wrap' }, c3);
       var c4 = mk('div', 'tp-cell', 'left:1233px;width:150px', row);
       var chip = box('tp-st chip-' + (r.st === '在修' ? 'g' : r.st === '岔口' ? 'gold' : 'mist'), 20, 19, 0, 22, c4);
       T(r.st, { flow: 1, s: 11, lh: 14, w: 400 }, chip);
@@ -1822,11 +1962,11 @@
       T('详情', { x: 31, y: 5, s: 12, lh: 17, w: 600, col: '#3A4A42' }, btn);
     });
     S.act = function (a, t) {
-      if (a === 'pttab') {
-        st().ptView = t.getAttribute('data-v'); save();
-        render('path');
-        return true;
-      }
+      if (a === 'ptgate') { st().ptView = t.getAttribute('data-v'); save(); render('path'); return true; }
+      if (a === 'ptback') { if (st().ptView !== 'gate') { st().ptView = 'gate'; save(); render('path'); } return true; }
+      if (a === 'ptsem') { pt().tab = +t.getAttribute('data-i'); save(); render('path'); return true; }
+      if (a === 'ptsidedrawer') { p2NodeDrawer(t.getAttribute('data-id')); return true; }
+      if (a === 'ptlv') { toast('当前档：' + t.getAttribute('data-lv') + ' · 打卡可自评升档', 'info'); return true; }
       if (a === 'ptdetail') { semDetail(+t.getAttribute('data-sem')); return true; }
       return false;
     };
