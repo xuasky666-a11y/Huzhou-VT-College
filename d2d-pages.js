@@ -1792,23 +1792,25 @@
     var c = box('cm-job', 0, 0, 312, 0, null);
     var top = mk('div', 'cm-jtop', '', c);
     mk('i', 'cm-jbar', '', top);
-    T(j.name, { x: 14, y: 0, s: 18, lh: 21.6, w: 700, c: 'dk', wd: 284, k: 'wrap' }, top);
+    T(j.name, { x: 14, y: 1, s: 18, lh: 22, w: 700, c: 'dk', wd: 284, k: 'wrap' }, top);
     var meta = mk('div', 'cm-jmeta', '', c);
     [['cm-ic-company', '企业：' + j.company], ['cm-ic-pin', '地点：' + j.area],
      ['cm-ic-people', '规模：' + j.size]].forEach(function (r) {
       var row = mk('div', 'cm-jrow', '', meta);
-      img(r[0], 0, 1, 14, 14, row);
-      T(r[1], { x: 20, y: 0, s: 14, lh: 16.8, w: 400, col: '#667263', wd: 272, k: 'wrap' }, row);
+      img(r[0], 0, 1.5, 14, 14, row);
+      T(r[1], { x: 20, y: 0, s: 14, lh: 17, w: 400, col: '#667263', wd: 272, k: 'wrap' }, row);
     });
     var hr = mk('div', 'cm-jrow', '', meta);
-    img('cm-ic-heat', 0, 1, 14, 14, hr);
-    T('推荐度：', { x: 20, y: 0, s: 14, lh: 16.8, w: 400, col: '#667263' }, hr);
+    img('cm-ic-heat', 0, 1.5, 14, 14, hr);
+    T('推荐度：', { x: 20, y: 0, s: 14, lh: 17, w: 400, col: '#667263' }, hr);
     var sc = score(j);
-    T(String(sc), { x: 76, y: 0, s: 14, lh: 16.8, w: 700, f: 's', col: cmScoreColor(sc) }, hr);
+    T(String(sc), { x: 76, y: 0, s: 14, lh: 17, w: 700, f: 's', col: cmScoreColor(sc) }, hr);
     var foot = mk('div', 'cm-jfoot', '', c);
     var sal = mk('div', 'cm-jsal', '', foot);
-    T('薪酬区间', { x: 0, y: 3, s: 12, lh: 14.4, w: 400, col: '#B19C84' }, sal);
-    T(j.salary, { x: 52, y: 0, s: 18, lh: 21.6, w: 700, col: '#007B36', wd: 120 }, sal);
+    /* v34：薪酬行照稿 Frame306 水平 flex 居中 gap6（标签12/lh14 + 数值18/lh22 同轴居中），
+       标签宽48+gap6 → 数值左缘恒 70，与稿逐位一致；原绝对定位 y3/y0 使标签偏高、间隙仅4。 */
+    T('薪酬区间', { flow: 1, s: 12, lh: 14, w: 400, col: '#B19C84' }, sal);
+    T(j.salary, { flow: 1, s: 18, lh: 22, w: 700, col: '#007B36' }, sal);
     var btn = box('cm-set', 0, 0, 85, 28, foot);
     btn.setAttribute('data-act', 'cmsetjob'); btn.setAttribute('data-id', j.id);
     img('cm-ic-target', 8, 6, 15, 15, btn);
@@ -2097,7 +2099,9 @@
       g.setAttribute('data-act', 'cmcity'); g.setAttribute('data-id', n.id);
       var halo = n.halo ? mk('i', 'cm-halo', 'width:' + n.halo + 'px;height:' + n.halo + 'px;left:' + ((n.d - n.halo) / 2) + 'px;top:' + ((n.d - n.halo) / 2) + 'px', g) : null;
       var bd = mk('i', 'cm-badge' + (n.gold ? ' gold' : ''), 'width:' + n.d + 'px;height:' + n.d + 'px;border-width:' + n.sw + 'px', g);
-      T(String(n.n), { x: 0, y: (n.d - n.fs * 1.3) / 2, s: n.fs, lh: n.fs * 1.3, w: 700, col: '#FFFDF6', wd: n.d, al: 'center', k: 'cm-num' }, bd);
+      /* v33b：数字改 flex 居中。原 left:0 绝对定位相对描边内缘(padding box)放置，被 sw 描边推偏右/下；
+         flex 居中作用于对称的 padding box，数字墨迹对准圆心（badge 中心）。 */
+      T(String(n.n), { flow: 1, s: n.fs, lh: n.fs * 1.3, w: 700, col: '#FFFDF6', k: 'cm-num' }, bd);
       var tb = mk('div', 'cm-ntext', '', g);
       T(n.name, { flow: 1, s: 20, lh: 24, w: 900, f: 's', col: '#FFFFFF', al: 'center', k: 'cm-name' }, tb);
       T(n.ring, { flow: 1, s: n.ringGray ? 15 : 16, lh: 19.2, w: 400, col: n.ringGray ? '#5F6F66' : '#FFFFFF', al: 'center', k: 'cm-ring' }, tb);
