@@ -2040,8 +2040,7 @@
     if (view === 'gate') buildPathGate(mp);
     else if (view === 'main') buildPathMain(mp);
     else buildPathSide(mp);
-    /* ---- 学期明细卡（仅主线/支线详情；概览 gate 为纯山脉无学习数据）---- */
-    if (view !== 'gate') {
+    /* ---- 学期明细卡（v37：通用常驻模块，gate/main/side 三态均显示；选主线/支线只影响地图区）---- */
     var tc = box('tp-card tp-card2', 0, 0, 1616, 505, wrap);
     var hd = mk('div', 'tp-head', '', tc);
     img('section-icon', 0, 2, 20, 20, hd);
@@ -2078,7 +2077,6 @@
       img('tp-eye', 12, 6, 15, 15, btn);
       T('详情', { x: 31, y: 5, s: 12, lh: 17, w: 600, col: '#3A4A42' }, btn);
     });
-    }
     S.act = function (a, t) {
       if (a === 'ptgate' || a === 'ptback') {
         var nv = a === 'ptgate' ? t.getAttribute('data-v') : 'gate';
@@ -2097,7 +2095,7 @@
       if (a === 'ptdetail') { semDetail(+t.getAttribute('data-sem')); return true; }
       return false;
     };
-    if (CAP) setH(view === 'gate' ? 920 : 1465);
+    if (CAP) setH(1465);   /* v37：三态均含学期明细卡，整页高统一 */
   }
 
   /* v35：三年路径页内局部切换 —— 保留壳/滚动/地图底图，不整页重建。
