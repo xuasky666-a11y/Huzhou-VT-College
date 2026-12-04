@@ -714,3 +714,18 @@ body.d2d-on #login{z-index:260}
 .tp-detail .di{position:static;flex:none}
 .tp-detail .dt{position:static}
 .tp-detail:hover{background:#FAF8F0}
+
+/* ============================================================
+   v29 · 双地图律动：idle 一律 WAAPI 登记（moReg/moPulse），装饰叠层 .d2d-mofx
+   基准 opacity=0 → capture/static/reduced/moFreeze 下不可见，静帧零回归。
+   ============================================================ */
+html.cap #d2dApp *{animation:none!important;transition:none!important}
+.tp-halo{position:absolute;inset:-9px;border-radius:74px;background:radial-gradient(60% 60% at 50% 50%,rgba(0,154,68,.30),rgba(0,154,68,0) 72%);opacity:0;pointer-events:none}
+.tp-sonar{position:absolute;inset:-4px;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);opacity:0;pointer-events:none}
+.tp-shine{position:absolute;inset:0;border-radius:7px;background:linear-gradient(105deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.65) 50%,rgba(255,255,255,0) 70%);opacity:0;pointer-events:none}
+.cm-sonar{position:absolute;inset:-3px;border-radius:50%;border:2px solid rgba(255,253,246,.6);opacity:0;pointer-events:none}
+.cm-sonar.gold{border-color:rgba(255,213,110,.75)}
+.cm-halo2{position:absolute;inset:-7px;border-radius:50%;background:radial-gradient(50% 50% at 50% 50%,rgba(13,128,128,.5),rgba(13,128,128,0) 72%);opacity:0;pointer-events:none}
+.cm-halo2.gold{background:radial-gradient(50% 50% at 50% 50%,rgba(255,179,0,.5),rgba(255,179,0,0) 72%)}
+.cm-route-fly{position:absolute;pointer-events:none;opacity:0;filter:brightness(1.8) saturate(1.4);-webkit-mask-image:linear-gradient(115deg,transparent 42%,#000 50%,transparent 58%);mask-image:linear-gradient(115deg,transparent 42%,#000 50%,transparent 58%);-webkit-mask-size:300% 300%;mask-size:300% 300%}
+.cm-map.hide-route .cm-route-fly{visibility:hidden}

@@ -240,6 +240,25 @@
     var kf = vals.map(function (v, i) { return { opacity: v, offset: i / (vals.length - 1) }; });
     return moReg(el.animate(kf, { duration: dur, iterations: Infinity, easing: 'ease-in-out', delay: -(ph || 0) }));
   }
+  /* v29：声纳环 / 掠光 / 入场穿梭（finite 登记 moFx，idle 登记 moIdle） */
+  function moSonar(el, dur, ph) {
+    if (!el || !el.animate) return null;
+    return moReg(el.animate([
+      { transform: 'scale(.55)', opacity: .7 },
+      { transform: 'scale(2.05)', opacity: 0 }
+    ], { duration: dur, iterations: Infinity, easing: 'ease-out', delay: -(ph || 0) }));
+  }
+  function moSweep(el, dur, ph) {
+    if (!el || !el.animate) return null;
+    return moReg(el.animate([
+      { maskPosition: '-60% -60%', webkitMaskPosition: '-60% -60%', opacity: 0 },
+      { maskPosition: '50% 50%', webkitMaskPosition: '50% 50%', opacity: .9, offset: .5 },
+      { maskPosition: '160% 160%', webkitMaskPosition: '160% 160%', opacity: 0 }
+    ], { duration: dur, iterations: Infinity, easing: 'linear', delay: -(ph || 0) }));
+  }
+  function moEnter(el, kf, dur, delay, ease) {
+    return moOne(el, kf, { duration: dur, delay: delay || 0, easing: ease || 'cubic-bezier(.22,.9,.24,1)', fill: 'backwards' });
+  }
   /* 冻结 = 彻底取消 idle（不是 pause 归零）：pause 会留下 matrix(1,0,0,1,0,0) 计算值，
      元素仍被提升为合成层，文字/描边抗锯齿路径与稿面不同 → 静帧对稿出现边缘伪差异。
      cancel 后 computed transform 回到 none，光栅化路径与改动前完全一致。 */
@@ -292,6 +311,56 @@
       });
     }, ms));
   }
+  /* v29：双地图律动编排 —— 必须在 enterMotion 的 moClean 之后登记，否则被清掉 */
+  function pathMotion(mp, view) {
+    if (view === 'gate') {
+      [].forEach.call(mp.querySelectorAll('.tp-node'), function (g, i) {
+        var pill = g.querySelector('.tp-pill'), dot = g.querySelector('.tp-dot'), ar = g.querySelector('.tp-arrow');
+        moPulse(mk('i', 'tp-halo d2d-mofx', '', pill), [0, .6, 0], 2800, i * 1400);
+        moSonar(mk('i', 'tp-sonar d2d-mofx', '', dot), 2400, i * 1200);
+        if (ar) moFloat(ar, 3, 0, 2800, i * 1400);
+      });
+      var gl = mp.querySelector('.tp-glow-gate'); if (gl) moPulse(gl, [1, .72, 1], 3600, 0);
+    } else if (view === 'main') {
+      var lv = mp.querySelector('.tp-lv.on'); if (lv) moPulse(lv, [1, .85, 1], 3000, 0);
+    } else {
+      [].forEach.call(mp.querySelectorAll('.tp-good'), function (gd, i) {
+        var sh = mk('i', 'tp-shine d2d-mofx', '', gd);
+        moReg(sh.animate([
+          { transform: 'translateX(-110%)', opacity: 0 },
+          { transform: 'translateX(0%)', opacity: .55, offset: .5 },
+          { transform: 'translateX(110%)', opacity: 0 }
+        ], { duration: 4200, iterations: Infinity, easing: 'ease-in-out', delay: -i * 700 }));
+      });
+    }
+    moEnter(mp.querySelector('.tp-art'), [
+      { transform: 'scale(1.16)', opacity: 0, filter: 'blur(8px)' },
+      { transform: 'scale(1)', opacity: 1, filter: 'blur(0px)' }
+    ], 640, 0);
+    var ov = mp.querySelectorAll(view === 'gate' ? '.tp-node' : view === 'main' ? '.tp-col' : '.tp-scol');
+    [].forEach.call(ov, function (el, i) {
+      moEnter(el, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], 420, 140 + i * 70);
+    });
+  }
+  function careerMotion(pan) {
+    [].forEach.call(pan.querySelectorAll('.cm-route-fly'), function (f, i) { moSweep(f, 3400, i * 450); });
+    [].forEach.call(pan.querySelectorAll('.cm-node'), function (g, i) {
+      var bd = g.querySelector('.cm-badge'), gold = bd.classList.contains('gold');
+      moPulse(mk('i', 'cm-halo2 d2d-mofx' + (gold ? ' gold' : ''), '', bd), [0, .55, 0], 3200, i * 400);
+      moSonar(mk('i', 'cm-sonar d2d-mofx' + (gold ? ' gold' : ''), '', bd), 3200, i * 400);
+    });
+    var lk = pan.querySelector('.cm-lake'); if (lk) moPulse(lk, [1, .82, 1], 4000, 0);
+    moEnter(pan.querySelector('.cm-art'), [
+      { transform: 'scale(1.06)', opacity: 0, filter: 'blur(4px)' },
+      { transform: 'scale(1)', opacity: 1, filter: 'blur(0px)' }
+    ], 520, 0);
+    [].forEach.call(pan.querySelectorAll('.cm-node'), function (el, i) {
+      moEnter(el, [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1)' }], 460, 150 + i * 45, 'cubic-bezier(.34,1.56,.64,1)');
+    });
+    [].forEach.call(pan.querySelectorAll('.cm-route'), function (el, i) {
+      if (!el.classList.contains('cm-route-fly')) moEnter(el, [{ opacity: 0 }, { opacity: 1 }], 380, 300 + i * 60);
+    });
+  }
   function enterMotion(S, page) {
     /* 弱动效偏好下连 SMIL（路径 now 节点脉冲）也一并暂停，CSS 媒体查询管不到它 */
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -300,6 +369,8 @@
     if (!MO) return;
     moClean(true);   /* 入场编排不清流式回答计时器（conv 的打字机刚在 buildConv 启动） */
     S.app.classList.add('mo');
+    if (page === 'path') { var mp = S.body.querySelector('.tp-map'); if (mp) pathMotion(mp, st().ptView || 'gate'); }
+    else if (page === 'career') { var pn = S.body.querySelector('.cm-pan'); if (pn) careerMotion(pn); }
     [].forEach.call(S.side.querySelectorAll('.d2d-nav'), function (n, i) { n.style.setProperty('--i', i); });
     var b = S.body, units = [];
     if (page === 'today') units = [].slice.call(b.querySelectorAll(':scope > div > *'));
@@ -1962,8 +2033,17 @@
       T('详情', { x: 31, y: 5, s: 12, lh: 17, w: 600, col: '#3A4A42' }, btn);
     });
     S.act = function (a, t) {
-      if (a === 'ptgate') { st().ptView = t.getAttribute('data-v'); save(); render('path'); return true; }
-      if (a === 'ptback') { if (st().ptView !== 'gate') { st().ptView = 'gate'; save(); render('path'); } return true; }
+      if (a === 'ptgate' || a === 'ptback') {
+        var nv = a === 'ptgate' ? t.getAttribute('data-v') : 'gate';
+        if (st().ptView === nv) return true;
+        st().ptView = nv; save();
+        var oldArt = document.querySelector('.tp-art');
+        if (MO && oldArt) {
+          moOne(oldArt, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.12)', opacity: 0 }], { duration: 190, easing: 'ease-in' });
+          setTimeout(function () { render('path'); }, 180);
+        } else render('path');
+        return true;
+      }
       if (a === 'ptsem') { pt().tab = +t.getAttribute('data-i'); save(); render('path'); return true; }
       if (a === 'ptsidedrawer') { p2NodeDrawer(t.getAttribute('data-id')); return true; }
       if (a === 'ptlv') { toast('当前档：' + t.getAttribute('data-lv') + ' · 打卡可自评升档', 'info'); return true; }
@@ -1998,7 +2078,10 @@
     var pan = mk('div', 'cm-pan', '', map);
     pan.id = 'cmPan';
     img('career-map', 0, 0, 1192, mapH, pan, 'cm-art');
-    CAREER_ROUTES.forEach(function (r) { img(r[0], r[1], r[2], r[3], r[4], pan, 'cm-route'); });
+    CAREER_ROUTES.forEach(function (r) {
+      img(r[0], r[1], r[2], r[3], r[4], pan, 'cm-route');
+      img(r[0], r[1], r[2], r[3], r[4], pan, 'cm-route cm-route-fly');
+    });
     T('太 湖', { x: 558.6, y: 308.56, s: 36, lh: 43.2, w: 900, f: 's', col: '#FFFFFF', wd: 81, al: 'center', k: 'cm-lake' }, pan);
     CAREER_NODES.forEach(function (n) {
       var g = mk('div', 'cm-node' + (n.row ? ' row' : '') + (st().city === n.id ? ' on' : ''), 'left:' + n.x + 'px;top:' + n.y + 'px', pan);
