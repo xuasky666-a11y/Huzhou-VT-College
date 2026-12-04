@@ -74,6 +74,8 @@ function buildCityMap() {
   svg += '<g transform="translate(36,592)"><path d="M0 0h96" stroke="#5f6f66" stroke-width="2"/><path d="M0 -4v8M96 -4v8" stroke="#5f6f66" stroke-width="2"/><text x="48" y="-8" text-anchor="middle" font-size="9" fill="#5f6f66">示意比例 · 非精确地理</text></g>';
   svg += '</svg>';
   const layerBtn = (k, t) => '<button data-maplayer="' + k + '" class="' + (L[k] ? 'on' : '') + '">' + t + '</button>';
+  /* v21：缩放控件（地图区内滚轮 = 缩放，区外滚轮 = 岗位列表滚动） */
+  const zoombar = '<div class="map-zoom"><button data-mapzoom="in" title="放大">＋</button><button data-mapzoom="out" title="缩小">－</button><button data-mapzoom="reset" title="重置视图">⤾</button><span id="mapZoomPct">100%</span></div>';
   const cards =
     '<div class="map-commute"><b>' + IC('clock') + '本校出发 · 通勤示意</b>' +
     ['changxing', 'deqing', 'suzhou'].map(id => '<div><span>' + CITIES.find(c => c.id === id).name + '</span><em>' + CITY_COMMUTE[id] + '</em></div>').join('') +
@@ -85,7 +87,57 @@ function buildCityMap() {
     '<div><i class="lg-dot" style="background:#fffdf6;border:1.6px solid #9dc0a4"></i>待入库城市</div>' +
     '<div><i class="lg-line"></i>本校辐射 · 点击城市筛选</div></div>' +
     '<div class="map-tip" id="mapTip"></div>';
-  return '<div class="' + cls + '" id="mapCanvas"><img class="map-art" src="assets/taihu.jpg" alt="环太湖实景插画"><div class="map-scrim"></div>' + svg + cards + '</div>';
+  return '<div class="' + cls + '" id="mapCanvas"><div class="map-pan" id="mapPan"><img class="map-art" src="assets/taihu.jpg" alt="环太湖实景插画"><div class="map-scrim"></div>' + svg + '</div>' + cards + zoombar + '</div>';
+}
+/* v21：地图拖拽平移 + 滚轮缩放（指针捕获 / 点击与拖拽区分 / 边界钳制 / 视图状态跨重绘保留） */
+function bindMapPan() {
+  const cv = document.getElementById('mapCanvas'), pan = document.getElementById('mapPan');
+  if (!cv || !pan || cv.__pan) return; cv.__pan = true;
+  const VW = 760, VH = 620;
+  const vt = window.__mapVT || (window.__mapVT = { x: 0, y: 0, k: 1 });
+  const base = () => { const r = cv.getBoundingClientRect(); return { w: r.width, h: r.height, s: Math.max(r.width / VW, r.height / VH) }; };
+  function apply() {
+    const b = base(), s = b.s * vt.k;
+    vt.x = Math.max(Math.min(0, b.w - VW * s), Math.min(0, vt.x));
+    vt.y = Math.max(Math.min(0, b.h - VH * s), Math.min(0, vt.y));
+    pan.style.width = VW + 'px'; pan.style.height = VH + 'px';
+    pan.style.transform = 'translate(' + vt.x + 'px,' + vt.y + 'px) scale(' + s + ')';
+    const p = document.getElementById('mapZoomPct'); if (p) p.textContent = Math.round(vt.k * 100) + '%';
+  }
+  function zoomAt(px, py, k1) {
+    const b = base(), s0 = b.s * vt.k, s1 = b.s * k1;
+    vt.x = px - (px - vt.x) * (s1 / s0); vt.y = py - (py - vt.y) * (s1 / s0); vt.k = k1; apply();
+  }
+  cv.__zoom = f => { const b = base(); zoomAt(b.w / 2, b.h / 2, Math.max(1, Math.min(4, vt.k * f))); };
+  cv.__reset = () => { vt.x = 0; vt.y = 0; vt.k = 1; apply(); };
+  let drag = null;
+  cv.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    drag = { x: e.clientX, y: e.clientY, vx: vt.x, vy: vt.y, moved: false, id: e.pointerId };
+    cv.classList.add('grabbing');
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.abs(dx) + Math.abs(dy) > 4) {
+      drag.moved = true;
+      /* 超过阈值才捕获指针：普通点击不被 retarget，城市节点仍可点选 */
+      try { cv.setPointerCapture(drag.id); } catch (err) {}
+    }
+    if (drag.moved) { vt.x = drag.vx + dx; vt.y = drag.vy + dy; apply(); }
+  });
+  cv.addEventListener('pointerup', () => {
+    cv.classList.remove('grabbing');
+    if (drag && drag.moved) { cv.__suppress = true; setTimeout(() => { cv.__suppress = false; }, 0); }
+    drag = null;
+  });
+  cv.addEventListener('wheel', e => {
+    e.preventDefault();
+    const r = cv.getBoundingClientRect();
+    zoomAt(e.clientX - r.left, e.clientY - r.top, Math.max(1, Math.min(4, vt.k * Math.exp(-e.deltaY * 0.0016))));
+  }, { passive: false });
+  window.addEventListener('resize', apply);
+  apply();
 }
 function buildCareer() {
   const list = filteredJobs();
@@ -102,6 +154,7 @@ function buildCareer() {
       '<div class="jc-foot"><span class="score">推荐度 <b>' + score(j) + '</b></span>' + (isCur ? '<span class="chip chip-gold" style="margin-left:auto">' + IC('check') + '当前目标</span>' : canSet ? '<button class="btn btn-o btn-sm" data-setjob="' + j.id + '">' + IC('target') + '设为目标</button>' : '<span class="chip chip-mist" style="margin-left:auto">仅浏览</span>') + '</div></div>';
   }).join('') : '<div class="empty">' + IC('pin') + '该筛选下暂无岗位，换个条件试试</div>';
   const joblist = '<div class="panel sticky"><div class="phead"><h3>岗位列表</h3><span class="rule"></span><span class="more">' + list.length + ' 个</span></div><div class="joblist">' + cards + '</div><p class="muted" style="margin-top:10px">点击卡片看详情 · 推荐度权重未定稿</p></div>';
+  setTimeout(bindMapPan, 0);
   return '<div class="career-grid">' + map + joblist + '</div>';
 }
 function jobDrawer(id) {
@@ -297,35 +350,39 @@ function resMatch(r) {
   return (r.name + r.provider + r.desc + r.use).indexOf(q) >= 0 || r.courses.some(c => c.indexOf(q) >= 0);
 }
 function recentChips() {
-  return '<span>' + IC('clock') + '最近使用</span>' + (S.resUse.length ? S.resUse.slice(0, 4).map(u => { const r = resById(u.id); return r ? '<button class="chip" data-res="' + r.id + '">' + IC(r.icon) + r.name + '</button>' : ''; }).join('') : '<span class="muted">还没有记录，点「去使用」开始</span>');
+  return '<span>最近使用</span>' + (S.resUse.length ? S.resUse.slice(0, 4).map(u => { const r = resById(u.id); return r ? '<button class="chip" data-res="' + r.id + '">' + r.name + '</button>' : ''; }).join('') : '<span class="muted">还没有记录，点「去使用」开始</span>');
 }
 function favChips() {
-  return S.favRes.length ? S.favRes.map(id => { const r = resById(id); return r ? '<button class="chip chip-gold" data-res="' + id + '">' + IC('star') + r.name + '</button>' : ''; }).join('') : '<span class="muted">点卡片右上角星标，收藏常用资源</span>';
+  return S.favRes.length ? S.favRes.map(id => { const r = resById(id); return r ? '<button class="chip chip-gold" data-res="' + id + '">' + r.name + '</button>' : ''; }).join('') : '<span class="muted">点卡片右上角星标，收藏常用资源</span>';
 }
 function useRows(n, withGo) {
   if (!S.resUse.length) return '<div class="empty">' + IC('library') + '还没有使用记录，点任意资源的「去使用」开始</div>';
   return S.resUse.slice(0, n).map(u => {
     const r = resById(u.id); if (!r) return '';
-    return '<div class="use-row"><span class="at-ic ' + kindCls(r.kind) + '">' + IC(r.icon) + '</span><div class="ur-b"><b>' + r.name + '</b><span>' + r.provider + ' · ' + r.use + '</span></div>' +
-      (withGo ? '<button class="btn btn-o btn-sm" data-resuse="' + r.id + '">' + IC('ext') + '再用一次</button>' : '<time>' + u.t + '</time>') + '</div>';
+    return '<div class="use-row"><img class="ur-cover" src="' + resCover(r.id) + '" alt=""><div class="ur-b"><b>' + r.name + '</b><span>' + r.provider + ' · ' + r.use + '</span></div>' +
+      (withGo ? '<button class="btn btn-o btn-sm" data-resuse="' + r.id + '">再用一次</button>' : '<time>' + u.t + '</time>') + '</div>';
   }).join('');
 }
+/* v21：封面源优先查单文件内联映射（__D2D_ASSETS），服务态回退相对路径 */
+function resCover(id) { return (window.__D2D_ASSETS && window.__D2D_ASSETS['res-' + id]) || ('assets/d2d/res-' + id + '.webp'); }
 function resCard(r) {
   const fav = S.favRes.indexOf(r.id) >= 0;
-  return '<div class="res-card" data-res="' + r.id + '"><div class="rc-top"><span class="at-ic ' + kindCls(r.kind) + '">' + IC(r.icon) + '</span>' +
-    '<div class="rc-t"><b>' + r.name + '</b><span>' + r.provider + '</span></div>' +
-    '<button class="fav' + (fav ? ' on' : '') + '" data-favres="' + r.id + '" title="' + (fav ? '取消收藏' : '收藏') + '">' + IC('star') + '</button></div>' +
+  /* v21：封面卡语言与首页课程卡同源 —— AI 生成封面（assets/d2d/res-*.webp）替代第三方 icon 库图标 */
+  return '<div class="res-card" data-res="' + r.id + '"><div class="rc-cover"><img src="' + resCover(r.id) + '" alt="" loading="lazy">' +
+    '<span class="rc-kind chip ' + kindChip(r.kind) + '">' + r.kind + '</span>' +
+    '<button class="fav' + (fav ? ' on' : '') + '" data-favres="' + r.id + '" title="' + (fav ? '取消收藏' : '收藏') + '">' + (fav ? '★' : '☆') + '</button></div>' +
+    '<div class="rc-body"><div class="rc-t"><b>' + r.name + '</b><span>' + r.provider + '</span></div>' +
     '<p>' + r.desc + '</p>' +
-    '<div class="rc-m"><span class="chip ' + kindChip(r.kind) + '">' + r.kind + '</span><span class="chip">' + IC('target') + r.use + '</span></div>' +
-    (r.courses.length ? '<div class="rc-c">' + r.courses.map(c => '<span class="chip chip-mist">' + IC('book') + c + '</span>').join('') + '</div>' : '') +
-    '<div class="rc-f"><span class="url">' + r.url.replace('https://', '') + '</span><button class="btn btn-p btn-sm" data-resuse="' + r.id + '">' + IC('ext') + '去使用</button></div></div>';
+    '<div class="rc-m"><span class="chip">' + r.use + '</span>' +
+    (r.courses.length ? '<span class="chip chip-mist">' + r.courses[0] + (r.courses.length > 1 ? ' +' + (r.courses.length - 1) : '') + '</span>' : '') + '</div>' +
+    '<div class="rc-f"><span class="url">' + r.url.replace('https://', '') + '</span><button class="btn btn-p btn-sm" data-resuse="' + r.id + '">去使用</button></div></div></div>';
 }
 function buildRes() {
   const counts = {}; RESOURCES.forEach(r => { counts[r.kind] = (counts[r.kind] || 0) + 1; });
   const kinds = [['all', '全部', RESOURCES.length]].concat(RES_KINDS.map(k => [k, k, counts[k] || 0]));
   const filters = kinds.map(k => '<button data-reskind="' + k[0] + '" class="' + (S.resKind === k[0] ? 'on' : '') + '">' + k[1] + '<i>' + k[2] + '</i></button>').join('');
   const curSem = SEMESTERS.find(s => s.cur) || SEMESTERS[0];
-  const courseChips = curSem.courses.map(c => '<button class="chip chip-g' + (S.resQ === c.name ? ' on' : '') + '" data-rescourse="' + c.name + '">' + IC('book') + c.name + '</button>').join('');
+  const courseChips = curSem.courses.map(c => '<button class="chip chip-g' + (S.resQ === c.name ? ' on' : '') + '" data-rescourse="' + c.name + '">' + c.name + '</button>').join('');
   const stats = '<div class="map-stats"><div><b>' + RESOURCES.length + '</b><span>资源入口</span></div><div><b>' + RES_KINDS.length + '</b><span>资源类别</span></div><div><b>128 万</b><span>汇雅电子书 · 种</span></div><div><b id="resUseStat">' + S.resUse.length + '</b><span>我的使用记录</span></div></div>';
   const head = '<div class="panel res-head"><div class="phead"><h3>超星资源与学习工具</h3><span class="rule"></span><span class="more" id="resCount"></span></div>' +
     '<p class="res-lead">学校已购的图书与课程资源、能直接上手的 AI 工具、学习通小程序与校园服务，都收在这一页。点「去使用」直达对应平台，使用记录写进成长档案的「资源足迹」——在这里学，也在这里看自己学得怎么样。</p>' + stats +
@@ -734,7 +791,7 @@ window.pageClick = function (e) {
   if (el = hit('[data-res]')) { if (el.classList.contains('res-card') && t.closest('button')) return; return resDrawer(el.dataset.res); }
   if (el = hit('[data-jobdetail]')) { if (!t.closest('button')) return jobDrawer(el.dataset.jobdetail); }
   if (el = hit('[data-filter]')) { S.filter = el.dataset.filter; save(); return go('career'); }
-  if (el = hit('[data-city]')) { S.city = S.city === el.dataset.city ? null : el.dataset.city; save(); return go('career'); }
+  if (el = hit('[data-city]')) { const cv = document.getElementById('mapCanvas'); if (cv && cv.__suppress) return; S.city = S.city === el.dataset.city ? null : el.dataset.city; save(); return go('career'); }
   if (hit('[data-cityclear]')) { S.city = null; save(); return go('career'); }
   if (el = hit('[data-student]')) return studentDrawer(el.dataset.student);
   if (el = hit('[data-fb]')) return feedbackDrawer(el.dataset.fb);
@@ -780,6 +837,12 @@ window.pageClick = function (e) {
     return;
   }
   if (hit('[data-mapreset]')) { S.mapLayers = { jobs: true, ind: true, route: true, label: true }; S.city = null; save(); return go('career'); }
+  if (el = hit('[data-mapzoom]')) {
+    const cv = document.getElementById('mapCanvas'); if (!cv) return;
+    const a = el.dataset.mapzoom;
+    if (a === 'reset') { if (cv.__reset) cv.__reset(); } else if (cv.__zoom) cv.__zoom(a === 'in' ? 1.25 : 0.8);
+    return;
+  }
 };
 
 /* 资源检索：只重绘卡片栅格，保留输入焦点与滚动位置 */

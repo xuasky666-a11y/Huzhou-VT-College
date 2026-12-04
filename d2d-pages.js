@@ -2069,6 +2069,17 @@
     } else {
       /* 三年路径 / 岗位地图 / 资源中心：旧原型内容搬进统一壳，顶栏与侧栏共用首页参数 */
       var host = mountLegacy(S.body);
+      /* v21：岗位地图运行态填充可视高 —— 外层不滚，地图拖拽/缩放、岗位列表独立滚 */
+      if (page === 'career' && !CAP && host) {
+        host.classList.add('lg-fill');
+        /* legacy  host 顶补偿 -12：底 margin 收 12 才能让面板底距奶油卡底 24 且外层零滚动 */
+        S.body.style.margin = '76px 24px 12px';
+        S.body.style.height = (S.scr.clientHeight - 88) + 'px';
+        S.onH = function (H) {
+          host.style.setProperty('--d2dH', H + 'px');
+          S.body.style.height = (S.scr.clientHeight - 88) + 'px';
+        };
+      }
       /* capture 整页截图：先按整卡边界收口内滚列表，再按旧内容自然高反推舞台高
          （legacy 顶补偿 -12 → H = h - 12 + 115） */
       if (CAP && host) {

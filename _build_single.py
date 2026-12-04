@@ -48,6 +48,12 @@ for f in sorted(list((ROOT / 'assets/d2d').glob('*.png')) + list((ROOT / 'assets
 d2djs = 'window.__D2D_ASSETS={' + ','.join(amap) + '};\n' + d2djs
 html = html.replace('<link rel="stylesheet" href="d2d.css">', '<style>\n' + d2dcss + '\n</style>')
 html = html.replace('<script src="d2d-pages.js"></script>', '<script>\n' + d2djs + '\n</script>')
+# v21：旧原型 JS（app-pages.js 资源封面 / 足迹缩略图）里的 assets/d2d 引用也逐条内联
+# （必须在四个 script 内联进 html 之后做，否则替换落在已被装配的旧字符串上）
+for f in sorted(list((ROOT / 'assets/d2d').glob('*.png')) + list((ROOT / 'assets/d2d').glob('*.gif')) + list((ROOT / 'assets/d2d').glob('*.webp'))):
+    mime = {'.gif': 'image/gif', '.webp': 'image/webp'}.get(f.suffix, 'image/png')
+    uri = 'data:' + mime + ';base64,' + base64.b64encode(f.read_bytes()).decode()
+    html = html.replace('assets/d2d/' + f.name, uri)
 assert not re.findall(r'assets/d2d/[\w-]+\.(png|gif|webp)', html), '仍有未内联的 d2d 资产引用'
 html = html.replace('assets/egret.png', egret).replace('assets/product-logo.png', logo).replace('assets/taihu.jpg', taihu)
 html = html.replace('assets/wordmark.png', wordmark).replace('assets/egret-3d.png', egret3d).replace('assets/egret-bust.png', egretbust)

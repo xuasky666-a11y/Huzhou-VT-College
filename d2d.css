@@ -457,3 +457,86 @@ body.d2d-on #login{z-index:260}
   #d2dApp *,#d2dApp *::before,#d2dApp *::after{animation-duration:1ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}
   #d2dApp.mo .d2d-rv{opacity:1!important;transform:none!important}
 }
+/* ============================================================
+   v21 统一规范层：未出 Figma 稿的二级页（资源中心 / 岗位地图 / 三年路径）
+   复用首页与已还原页的设计令牌 —— 奶油卡 #FFFDF7 / 描边 #E5D8B8·#F7F0DF /
+   圆角 24·20·16·12·7 / 标题思源宋 20/24 w900 + section-icon / 弱化 more /
+   主题绿按钮与 chip 语义色 / 绿拇指滚动条（v19 已迁）
+   ============================================================ */
+.d2d-legacy .panel{background:rgba(255,253,247,.97);border:none;box-shadow:inset 0 0 0 1px #E5D8B8;border-radius:24px;padding:24px;margin-bottom:16px}
+.d2d-legacy .phead{gap:8px;margin-bottom:16px}
+.d2d-legacy .phead h3{font-size:20px;line-height:24px;letter-spacing:0;color:#0C1F1A}
+.d2d-legacy .phead .rule{display:none}
+.d2d-legacy .phead .more{font-size:12px;color:#93A198}
+.d2d-legacy .chip{height:24px;padding:0 8px;border-radius:7px;border:none;background:#F5F3EA;color:#5F6F66;font-size:12px;box-shadow:none;gap:4px}
+.d2d-legacy .chip-g{background:rgba(0,154,68,.1);color:#166349}
+.d2d-legacy .chip-gold{background:rgba(255,179,0,.16);color:#8C6200}
+.d2d-legacy .chip-lake{background:rgba(10,190,255,.12);color:#1F5B68}
+.d2d-legacy .chip-clay{background:rgba(235,60,33,.1);color:#A8402F}
+.d2d-legacy .chip-mist{background:#F5F3EA;color:#5F6F66}
+.d2d-legacy .chip.on{background:rgba(0,154,68,.16);color:#166349;box-shadow:inset 0 0 0 1px rgba(0,154,68,.35)}
+.d2d-legacy .btn{border-radius:8px;font-size:13px;height:32px;padding:0 14px;border:none;gap:4px}
+.d2d-legacy .btn-p{background-color:#009A44;background-image:linear-gradient(rgba(0,0,0,.12),rgba(0,0,0,.12));color:#fff;box-shadow:0 6px 16px rgba(0,122,61,.3)}
+.d2d-legacy .btn-o{background:#fff;color:#1A2920;box-shadow:inset 0 0 0 .5px #E5DFCF,0 0 0 .5px #E5DFCF}
+.d2d-legacy .btn-sm{height:30px;font-size:12px;padding:0 12px}
+.d2d-legacy .filters button{height:28px;padding:0 12px;border-radius:8px;border:none;background:#F5F3EA;color:#5F6F66;font-size:12px;box-shadow:none}
+.d2d-legacy .filters button.on{background:rgba(0,154,68,.14);color:#166349;box-shadow:inset 0 0 0 1px rgba(0,154,68,.35)}
+.d2d-legacy .filters button i{font-style:normal;opacity:.65;margin-left:4px}
+.d2d-legacy .map-stats{gap:12px;margin-top:16px}
+.d2d-legacy .map-stats div{background:#FFFFFC;border:none;box-shadow:inset 0 0 0 1px #F7F0DF;border-radius:16px;padding:12px 10px}
+.d2d-legacy .map-stats b{font-size:24px;line-height:28.8px;color:#0C1F1A}
+.d2d-legacy .map-stats span{font-size:11px;color:#93A198}
+.d2d-legacy .res-search{background:#FFFFFC;border:none;box-shadow:inset 0 0 0 1px #E3DDCB;border-radius:12px;height:40px}
+.d2d-legacy .muted{color:#93A198;font-size:12px}
+/* 资源封面卡：与首页课程卡同语言（封面 120 + 白面板），AI 封面替代 icon 库 */
+.d2d-legacy .res-grid{grid-template-columns:repeat(4,1fr);gap:16px}
+.d2d-legacy .res-card{padding:0;border:none;border-radius:20px;background:#FFFFFC;box-shadow:inset 0 0 0 1px #F7F0DF;overflow:hidden;gap:0}
+.d2d-legacy .res-card::after{display:none}
+.d2d-legacy .res-card:hover{transform:translateY(-2px);border-color:transparent;box-shadow:inset 0 0 0 1px #F7F0DF,0 12px 28px -14px rgba(12,31,26,.3)}
+.d2d-legacy .rc-cover{position:relative;height:120px;overflow:hidden;flex:none}
+.d2d-legacy .rc-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.d2d-legacy .rc-kind{position:absolute;left:12px;top:12px;background:rgba(255,253,247,.92);box-shadow:inset 0 0 0 1px #E5D8B8}
+.d2d-legacy .rc-cover .fav{position:absolute;right:10px;top:10px;width:28px;height:28px;border-radius:8px;border:none;background:rgba(255,253,247,.92);box-shadow:inset 0 0 0 1px #E5D8B8;color:#93A198;font-size:14px;line-height:1;cursor:pointer}
+.d2d-legacy .rc-cover .fav.on{color:#C19A3D;background:#FFF6E0}
+.d2d-legacy .rc-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px}
+.d2d-legacy .rc-t{display:flex;flex-direction:column;gap:2px}
+.d2d-legacy .rc-t b{font-size:15px;line-height:20px;color:#0C1F1A}
+.d2d-legacy .rc-t span{font-size:11px;color:#93A198}
+.d2d-legacy .rc-body p{font-size:12px;color:#5F6F66;line-height:1.6;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:38px}
+.d2d-legacy .rc-m{display:flex;gap:6px;flex-wrap:wrap}
+.d2d-legacy .rc-f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
+.d2d-legacy .rc-f .url{font-size:11px;color:#93A198;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d2d-legacy .ur-cover{width:40px;height:30px;object-fit:cover;border-radius:8px;box-shadow:inset 0 0 0 1px #F7F0DF;flex:none}
+/* 岗位卡： salary 大数字走思源宋 + 专业绿 */
+.d2d-legacy .jobcard{border:none;border-radius:20px;background:#FFFFFC;box-shadow:inset 0 0 0 1px #F7F0DF;padding:16px 18px}
+.d2d-legacy .jobcard:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px #F7F0DF,0 12px 28px -14px rgba(12,31,26,.3)}
+.d2d-legacy .jobcard.cur{box-shadow:inset 0 0 0 1.5px #C19A3D}
+.d2d-legacy .jobcard .sal{font-family:var(--d-serif);font-size:20px;line-height:24px;font-weight:700;color:#166349}
+.d2d-legacy .jobcard .co{font-size:12px;color:#5F6F66}
+/* 岗位地图：填充可视高，左地图不滚 / 右列表独立滚 */
+.d2d-legacy.lg-fill{height:100%}
+.d2d-legacy.lg-fill #page{height:100%;overflow:hidden;padding-bottom:0}
+.d2d-legacy .career-grid{display:flex;gap:16px;align-items:stretch;height:100%}
+.d2d-legacy .career-grid>.panel{margin-bottom:0;height:100%;display:flex;flex-direction:column;min-height:0}
+.d2d-legacy .career-grid>.panel:first-child{flex:1;min-width:0}
+.d2d-legacy .career-grid>.panel.sticky{position:static;flex:0 0 400px;width:400px}
+.d2d-legacy .map-canvas{flex:1;min-height:0;aspect-ratio:auto;border-radius:16px;border:none;box-shadow:inset 0 0 0 1px #E5D8B8;cursor:grab;touch-action:none}
+.d2d-legacy .map-canvas.grabbing{cursor:grabbing}
+.d2d-legacy .map-pan{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.d2d-legacy .map-pan .map-art{position:absolute;left:0;top:0;width:760px;height:620px;object-fit:cover;transform:none;transition:none}
+.d2d-legacy .map-pan .map-scrim,.d2d-legacy .map-pan .map-overlay{position:absolute;left:0;top:0;width:760px;height:620px}
+.d2d-legacy .joblist{flex:1;min-height:0;max-height:none;overflow-y:auto;padding-right:6px;margin-right:-6px}
+.d2d-legacy .map-zoom{position:absolute;right:12px;top:12px;display:flex;gap:6px;align-items:center;z-index:6}
+.d2d-legacy .map-zoom button{width:28px;height:28px;border-radius:8px;border:none;background:rgba(255,253,247,.92);box-shadow:inset 0 0 0 1px #E5D8B8;color:#1A2920;font-size:14px;cursor:pointer}
+.d2d-legacy .map-zoom button:hover{background:#FFF6E0}
+.d2d-legacy .map-zoom span{font-size:11px;color:#5F6F66;background:rgba(255,253,247,.92);border-radius:8px;padding:0 8px;height:28px;line-height:28px;box-shadow:inset 0 0 0 1px #E5D8B8}
+/* capture 整页：地图回自然比例、列表按整卡收口（capFitLists） */
+#d2dApp.cap .d2d-legacy .career-grid{height:auto}
+#d2dApp.cap .d2d-legacy .career-grid>.panel{height:auto}
+#d2dApp.cap .d2d-legacy .map-canvas{aspect-ratio:760/620;flex:none}
+/* 地图浮层统一到奶油卡语言；图层行下移让位缩放控件 */
+.d2d-legacy .map-commute,.d2d-legacy .map-legend,.d2d-legacy .map-layers{border:none;box-shadow:inset 0 0 0 1px #E5D8B8,0 8px 24px -12px rgba(12,31,26,.25);border-radius:12px;background:rgba(255,253,247,.94)}
+.d2d-legacy .map-layers{top:48px}
+.d2d-legacy .map-layers button{height:24px;padding:0 8px;border-radius:6px;border:none;background:#F5F3EA;color:#5F6F66;font-size:10.5px}
+.d2d-legacy .map-layers button.on{background:rgba(0,154,68,.14);color:#166349}
+.d2d-legacy .map-layers .rst{background:#FFF6E0;color:#8C6200}
