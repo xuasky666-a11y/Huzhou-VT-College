@@ -1992,7 +1992,7 @@
       T(s2[0], { x: 0, y: 16, s: 24, lh: 28.8, w: 700, f: 's', col: '#0C1F1A', wd: 252, al: 'center' }, cd);
       T(s2[1], { x: 0, y: 48.8, s: 16, lh: 19.2, w: 400, col: '#596E5C', wd: 252, al: 'center' }, cd);
     });
-    var mapH = availH - 188;
+    var mapH = availH - 186;
     var map = box('cm-map', 0, 0, 1192, mapH, L);
     map.id = 'cmMap';
     var pan = mk('div', 'cm-pan', '', map);
@@ -2007,21 +2007,21 @@
       var bd = mk('i', 'cm-badge' + (n.gold ? ' gold' : ''), 'width:' + n.d + 'px;height:' + n.d + 'px;border-width:' + n.sw + 'px', g);
       T(String(n.n), { x: 0, y: (n.d - n.fs * 1.3) / 2, s: n.fs, lh: n.fs * 1.3, w: 700, col: '#FFFDF6', wd: n.d, al: 'center', k: 'cm-num' }, bd);
       var tb = mk('div', 'cm-ntext', '', g);
-      T(n.name, { x: 0, y: 0, s: 20, lh: 24, w: 900, f: 's', col: '#FFFFFF', wd: 160, al: 'center', k: 'cm-name' }, tb);
-      T(n.ring, { x: 0, y: 24, s: n.ringGray ? 15 : 16, lh: 19.2, w: 400, col: n.ringGray ? '#5F6F66' : '#FFFFFF', wd: 160, al: 'center', k: 'cm-ring' }, tb);
+      T(n.name, { flow: 1, s: 20, lh: 24, w: 900, f: 's', col: '#FFFFFF', al: 'center', k: 'cm-name' }, tb);
+      T(n.ring, { flow: 1, s: n.ringGray ? 15 : 16, lh: 19.2, w: 400, col: n.ringGray ? '#5F6F66' : '#FFFFFF', al: 'center', k: 'cm-ring' }, tb);
       if (n.pill) {
         var pl = box('cm-pill' + (n.white ? ' white' : ''), 0, 0, 0, n.white ? 27 : 30, g);
         T(n.pill, { flow: 1, s: n.white ? 14.3 : 14, lh: n.white ? 17.2 : 16.8, w: n.white ? 400 : 500, col: n.white ? '#009A44' : '#FFFFFF' }, pl);
       }
     });
     /* 浮层（不随平移缩放） */
-    var com = box('cm-glass cm-commute', 20, 20, 176, 0, map);
+    var com = box('cm-glass cm-commute', 20, 20, 176, 94, map);
     T('本校出发 · 通勤示意', { x: 16, y: 12, s: 12, lh: 14.4, w: 500, col: '#3D4A44' }, com);
     [['长兴', '约 40 分钟'], ['德清', '约 30 分钟'], ['苏州', '约 1 小时 · 高铁']].forEach(function (r, i) {
-      T(r[0], { x: 16, y: 34.4 + i * 22, s: 10, lh: 12, w: 400, col: '#5F6F66' }, com);
-      T(r[1], { x: 96, y: 34.4 + i * 22, s: 10, lh: 12, w: 400, col: '#5F6F66', wd: 64, al: 'right' }, com);
+      T(r[0], { x: 16, y: 34 + i * 18, s: 10, lh: 12, w: 400, col: '#5F6F66' }, com);
+      T(r[1], { x: 113, y: 34 + i * 18, s: 10, lh: 12, w: 400, col: '#5F6F66', wd: 47, al: 'right' }, com);
     });
-    var lay = box('cm-glass cm-layers', 849, 20, 0, 0, map);
+    var lay = box('cm-glass cm-layers', 849, 20, 323, 44, map);
     T('图层', { flow: 1, s: 10, lh: 12, w: 400, col: '#5F6F66' }, lay);
     [['jobs', '岗位点'], ['ind', '产业带'], ['route', '通勤线'], ['label', '地名']].forEach(function (k) {
       var b = box('cm-lbtn' + (st().mapLayers[k[0]] ? ' on' : ''), 0, 0, 0, 20, lay);
@@ -2035,11 +2035,11 @@
     var cps = box('cm-compass', 20, 290.5, 52, 52, map);
     img('cm-compass', 18.85, 8.5, 14.3, 34.96, cps);
     T('N', { x: 0, y: 56, s: 14.3, lh: 17.2, w: 400, col: '#FFFFFF', wd: 52, al: 'center' }, cps);
-    var leg = box('cm-glass cm-legend', 1012, 526, 160, 0, map);
+    var leg = box('cm-glass cm-legend', 1012, 526, 160, 112, map);
     T('图例', { x: 16, y: 12, s: 12, lh: 14.4, w: 500, col: '#3D4A44' }, leg);
     [['cm-lg1', '在库岗位 · 点越大越多'], ['cm-lg2', '本校所在 · 湖州'], ['cm-lg3', '待入库城市'], ['cm-lg4', '本校辐射 · 点击城市筛选']].forEach(function (r, i) {
-      mk('i', 'cm-lgi ' + r[0], 'left:16px;top:' + (34.4 + i * 20) + 'px', leg);
-      T(r[1], { x: 34, y: 32.4 + i * 20, s: 10, lh: 12, w: 400, col: '#5F6F66', wd: 110, k: 'wrap' }, leg);
+      mk('i', 'cm-lgi ' + r[0], 'left:' + (i === 3 ? 17 : 16) + 'px;top:' + (34 + i * 18) + 'px', leg);
+      T(r[1], { x: 34, y: 34 + i * 18, s: 10, lh: 12, w: 400, col: '#5F6F66', wd: 110 }, leg);
     });
     /* ---- 右卡 ---- */
     var R = box('cm-card cm-right', 0, 0, 360, availH, row);
@@ -2089,7 +2089,7 @@
       var ah = S.scr.clientHeight - 100;
       S.body.style.height = ah + 'px';
       L.style.height = ah + 'px'; R.style.height = ah + 'px';
-      var mh = ah - 188;
+      var mh = ah - 186;
       map.style.height = mh + 'px';
       mapH = mh;
       list.style.height = (ah - 88) + 'px';
