@@ -793,8 +793,9 @@
      故另挂 ::after 叠层补描边（见 d2d.css .d2d-alm）。 */
   function buildAlmanac(L) {
     var al = box('dm bg-g97 d2d-alm', 0, 0, 440, 268, L);
-    var pic = mk('div', 'd2d-alm-pic', '', al);
-    var gd = mk('div', 'd2d-alm-gd', '', pic);
+    var clip = mk('div', 'd2d-alm-clip', '', al);
+    var pic = mk('div', 'd2d-alm-pic', '', clip);
+    var gd = mk('div', 'd2d-alm-gd', '', al);
     T('12/03', { x: 30, y: 39.9, s: 26, lh: 31.2, w: 900, f: 's', col: '#FFFFFF', ls: 1.04, k: 'alm-w' }, gd);
     T('星期四', { x: 30, y: 80.1, s: 24, lh: 28.8, w: 900, f: 's', col: '#FFFFFF', ls: 0.96, k: 'alm-w' }, gd);
     T('今日学习运势', { x: 260, y: 23.1, s: 19, lh: 22.8, w: 900, f: 's', c: 'ghead' }, al);
