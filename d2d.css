@@ -495,25 +495,28 @@ body.d2d-on #login{z-index:260}
 .d2d-legacy .map-stats span{font-size:11px;color:#93A198}
 .d2d-legacy .res-search{background:#FFFFFC;border:none;box-shadow:inset 0 0 0 1px #E3DDCB;border-radius:12px;height:40px}
 .d2d-legacy .muted{color:#93A198;font-size:12px}
-/* 资源封面卡：与首页课程卡同语言（封面 120 + 白面板），AI 封面替代 icon 库 */
-.d2d-legacy .res-grid{grid-template-columns:repeat(4,1fr);gap:16px}
-.d2d-legacy .res-card{padding:0;border:none;border-radius:20px;background:#FFFFFC;box-shadow:inset 0 0 0 1px #F7F0DF;overflow:hidden;gap:0}
+/* v31 资源中心照 Figma 58:19092：图标卡 + 3×3 宫格（默认 9，可展开） */
+.d2d-legacy .res-grid{grid-template-columns:repeat(3,1fr);gap:20px}
+.d2d-legacy .res-card{padding:22px 24px;border:1px solid #F0EDE3;border-radius:16px;background:#FFFFFC;box-shadow:0 1px 0 rgba(12,31,26,.03);overflow:hidden;gap:14px;min-height:249px}
 .d2d-legacy .res-card::after{display:none}
-.d2d-legacy .res-card:hover{transform:translateY(-2px);border-color:transparent;box-shadow:inset 0 0 0 1px #F7F0DF,0 12px 28px -14px rgba(12,31,26,.3)}
-.d2d-legacy .rc-cover{position:relative;height:120px;overflow:hidden;flex:none}
-.d2d-legacy .rc-cover img{width:100%;height:100%;object-fit:cover;display:block}
-.d2d-legacy .rc-kind{position:absolute;left:12px;top:12px;background:rgba(255,253,247,.92);box-shadow:inset 0 0 0 1px #E5D8B8}
-.d2d-legacy .rc-cover .fav{position:absolute;right:10px;top:10px;width:28px;height:28px;border-radius:8px;border:none;background:rgba(255,253,247,.92);box-shadow:inset 0 0 0 1px #E5D8B8;color:#93A198;font-size:14px;line-height:1;cursor:pointer}
-.d2d-legacy .rc-cover .fav.on{color:#C19A3D;background:#FFF6E0}
-.d2d-legacy .rc-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px}
-.d2d-legacy .rc-t{display:flex;flex-direction:column;gap:2px}
-.d2d-legacy .rc-t b{font-size:15px;line-height:20px;color:#0C1F1A}
+.d2d-legacy .res-card:hover{transform:translateY(-3px);border-color:#E3D9C4;box-shadow:0 14px 30px -18px rgba(12,31,26,.25)}
+.d2d-legacy .rc-top{display:flex;align-items:flex-start;gap:14px}
+.d2d-legacy .rc-ic{width:56px;height:56px;flex:none;border-radius:12px;background:#F7F1E3;overflow:hidden;display:block}
+.d2d-legacy .rc-ic img{width:100%;height:100%;object-fit:cover;display:block}
+.d2d-legacy .rc-t{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0;padding-top:4px}
+.d2d-legacy .rc-t b{font-size:15px;line-height:20px;color:#1D2C24;font-weight:700}
 .d2d-legacy .rc-t span{font-size:11px;color:#93A198}
-.d2d-legacy .rc-body p{font-size:12px;color:#5F6F66;line-height:1.6;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:38px}
+.d2d-legacy .rc-top .fav{width:28px;height:28px;border-radius:8px;border:none;background:none;color:#D8D2C0;font-size:17px;line-height:1;cursor:pointer;flex:none;display:grid;place-items:center}
+.d2d-legacy .rc-top .fav:hover{color:#C19A3D;background:#FFF6E0}
+.d2d-legacy .rc-top .fav.on{color:#C19A3D}
+.d2d-legacy .res-card p{font-size:12px;color:#5F6F66;line-height:1.7;margin:0}
 .d2d-legacy .rc-m{display:flex;gap:6px;flex-wrap:wrap}
-.d2d-legacy .rc-f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
-.d2d-legacy .rc-f .url{font-size:11px;color:#93A198;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.d2d-legacy .ur-cover{width:40px;height:30px;object-fit:cover;border-radius:8px;box-shadow:inset 0 0 0 1px #F7F0DF;flex:none}
+.d2d-legacy .rc-m .chip{font-size:10.5px;padding:3px 8px}
+.d2d-legacy .rc-f{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:14px;border-top:1px solid #F0EDE3}
+.d2d-legacy .rc-f .url{flex:1;min-width:0;font-size:11px;color:#3E7A5C;display:flex;align-items:center;gap:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d2d-legacy .rc-f .url .icon{width:12px;height:12px;flex:none}
+.d2d-legacy .rc-f .btn{flex:none}
+.d2d-legacy .ur-cover{width:40px;height:40px;object-fit:cover;border-radius:10px;box-shadow:inset 0 0 0 1px #F7F0DF;flex:none}
 /* 岗位卡： salary 大数字走思源宋 + 专业绿 */
 .d2d-legacy .jobcard{border:none;border-radius:20px;background:#FFFFFC;box-shadow:inset 0 0 0 1px #F7F0DF;padding:16px 18px}
 .d2d-legacy .jobcard:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px #F7F0DF,0 12px 28px -14px rgba(12,31,26,.3)}
@@ -732,3 +735,7 @@ html.cap #d2dApp *{animation:none!important;transition:none!important}
 .cm-halo2.gold{background:radial-gradient(50% 50% at 50% 50%,rgba(255,179,0,.5),rgba(255,179,0,0) 72%)}
 .cm-route-fly{position:absolute;pointer-events:none;opacity:0;filter:brightness(1.8) saturate(1.4);-webkit-mask-image:linear-gradient(115deg,transparent 42%,#000 50%,transparent 58%);mask-image:linear-gradient(115deg,transparent 42%,#000 50%,transparent 58%);-webkit-mask-size:300% 300%;mask-size:300% 300%}
 .cm-map.hide-route .cm-route-fly{visibility:hidden}
+.d2d-legacy .res-stats{margin-top:0;width:520px;max-width:100%;gap:12px}
+.d2d-legacy .res-stats b{font-size:19px;line-height:24px}
+.d2d-legacy .res-headrow{display:flex;gap:20px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.d2d-legacy .res-headrow .res-tools{flex:1;min-width:320px;margin-top:0}

@@ -344,6 +344,7 @@ function semDetail(id) {
 /* ---------- 资源中心 ---------- */
 function kindChip(k) { return k === '图书资源' ? 'chip-gold' : k === '课程资源' ? 'chip-g' : k === 'AI工具' ? 'chip-lake' : k === '小程序' ? 'chip-mist' : 'chip-serv'; }
 function resMatch(r) {
+  if ((S.resIgnore || []).indexOf(r.id) >= 0) return false;
   if (S.resKind !== 'all' && r.kind !== S.resKind) return false;
   const q = (S.resQ || '').trim();
   if (!q) return true;
@@ -367,49 +368,59 @@ function useRows(n, withGo) {
 function resCover(id) { return (window.__D2D_ASSETS && window.__D2D_ASSETS['res-' + id]) || ('assets/d2d/res-' + id + '.webp'); }
 function resCard(r) {
   const fav = S.favRes.indexOf(r.id) >= 0;
-  /* v21：封面卡语言与首页课程卡同源 —— AI 生成封面（assets/d2d/res-*.webp）替代第三方 icon 库图标 */
-  return '<div class="res-card" data-res="' + r.id + '"><div class="rc-cover"><img src="' + resCover(r.id) + '" alt="" loading="lazy">' +
-    '<span class="rc-kind chip ' + kindChip(r.kind) + '">' + r.kind + '</span>' +
+  /* v31：照 Figma 58:19092 卡片语言 —— 图标_tile + 标题/提供方 + 星标 + 描述 + 标签 + 链接/忽略/去使用 */
+  const tags = '<span class="chip ' + kindChip(r.kind) + '">' + r.kind + '</span>' +
+    '<span class="chip">' + r.use + '</span>' +
+    r.courses.slice(0, 2).map(c => '<span class="chip chip-mist">' + c + '</span>').join('');
+  return '<div class="res-card" data-res="' + r.id + '">' +
+    '<div class="rc-top"><span class="rc-ic"><img src="' + resCover(r.id) + '" alt="" loading="lazy"></span>' +
+    '<div class="rc-t"><b>' + r.name + '</b><span>' + r.provider + '</span></div>' +
     '<button class="fav' + (fav ? ' on' : '') + '" data-favres="' + r.id + '" title="' + (fav ? '取消收藏' : '收藏') + '">' + (fav ? '★' : '☆') + '</button></div>' +
-    '<div class="rc-body"><div class="rc-t"><b>' + r.name + '</b><span>' + r.provider + '</span></div>' +
     '<p>' + r.desc + '</p>' +
-    '<div class="rc-m"><span class="chip">' + r.use + '</span>' +
-    (r.courses.length ? '<span class="chip chip-mist">' + r.courses[0] + (r.courses.length > 1 ? ' +' + (r.courses.length - 1) : '') + '</span>' : '') + '</div>' +
-    '<div class="rc-f"><span class="url">' + r.url.replace('https://', '') + '</span><button class="btn btn-p btn-sm" data-resuse="' + r.id + '">去使用</button></div></div></div>';
+    '<div class="rc-m">' + tags + '</div>' +
+    '<div class="rc-f"><span class="url">' + IC('attach') + r.url.replace('https://', '') + '</span>' +
+    '<button class="btn btn-o btn-sm" data-resignore="' + r.id + '">忽略</button>' +
+    '<button class="btn btn-p btn-sm" data-resuse="' + r.id + '">去使用 ›</button></div></div>';
 }
 function buildRes() {
   const counts = {}; RESOURCES.forEach(r => { counts[r.kind] = (counts[r.kind] || 0) + 1; });
   const kinds = [['all', '全部', RESOURCES.length]].concat(RES_KINDS.map(k => [k, k, counts[k] || 0]));
   const filters = kinds.map(k => '<button data-reskind="' + k[0] + '" class="' + (S.resKind === k[0] ? 'on' : '') + '">' + k[1] + '<i>' + k[2] + '</i></button>').join('');
-  const curSem = SEMESTERS.find(s => s.cur) || SEMESTERS[0];
-  const courseChips = curSem.courses.map(c => '<button class="chip chip-g' + (S.resQ === c.name ? ' on' : '') + '" data-rescourse="' + c.name + '">' + c.name + '</button>').join('');
-  const stats = '<div class="map-stats"><div><b>' + RESOURCES.length + '</b><span>资源入口</span></div><div><b>' + RES_KINDS.length + '</b><span>资源类别</span></div><div><b>128 万</b><span>汇雅电子书 · 种</span></div><div><b id="resUseStat">' + S.resUse.length + '</b><span>我的使用记录</span></div></div>';
-  const head = '<div class="panel res-head"><div class="phead"><h3>超星资源与学习工具</h3><span class="rule"></span><span class="more" id="resCount"></span></div>' +
-    '<p class="res-lead">学校已购的图书与课程资源、能直接上手的 AI 工具、学习通小程序与校园服务，都收在这一页。点「去使用」直达对应平台，使用记录写进成长档案的「资源足迹」——在这里学，也在这里看自己学得怎么样。</p>' + stats +
-    '<div class="res-tools"><div class="res-search">' + IC('search') + '<input id="resSearch" placeholder="搜资源、课程或用途，如：电工 / 报告 / 实验" value="' + esc(S.resQ) + '"><button class="rc-x" id="resClear" data-resclear title="清空筛选">' + IC('x') + '</button></div><div class="filters res-kinds">' + filters + '</div></div>' +
-    '<div class="res-courses"><span>按本学期课程找：</span>' + courseChips + '</div>' +
-    '<p class="muted" style="margin-top:10px">入口为各平台公网地址，账号与权限以学校统一身份认证为准；馆藏量与使用次数为演示口径，平台内学习行为数据待对接。</p></div>';
+  const stats = '<div class="map-stats res-stats"><div><b>' + RESOURCES.length + '</b><span>资源入口</span></div><div><b>' + RES_KINDS.length + '</b><span>资源类别</span></div><div><b>128 万</b><span>汇雅电子书</span></div><div><b id="resUseStat">' + S.resUse.length + '次</b><span>我的使用记录</span></div></div>';
+  const ign = (S.resIgnore || []).length;
+  const head = '<div class="panel res-head"><div class="phead"><h3>学习与资源工具</h3><span class="rule"></span>' +
+    '<span id="resRestoreSlot"></span>' +
+    '<span class="more" id="resCount"></span></div>' +
+    '<div class="res-headrow"><div class="res-tools"><div class="filters res-kinds">' + filters + '</div>' +
+    '<div class="res-search">' + IC('search') + '<input id="resSearch" placeholder="输入搜索内容" value="' + esc(S.resQ) + '"><button class="rc-x" id="resClear" data-resclear title="清空筛选">' + IC('x') + '</button></div></div>' +
+    stats + '</div></div>';
   const mine = '<div class="panel"><div class="phead"><h3>我的收藏与足迹</h3><span class="rule"></span><span class="more">' + S.favRes.length + ' 收藏 · ' + S.resUse.length + ' 次使用</span></div>' +
-    '<div class="fav-row" id="favRow">' + favChips() + '</div><h4 class="jd-h">最近使用</h4><div id="resRecent">' + useRows(5, true) + '</div>' +
-    '<p class="muted" style="margin-top:10px">只记录你自己点开的入口，不采集平台内的学习行为；行为数据接通后再补学习时长与完成率。</p></div>';
-  const tabs = '<div class="tabs"><button data-feed="news" class="' + (S.feed === 'news' ? 'on' : '') + '">产业资讯</button><button data-feed="acts" class="' + (S.feed === 'acts' ? 'on' : '') + '">校园活动</button></div>';
-  const items = (S.feed === 'news' ? NEWS : ACTIVITIES).map(f =>
-    '<div class="feed-item"><b>' + f.title + '</b><div class="fm"><span class="chip ' + (S.feed === 'news' ? 'chip-lake' : 'chip-g') + '">' + f.tag + '</span><span>' + IC('info') + f.source + '</span><span>' + IC('clock') + f.date + '</span>' + (f.place ? '<span>' + IC('pin') + f.place + '</span>' : '') + '</div></div>').join('');
-  const feed = '<div class="panel"><div class="phead"><h3>产业资讯与校园活动</h3><span class="rule"></span><span class="more">教务审核后发布</span></div>' + tabs + items +
-    '<p class="muted" style="margin-top:10px">资讯注明来源与日期，活动经主办部门确认；岗位与薪资类内容一律先审后发。</p></div>';
+    '<div class="fav-row" id="favRow">' + favChips() + '</div><div id="resRecent">' + useRows(3, true) + '</div></div>';
+  const tabs = '<div class="tabs res-tabs"><button data-feed="news" class="' + (S.feed === 'news' ? 'on' : '') + '">产业资讯</button><button data-feed="acts" class="' + (S.feed === 'acts' ? 'on' : '') + '">校园活动</button></div>';
+  const items = (S.feed === 'news' ? NEWS : ACTIVITIES).slice(0, 3).map(f =>
+    '<div class="feed-item"><div class="fi-l"><span class="chip ' + (S.feed === 'news' ? 'chip-lake' : 'chip-g') + '">' + f.tag + '</span><b>' + f.title + '</b></div>' +
+    '<div class="fm"><span>' + IC('info') + f.source + '</span><span>' + IC('clock') + f.date + '</span>' + (f.place ? '<span>' + IC('pin') + f.place + '</span>' : '') + '</div>' +
+    '<span class="fi-chev">' + IC('chev') + '</span></div>').join('');
+  const feed = '<div class="panel"><div class="phead"><h3>产业资讯与校园活动</h3><span class="rule"></span>' + tabs + '</div>' + items + '</div>';
   setTimeout(renderResGrid, 0);
-  return head + '<div class="res-grid" id="resGrid"></div><div class="grid res-bottom">' + mine + feed + '</div>';
+  return head + '<div class="res-grid" id="resGrid"></div><div class="res-more" id="resMore"></div><div class="grid res-bottom">' + mine + feed + '</div>';
 }
 function renderResGrid() {
   const grid = $('#resGrid'); if (!grid) return;
   const list = RESOURCES.filter(resMatch);
-  grid.innerHTML = list.length ? list.map(resCard).join('') : '<div class="empty" style="grid-column:1/-1">' + IC('search') + '没有匹配的资源，换个关键词或类别试试</div>';
-  const c = $('#resCount'); if (c) c.textContent = list.length + ' / ' + RESOURCES.length + ' 个入口';
+  const plain = S.resKind === 'all' && !(S.resQ || '').trim();
+  const expanded = !!S.resExpand;
+  const show = (plain && !expanded) ? list.slice(0, 9) : list;
+  grid.innerHTML = show.length ? show.map(resCard).join('') : '<div class="empty" style="grid-column:1/-1">' + IC('search') + '没有匹配的资源，换个关键词或类别试试</div>';
+  const more = $('#resMore');
+  if (more) more.innerHTML = (plain && !expanded && list.length > 9) ? '<button class="btn btn-o" data-resexpand>展开全部 ' + list.length + ' 个入口 ›</button>' : (plain && expanded && list.length > 9 ? '<button class="btn btn-o" data-resexpand>收起 · 只看 3×3 ›</button>' : '');
+  const c = $('#resCount'); if (c) c.textContent = show.length + ' / ' + RESOURCES.length + ' 个入口';
+  const rs = $('#resRestoreSlot'); if (rs) rs.innerHTML = (S.resIgnore||[]).length ? '<button class="more res-restore" data-resrestore>已忽略 ' + (S.resIgnore||[]).length + ' 个 · 恢复</button>' : '';
   const inp = $('#resSearch'); if (inp && inp.value !== S.resQ) inp.value = S.resQ;
   const x = $('#resClear'); if (x) x.style.display = S.resQ ? 'grid' : 'none';
   $$('[data-reskind]').forEach(b => b.classList.toggle('on', b.dataset.reskind === S.resKind));
-  $$('[data-rescourse]').forEach(b => b.classList.toggle('on', b.dataset.rescourse === S.resQ));
 }
+
 function resDrawer(id) {
   const r = resById(id); if (!r) return;
   const fav = S.favRes.indexOf(id) >= 0;
@@ -743,6 +754,9 @@ window.pageClick = function (e) {
     if (cur === 'res') { renderResGrid(); refreshResBits(); }
     return;
   }
+  if (el = hit('[data-resignore]')) { S.resIgnore = (S.resIgnore || []).concat(el.dataset.resignore); save(); toast('已忽略，可在标题旁恢复', 'info'); return renderResGrid(); }
+  if (hit('[data-resrestore]')) { S.resIgnore = []; save(); return renderResGrid(); }
+  if (hit('[data-resexpand]')) { S.resExpand = !S.resExpand; save(); return renderResGrid(); }
   if (el = hit('[data-reskind]')) { S.resKind = el.dataset.reskind; save(); return renderResGrid(); }
   if (el = hit('[data-rescourse]')) { S.resQ = S.resQ === el.dataset.rescourse ? '' : el.dataset.rescourse; S.resKind = 'all'; save(); return renderResGrid(); }
   if (hit('[data-resclear]')) { S.resQ = ''; S.resKind = 'all'; save(); return renderResGrid(); }
