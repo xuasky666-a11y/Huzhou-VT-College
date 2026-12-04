@@ -558,11 +558,11 @@ body.d2d-on #login{z-index:260}
 .cm-card{position:relative!important;left:auto!important;top:auto!important;background:#FFFDF7;box-shadow:inset 0 0 0 1px #E6D8B8;border-radius:24px;padding:22px 24px;display:flex;flex-direction:column;gap:20px;min-height:0}
 .cm-left{flex:1;min-width:0}
 .cm-right{flex:0 0 360px;width:360px}
-.cm-head{position:relative;display:flex;align-items:center;gap:8px;height:24px;flex:none}
+.cm-head{position:relative;display:flex;align-items:center;gap:8px;height:20px;flex:none}
 .cm-head .di{position:static;flex:none}
 .cm-stats{display:flex;gap:16px;flex:none}
-.cm-stat{flex:1;position:relative;height:84px;background:#FFF9EB;border-radius:16px;box-shadow:inset 0 0 0 1px #F7F0DF}
-.cm-map{position:relative!important;left:auto!important;top:auto!important;width:auto!important;border-radius:20px;box-shadow:inset 0 0 0 1px #E3DDCB;overflow:hidden;flex:1;min-height:0;cursor:grab;touch-action:none}
+.cm-stat{flex:1;position:relative;height:86px;background:#FFF9EB;border-radius:16px;box-shadow:inset 0 0 0 1px #F7F0DF}
+.cm-map{position:relative!important;left:auto!important;top:auto!important;width:auto!important;border-radius:20px;box-shadow:inset 0 0 0 1px #E3DDCB;overflow:hidden;flex:1;min-height:0;margin-top:-4px;cursor:grab;touch-action:none}
 .cm-map.hide-jobs .cm-badge,.cm-map.hide-jobs .cm-halo{visibility:hidden}
 .cm-map.hide-ind .cm-pill{visibility:hidden}
 .cm-map.hide-route .cm-route{visibility:hidden}
@@ -600,7 +600,9 @@ body.d2d-on #login{z-index:260}
 .cm-lg2{background:radial-gradient(circle at 50% 50%,#C19A3D 0 3.5px,transparent 3.5px);box-shadow:inset 0 0 0 1px #C19A3D}
 .cm-lg3{background:radial-gradient(circle at 50% 50%,#FFFDF6 0 3.5px,transparent 3.5px);box-shadow:inset 0 0 0 1.5px #9DC0A4}
 .cm-lg4{height:0;border-radius:0;border-top:2px dashed #C9973F;margin-top:6px;width:10px}
-.cm-list{position:relative;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:12px;flex:none}
+/* v33：内边距给悬停投影留白（左右16/下18），负外边距抵消保持卡片几何与列表外 footprint 不变；
+   高度由 JS +18 补偿，滚动视口仍为 listH。overflow:auto 的裁切边界随之外扩，投影不再被切。 */
+.cm-list{position:relative;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:12px;flex:none;padding:0 16px 18px;margin:0 -16px -18px}
 .cm-list::-webkit-scrollbar{width:0;height:0}
 .cm-job{position:relative!important;left:auto!important;top:auto!important;height:auto!important;width:312px;flex:none;padding:16px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.9) 0%,rgba(255,255,255,.94) 30%),#FFB300;box-shadow:inset 0 0 0 1px #F7EDD5;display:flex;flex-direction:column;gap:14px;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
 .cm-job:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px #F7EDD5,0 12px 28px -14px rgba(12,31,26,.3)}
@@ -728,7 +730,6 @@ body.d2d-on #login{z-index:260}
 html.cap #d2dApp *{animation:none!important;transition:none!important}
 .tp-halo{position:absolute;inset:-9px;border-radius:74px;background:radial-gradient(60% 60% at 50% 50%,rgba(0,154,68,.30),rgba(0,154,68,0) 72%);opacity:0;pointer-events:none}
 .tp-sonar{position:absolute;inset:-4px;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);opacity:0;pointer-events:none}
-.tp-shine{position:absolute;inset:0;border-radius:7px;background:linear-gradient(105deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.65) 50%,rgba(255,255,255,0) 70%);opacity:0;pointer-events:none}
 .cm-sonar{position:absolute;inset:-3px;border-radius:50%;border:2px solid rgba(255,253,246,.6);opacity:0;pointer-events:none}
 .cm-sonar.gold{border-color:rgba(255,213,110,.75)}
 .cm-halo2{position:absolute;inset:-7px;border-radius:50%;background:radial-gradient(50% 50% at 50% 50%,rgba(13,128,128,.5),rgba(13,128,128,0) 72%);opacity:0;pointer-events:none}
@@ -744,8 +745,7 @@ html.cap #d2dApp *{animation:none!important;transition:none!important}
 .tp-switch:hover{transform:translateY(-1px);box-shadow:0 6px 40px rgba(0,0,0,.08)}
 .tp-switch .dt{position:static;text-shadow:0 1px 10px rgba(20,80,140,.35)}
 .tp-switch .di{position:static;flex:none}
-.tp-back{position:absolute!important;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 16px;border-radius:100px;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.45);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);cursor:pointer;transition:background .18s ease}
-.tp-back:hover{background:rgba(255,255,255,.26)}
-.tp-back .dt{position:static}
-.tp-back .di{position:static;flex:none}
-.tp-backic{transform:rotate(180deg);filter:brightness(0) invert(1)}
+
+/* v33：支线柔和缓慢光感（替代掠光） */
+.tp-sideglow{position:absolute;left:-10%;top:-20%;width:120%;height:70%;background:radial-gradient(50% 50% at 50% 50%,rgba(120,220,255,.5),rgba(120,220,255,0) 70%);filter:blur(30px);opacity:0;pointer-events:none}
+.tp-goodglow{position:absolute;inset:-6px;border-radius:12px;background:radial-gradient(50% 50% at 50% 50%,rgba(255,190,60,.55),rgba(255,190,60,0) 72%);filter:blur(6px);opacity:0;pointer-events:none}

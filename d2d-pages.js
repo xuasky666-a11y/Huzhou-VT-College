@@ -324,13 +324,10 @@
     } else if (view === 'main') {
       var lv = mp.querySelector('.tp-lv.on'); if (lv) moPulse(lv, [1, .85, 1], 3000, 0);
     } else {
+      /* v33：删除刺眼的掠光扫过，改柔和缓慢的环境光呼吸（8s/6s 低幅） */
+      moPulse(mk('i', 'tp-sideglow d2d-mofx', '', mp), [0, .14, 0], 8000, 0);
       [].forEach.call(mp.querySelectorAll('.tp-good'), function (gd, i) {
-        var sh = mk('i', 'tp-shine d2d-mofx', '', gd);
-        moReg(sh.animate([
-          { transform: 'translateX(-110%)', opacity: 0 },
-          { transform: 'translateX(0%)', opacity: .55, offset: .5 },
-          { transform: 'translateX(110%)', opacity: 0 }
-        ], { duration: 4200, iterations: Infinity, easing: 'ease-in-out', delay: -i * 700 }));
+        moPulse(mk('i', 'tp-goodglow d2d-mofx', '', gd), [0, .4, 0], 6000, i * 900);
       });
     }
     moEnter(mp.querySelector('.tp-art'), [
@@ -1849,10 +1846,6 @@
       sw.setAttribute('data-act', 'ptgate'); sw.setAttribute('data-v', view === 'main' ? 'side' : 'main');
       T(view === 'main' ? '切换支线' : '切换主线', { flow: 1, s: 14, lh: 20, w: 500, col: '#FFFFFF' }, sw);
       img('tp-switch', 0, 0, 14, 14, sw);
-      var bk = box('tp-back', 552.5, 41, 106, 36, mp);
-      bk.setAttribute('data-act', 'ptback');
-      img('tp-arrow-s', 0, 0, 12, 12, bk, 'tp-backic');
-      T('返回概览', { flow: 1, s: 14, lh: 20, w: 500, col: 'rgba(255,255,255,.92)' }, bk);
     }
   }
   function buildPathGate(mp) {
@@ -2115,7 +2108,9 @@
     T('本校出发 · 通勤示意', { x: 16, y: 12, s: 12, lh: 14.4, w: 500, col: '#3D4A44' }, com);
     [['长兴', '约 40 分钟'], ['德清', '约 30 分钟'], ['苏州', '约 1 小时 · 高铁']].forEach(function (r, i) {
       T(r[0], { x: 16, y: 34 + i * 18, s: 10, lh: 12, w: 400, col: '#5F6F66' }, com);
-      T(r[1], { x: 113, y: 34 + i * 18, s: 10, lh: 12, w: 400, col: '#5F6F66', wd: 47, al: 'right' }, com);
+      /* 值列右缘钉在卡内容右缘 160（176-16）；宽须容纳最长值「约 1 小时 · 高铁」≈69px，
+         否则 nowrap 溢出时 Chrome 改左对齐、文字冲出卡右缘（v33 实测 ink r493.8>卡右488） */
+      T(r[1], { x: 60, y: 34 + i * 18, s: 10, lh: 12, w: 400, col: '#5F6F66', wd: 100, al: 'right' }, com);
     });
     var lay = box('cm-glass cm-layers', 849, 20, 323, 44, map);
     T('图层', { flow: 1, s: 10, lh: 12, w: 400, col: '#5F6F66' }, lay);
@@ -2145,7 +2140,7 @@
     var listH = availH - 88;
     var list = mk('div', 'cm-list', '', R);
     list.id = 'cmList';
-    list.style.height = listH + 'px';
+    list.style.height = (listH + 18) + 'px';   /* +18 补偿 padding-bottom，滚动视口仍 listH（v33 投影留白） */
     cmJobs().forEach(function (j) { list.appendChild(cmCard(j)); });
     S.bars = [sbar(list, R, 348, 62, listH)];
     /* 地图拖拽平移 + 滚轮缩放（区内），区外滚轮只滚列表 */
@@ -2188,7 +2183,7 @@
       var mh = ah - 186;
       map.style.height = mh + 'px';
       mapH = mh;
-      list.style.height = (ah - 88) + 'px';
+      list.style.height = (ah - 88 + 18) + 'px';
       S.bars[0].setH(ah - 88);
       apply();
     };
