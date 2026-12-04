@@ -1892,8 +1892,11 @@ button.node-row:hover .icon{color:var(--moss)}
 .bg-kp-b{background-color:var(--d-blue);background-image:linear-gradient(rgba(0,0,0,.02),rgba(0,0,0,.02)),linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,.9))}
 /* 引申问题 57:6347：白 + 金 .1（单 stop 渐变）+ 黑 .02 */
 .d2d-cv-q{position:absolute;height:48px;border-radius:16px;background-color:#FFFFFF;background-image:linear-gradient(rgba(0,0,0,.02),rgba(0,0,0,.02)),linear-gradient(rgba(255,179,0,.1),rgba(255,179,0,.1));cursor:pointer}
-/* 输入框 57:6281：金 + 白 .99，描边 CENTER → inset .5 + outset .5，底栏白并入同一 r20 */
-.d2d-cv-in{position:absolute;border-radius:20px;background-color:var(--d-gold);background-image:linear-gradient(rgba(255,255,255,.99),rgba(255,255,255,.99));box-shadow:inset 0 0 0 .5px #E6D8B8,0 0 0 .5px #E6D8B8,0 4px 20px rgba(0,0,0,.04);overflow:hidden}
+/* 输入框 57:6281：金 + 白 .99，描边 CENTER → inset .5 + outset .5，底栏白并入同一 r20。
+   v22.4：底栏白会盖住容器 inset 半描边（下半圈变细）→ inset 半移到 ::after 叠层，
+   绘于子元素之上（同 .d2d-alm / .d2d-cc 补描边 idiom）；outset 半留在容器自身（overflow:hidden 会裁掉子层外描边） */
+.d2d-cv-in{position:absolute;border-radius:20px;background-color:var(--d-gold);background-image:linear-gradient(rgba(255,255,255,.99),rgba(255,255,255,.99));box-shadow:0 0 0 .5px #E6D8B8,0 4px 20px rgba(0,0,0,.04);overflow:hidden}
+.d2d-cv-in::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;border-radius:20px;box-shadow:inset 0 0 0 .5px #E6D8B8;pointer-events:none}
 .d2d-cv-bar{position:absolute;background:#FFFFFF}
 
 /* ---------- 描边工具类（Figma strokes 合成色，逐节点差异项） ----------
