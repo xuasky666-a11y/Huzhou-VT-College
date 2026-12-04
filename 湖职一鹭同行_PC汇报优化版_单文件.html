@@ -51,7 +51,7 @@ input,textarea,select{font-family:var(--sans);font-size:14px;color:var(--txt)}
 .icon svg{width:100%;height:100%;display:block}
 
 /* ---------- 登录 / 身份选择 ---------- */
-#login{position:fixed;inset:0;z-index:200;background:var(--ink);background-image:var(--topo);display:flex;align-items:center;justify-content:center;gap:72px;padding:48px;overflow:auto}
+#login{position:fixed;inset:0;z-index:200;background:var(--ink);background-image:var(--topo);display:none;align-items:center;justify-content:center;gap:72px;padding:48px;overflow:auto}
 #login::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 500px at 18% 20%,rgba(193,154,61,.14),transparent 60%),radial-gradient(700px 500px at 85% 85%,rgba(47,111,126,.20),transparent 60%);pointer-events:none}
 .login-brand{position:relative;max-width:430px;color:#e9e4d2;animation:rise .7s .1s both}
 .login-brand .logo{width:64px;height:64px;border-radius:16px;background:#fffdf6;padding:8px;box-shadow:0 12px 32px -8px rgba(0,0,0,.5)}
@@ -6063,11 +6063,19 @@ function enterRole(role) {
     $('#veil').classList.remove('on');
     renderSide(); syncTop(); go(NAVS[role][0].id);
     if (role === 'student') {
+      preloadWzRun();
       if (!S.wizard) setTimeout(openWizard, 350);
     }
   }, 620);
 }
-function logout() { S.loggedIn = false; save(); closeDrop(); closeModal(); closeDrawer(); if (window.D2D) D2D.hide(); renderLogin(); }
+function logout() {
+  /* v37：身份选择页已删除 → 退出登录 = 清空会话并回到学生默认入口（加载 + 三步引导） */
+  S.loggedIn = false; S.wizard = false; S.role = 'student'; save();
+  closeDrop(); closeModal(); closeDrawer();
+  if (window.D2D && D2D.hide) D2D.hide();
+  toast('已退出登录，回到学生默认入口', 'logout');
+  enterRole('student');
+}
 
 /* ---------- 侧栏 / 顶栏 ---------- */
 function renderSide() {
@@ -6760,7 +6768,7 @@ function init() {
       preloadWzRun(); /* 进学生端即后台预载奔跑动画，弹窗期已缓存 */
       setTimeout(openWizard, 400);
     }
-  } else renderLogin();
+  } else { S.role = 'student'; enterRole('student'); }  /* v37：删除首屏身份选择，默认学生直接进入 */
 }
 </script>
 <script>

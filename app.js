@@ -140,11 +140,19 @@ function enterRole(role) {
     $('#veil').classList.remove('on');
     renderSide(); syncTop(); go(NAVS[role][0].id);
     if (role === 'student') {
+      preloadWzRun();
       if (!S.wizard) setTimeout(openWizard, 350);
     }
   }, 620);
 }
-function logout() { S.loggedIn = false; save(); closeDrop(); closeModal(); closeDrawer(); if (window.D2D) D2D.hide(); renderLogin(); }
+function logout() {
+  /* v37：身份选择页已删除 → 退出登录 = 清空会话并回到学生默认入口（加载 + 三步引导） */
+  S.loggedIn = false; S.wizard = false; S.role = 'student'; save();
+  closeDrop(); closeModal(); closeDrawer();
+  if (window.D2D && D2D.hide) D2D.hide();
+  toast('已退出登录，回到学生默认入口', 'logout');
+  enterRole('student');
+}
 
 /* ---------- 侧栏 / 顶栏 ---------- */
 function renderSide() {
@@ -837,5 +845,5 @@ function init() {
       preloadWzRun(); /* 进学生端即后台预载奔跑动画，弹窗期已缓存 */
       setTimeout(openWizard, 400);
     }
-  } else renderLogin();
+  } else { S.role = 'student'; enterRole('student'); }  /* v37：删除首屏身份选择，默认学生直接进入 */
 }
