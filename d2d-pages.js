@@ -2666,13 +2666,35 @@
   }
 
   var curPage = null;
-  function render(page, ask) {
-    var app = document.getElementById('d2dApp');
-    if (!app) return;
-    moClean();   /* 换页先断 IO / 清计时器，避免旧舞台的揭示回调落到新节点上 */
-    /* cap 类必须先挂：旧原型内滚区的放开规则依赖它，否则舞台高会按未放开的内容算 */
-    if (CAP) { app.classList.add('cap'); document.documentElement.classList.add('cap'); }
-    var S = buildShell(page);
+  /* v36：壳复用 —— 跨二级页只重建右侧内容区，侧栏/顶栏 DOM 保留（仅原位更新激活态与标题），
+     杜绝「切一级菜单整页刷新」。capture 仍走整壳重建以保证对稿口径。 */
+  function syncShell(page) {
+    var M = META[page] || META.today;
+    SH.M = M; SH.page = page;
+    NAVS.forEach(function (n) {
+      var on = n[2] === page || (page === 'conv' && n[2] === 'chat');
+      var b = SH.side.querySelector('.d2d-nav[data-nav="' + n[2] + '"]');
+      if (!b) return;
+      b.classList.toggle('on', on);
+      var nm = 'nav-' + n[0] + (on ? '-on' : '-off');
+      var ic = b.querySelector('.di');
+      if (ic) ic.src = (window.__D2D_ASSETS && window.__D2D_ASSETS[nm]) || ('assets/d2d/' + nm + '.png');
+      var dt = b.querySelector('.dt');
+      if (dt) {
+        dt.style.fontWeight = on ? 900 : 500;
+        dt.classList.toggle('off', !on);
+        var ti = dt.querySelector('i');
+        if (ti) ti.style.color = mix2(P[on ? 'navon' : 'navoff'][0], P[on ? 'navon' : 'navoff'][1]);
+      }
+      var bar = b.querySelector('.d2d-navbar');
+      if (on && !bar) mk('div', 'd2d-navbar', 'top:11.5px', b);
+      if (!on && bar) bar.remove();
+    });
+    var dts = SH.top.querySelectorAll('.dt');
+    if (dts[0] && dts[0].querySelector('i')) dts[0].querySelector('i').textContent = M.t;
+    if (dts[1] && dts[1].querySelector('i')) dts[1].querySelector('i').textContent = M.c;
+  }
+  function buildBody(page, S, ask) {
     if (page === 'chat') {
       buildStage(S.body);
     } else if (page === 'conv') {
@@ -2717,6 +2739,21 @@
         capRefit(S, host);
       }
     }
+  }
+  function render(page, ask) {
+    var app = document.getElementById('d2dApp');
+    if (!app) return;
+    moClean();   /* 换页先断 IO / 清计时器，避免旧舞台的揭示回调落到新节点上 */
+    /* cap 类必须先挂：旧原型内滚区的放开规则依赖它，否则舞台高会按未放开的内容算 */
+    if (CAP) { app.classList.add('cap'); document.documentElement.classList.add('cap'); }
+    var reuse = !CAP && SH && SH.stage && SH.stage.isConnected;
+    var S;
+    if (reuse) {
+      S = SH; syncShell(page); restorePage();
+      S.body.innerHTML = ''; S.body.style.cssText = '';
+      S.bars = null; S.onH = null; S.act = null;
+    } else S = buildShell(page);
+    buildBody(page, S, ask);
     if (location.search.indexOf('static=1') >= 0) app.classList.add('static');
     if (CAP) {
       document.body.style.height = S.H + 'px';
