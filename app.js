@@ -605,7 +605,7 @@ const WZ_JOBIMG = { j1: [27.7, -11.6, 77.6, 156.8], j2: [29.9, -10.2, 73.4, 160]
 /* 默认态圆徽内图：left/top/width/height（相对 46 圆徽，Figma 44:5458 / 47:5919 / 47:5938 量取） */
 const WZ_JOBCIR = { j1: [-1.2, 4.2, 50.8, 102.6], j2: [-2.1, 2.6, 50.2, 109.4], j3: [1.6, 4.4, 42.5, 103.7] };
 /* 推荐度从大到小取前三；进入第二步未选时默认选中第一名 */
-function wzJobs() { return JOBS.slice().sort((a, b) => score(b) - score(a)).slice(0, 3); }
+function wzJobs() { return JOBS.filter(j => WZ_JOBIMG[j.id]).sort((a, b) => score(b) - score(a)).slice(0, 3); }
 function wzTint(cls) { return '<span class="wz2-tint ' + cls + '"><i class="g"></i><i class="y"></i><i class="e"></i></span>'; }
 function openWizard() {
   wz = { step: 1, job: null };

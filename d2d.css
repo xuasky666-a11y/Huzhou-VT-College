@@ -360,6 +360,7 @@
 #d2dApp.cap{position:absolute;top:0;left:0;right:auto;bottom:auto;width:100%;height:auto;overflow:visible;scrollbar-width:none}
 #d2dApp.cap::-webkit-scrollbar{width:0;height:0}
 html.cap,html.cap body{height:auto!important;overflow:visible!important;scrollbar-width:none}
+html.cap #app,html.cap #login,html.cap #veil{display:none!important}
 html.cap::-webkit-scrollbar,html.cap body::-webkit-scrollbar{width:0;height:0}
 /* capture 下 body 交给文档流：高度由内容决定，不再内部滚动 */
 #d2dApp.cap .d2d-body{height:auto!important;overflow:visible}
@@ -543,3 +544,67 @@ body.d2d-on #login{z-index:260}
 .d2d-legacy .map-layers button{height:24px;padding:0 8px;border-radius:6px;border:none;background:#F5F3EA;color:#5F6F66;font-size:10.5px}
 .d2d-legacy .map-layers button.on{background:rgba(0,154,68,.14);color:#166349}
 .d2d-legacy .map-layers .rst{background:#FFF6E0;color:#8C6200}
+
+/* ============================================================
+   v25 · 岗位地图 1:1（Figma 58:9460）
+   ============================================================ */
+.cm-row{position:relative;display:flex;gap:16px;width:1616px;height:100%}
+.cm-card{position:relative!important;left:auto!important;top:auto!important;background:#FFFDF7;box-shadow:inset 0 0 0 1px #E6D8B8;border-radius:24px;padding:22px 24px;display:flex;flex-direction:column;gap:20px;min-height:0}
+.cm-left{flex:1;min-width:0}
+.cm-right{flex:0 0 360px;width:360px}
+.cm-head{position:relative;display:flex;align-items:center;gap:8px;height:24px;flex:none}
+.cm-head .di{position:static;flex:none}
+.cm-stats{display:flex;gap:16px;flex:none}
+.cm-stat{flex:1;position:relative;height:84px;background:#FFF9EB;border-radius:16px;box-shadow:inset 0 0 0 1px #F7F0DF}
+.cm-map{position:relative!important;left:auto!important;top:auto!important;width:auto!important;border-radius:20px;box-shadow:inset 0 0 0 1px #E3DDCB;overflow:hidden;flex:1;min-height:0;cursor:grab;touch-action:none}
+.cm-map.hide-jobs .cm-badge,.cm-map.hide-jobs .cm-halo{visibility:hidden}
+.cm-map.hide-ind .cm-pill{visibility:hidden}
+.cm-map.hide-route .cm-route{visibility:hidden}
+.cm-map.hide-label .cm-ntext{visibility:hidden}
+.cm-map::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(247,245,236,.2) 0%,rgba(247,245,236,0) 20%,rgba(247,245,236,0) 80%,rgba(247,245,236,.2) 100%);pointer-events:none}
+.cm-pan{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;will-change:transform}
+.cm-art{position:absolute;left:0;top:0;width:100%!important;height:100%!important;object-fit:fill}
+.cm-route{pointer-events:none}
+.cm-lake{text-shadow:0 4px 36px rgba(0,0,0,.24)}
+.cm-node{position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
+.cm-node.row{flex-direction:row;align-items:center;gap:6px}
+.cm-halo{position:absolute;border-radius:50%;border:1.5px solid rgba(255,255,255,.28)}
+.cm-badge{position:relative;display:block;border-radius:50%;background:#009A44;border-style:solid;border-color:#FFFDF6;box-shadow:0 8px 36px rgba(13,128,128,.6)}
+.cm-badge.gold{background:#C19A3D}
+.cm-node.on .cm-badge{box-shadow:0 0 0 3px rgba(255,179,0,.55),0 8px 36px rgba(13,128,128,.6)}
+.cm-num{font-family:"D-DIN Exp","Alibaba PuHuiTi 3.0",sans-serif}
+.cm-ntext{position:relative;display:flex;flex-direction:column;align-items:center;width:160px;height:43.2px}
+.cm-name{text-shadow:0 4px 16px rgba(0,0,0,.16)}
+.cm-pill{position:relative!important;width:auto!important;display:flex;align-items:center;padding:7px 12px;border-radius:50px;background:rgba(255,253,246,.3);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.3),0 0 0 .5px rgba(255,255,255,.3);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.cm-pill .dt{position:static}
+.cm-pill.white{padding:5px 14px 5px 13px;background:rgba(255,253,246,.92);box-shadow:inset 0 0 0 .8px #C9C0A6,0 0 0 .8px #C9C0A6;-webkit-backdrop-filter:none;backdrop-filter:none}
+.cm-glass{position:absolute;background:rgba(255,251,242,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 8px 24px -12px rgba(12,31,26,.1);border-radius:12px;padding:12px 16px;height:auto!important}
+.cm-commute{width:176px}
+.cm-layers{width:auto!important;display:flex;align-items:center;gap:8px;border-radius:32px}
+.cm-layers .dt{position:static}
+.cm-lbtn{position:relative!important;width:auto!important;display:flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;background:rgba(12,31,26,.25);cursor:pointer}
+.cm-lbtn.on{background:#009A44}
+.cm-lbtn.rst{background:#FFFFFF}
+.cm-lbtn .dt{position:static}
+.cm-lbtn .di{position:static;flex:none}
+.cm-compass{position:absolute;width:52px;height:52px;border-radius:46px;background:linear-gradient(180deg,#FFFDF6,rgba(255,253,246,.7));box-shadow:inset 0 0 0 1px #009A44,0 0 0 1px #FFFFFF}
+.cm-legend{width:160px}
+.cm-lgi{position:absolute;width:12px;height:12px;border-radius:30px}
+.cm-lg1{background:radial-gradient(circle at 50% 50%,#009A44 0 3.5px,transparent 3.5px)}
+.cm-lg2{background:radial-gradient(circle at 50% 50%,#C19A3D 0 3.5px,transparent 3.5px);box-shadow:inset 0 0 0 1px #C19A3D}
+.cm-lg3{background:radial-gradient(circle at 50% 50%,#FFFDF6 0 3.5px,transparent 3.5px);box-shadow:inset 0 0 0 1.5px #9DC0A4}
+.cm-lg4{height:0;border-radius:0;border-top:2px dashed #C9C0A6;margin-top:5px}
+.cm-list{position:relative;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:12px;flex:none}
+.cm-list::-webkit-scrollbar{width:0;height:0}
+.cm-job{position:relative!important;left:auto!important;top:auto!important;height:auto!important;width:312px;flex:none;padding:16px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.9) 0%,rgba(255,255,255,.94) 30%),#FFB300;box-shadow:inset 0 0 0 1px #F7EDD5;display:flex;flex-direction:column;gap:14px;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+.cm-job:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px #F7EDD5,0 12px 28px -14px rgba(12,31,26,.3)}
+.cm-jtop{position:relative;display:flex;align-items:flex-start;gap:10px;min-height:21.6px}
+.cm-jbar{width:4px;height:12px;border-radius:20px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.1)),#FFB300;flex:none;margin-top:5px}
+.cm-jmeta{display:flex;flex-direction:column;gap:10px}
+.cm-jrow{position:relative;display:flex;align-items:flex-start;gap:6px;min-height:16.8px}
+.cm-jrow .di{position:static;flex:none}
+.cm-jfoot{position:relative;display:flex;align-items:center;justify-content:space-between;height:27px}
+.cm-jsal{position:relative;width:172px;height:21.6px}
+.cm-set{left:auto!important;right:0;top:0!important;display:flex;align-items:center;gap:2px;padding:5px 8px;border-radius:8px;background:#FFFFFF;box-shadow:inset 0 0 0 .5px #E5DFCF,0 0 0 .5px #E5DFCF;cursor:pointer}
+.cm-set .di{position:static;flex:none}
+.cm-set .dt{position:static}

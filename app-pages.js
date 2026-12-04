@@ -4,7 +4,7 @@ const STU_COLORS = ['#c6dbe2', '#cfe0c6', '#efe0c2', '#e6cfc6', '#bcd6cf', '#d8c
 const riskChip = r => r === '高' ? 'chip-clay' : r === '中' ? 'chip-gold' : 'chip-g';
 
 /* ---------- 岗位地图 ---------- */
-function allJobs() { return JOBS.concat(JOB_LIB_EXTRA); }
+function allJobs() { return JOBS.concat(JOB_LIB_EXTRA, typeof JOB_LIB_V25 !== 'undefined' ? JOB_LIB_V25 : []); }
 function filteredJobs() {
   return allJobs().filter(j => (S.filter === 'all' || j.tag === S.filter) && (!S.city || j.city === S.city));
 }

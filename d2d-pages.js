@@ -84,10 +84,12 @@
   function box(cls, x, y, w, h, par, extra) {
     return mk('div', cls, 'position:absolute;left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;' + (extra || ''), par);
   }
+  var ASSET_EXT = { 'career-map': '.webp' };
+  function st() { return S; }
   function img(name, x, y, w, h, par, cls, extra) {
     var i = mk('img', 'di' + (cls ? ' ' + cls : ''),
       'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;' + (h == null ? 'height:auto;' : 'height:' + h + 'px;') + (extra || ''), par);
-    i.src = (window.__D2D_ASSETS && window.__D2D_ASSETS[name]) || (A + name + '.png');
+    i.src = (window.__D2D_ASSETS && window.__D2D_ASSETS[name]) || (A + name + (ASSET_EXT[name] || '.png'));
     i.alt = ''; i.draggable = false;
     return i;
   }
@@ -188,7 +190,7 @@
   var META = {
     today: { t: '学习首页', c: '学习工作台', H: 1269 },
     path: { t: '三年路径', c: '课程地图与目标岗位', H: 980 },
-    career: { t: '岗位地图', c: '环太湖机会与匹配度', H: 980 },
+    career: { t: '岗位地图', c: '环太湖机会与匹配度', H: 968 },
     res: { t: '资源中心', c: '超星资源与学习工具', H: 980 },
     archive: { t: '成长档案', c: '六维档案袋与毕业核对', H: 980 },
     chat: { t: '小鹭学伴', c: '问答与记忆', H: 980 },
@@ -268,7 +270,7 @@
     });
   }
   /* 级联叶卡选择器：旧原型列表卡 + 舞台内的 tile / row / 课程卡 / 技能卡 / 胶囊 / 档案气泡 */
-  var CAS = '.jobcard,.res-card,.trail2-card,.d2d-tile,.d2d-prow,.d2d-cc,.d2d-frow,.d2d-wkcard,.d2d-sk,.d2d-cap,.d2d-abub,.d2d-cv-hist,.d2d-cv-q,.d2d-cv-cover,.d2d-cv-kp';
+  var CAS = '.jobcard,.res-card,.trail2-card,.d2d-tile,.d2d-prow,.d2d-cc,.d2d-frow,.d2d-wkcard,.d2d-sk,.d2d-cap,.d2d-abub,.d2d-cv-hist,.d2d-cv-q,.d2d-cv-cover,.d2d-cv-kp,.cm-job';
   function outermost(list) {
     return list.filter(function (e) { return !list.some(function (o) { return o !== e && o.contains(e); }); });
   }
@@ -304,6 +306,7 @@
     else if (page === 'chat') units = [].slice.call(b.querySelectorAll('.d2d-stg > *')).filter(function (e) { return !e.classList.contains('d2d-stg-bg'); });
     else if (page === 'conv') units = [].slice.call(b.querySelectorAll('.d2d-cv-menu,.d2d-cv-col>*,.d2d-cv-in'))
       .filter(function (e) { return !/d2dCvSrc|d2dCvCard|d2dCvFq|d2dCvAns/.test(e.id) && !e.classList.contains('d2d-cv-bub'); });
+    else if (page === 'career') units = [].slice.call(b.querySelectorAll('.cm-head,.cm-stat,.cm-glass,.cm-job')).slice(0, 12);
     else if (page === 'archive') units = [].slice.call(b.children);
     else {
       var lg = b.querySelector('.d2d-legacy #page');
@@ -1700,6 +1703,200 @@
     return k;
   }
 
+  /* ============================================================
+     v25 · 岗位地图 1:1（Figma 58:9460）
+     左卡：标题 + 四统计 + 地图（填充剩余高，拖拽平移 / 滚轮缩放）；
+     右卡 360：岗位列表独立滚（自绘条 x348/y62）。地图区外滚轮只滚列表。
+     ============================================================ */
+  function cmScoreColor(v) { return v >= 100 ? '#EB3C21' : v >= 70 ? '#F57F18' : '#166349'; }
+  function cmJobs() {
+    var list = filteredJobs();
+    var head = ['j1', 'j2', 'x2', 'j3', 'j5'];
+    return list.slice().sort(function (a, b) {
+      var ia = head.indexOf(a.id), ib = head.indexOf(b.id);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+    });
+  }
+  function cmCard(j) {
+    var c = box('cm-job', 0, 0, 312, 0, null);
+    var top = mk('div', 'cm-jtop', '', c);
+    mk('i', 'cm-jbar', '', top);
+    T(j.name, { x: 14, y: 0, s: 18, lh: 21.6, w: 700, c: 'dk', wd: 284, k: 'wrap' }, top);
+    var meta = mk('div', 'cm-jmeta', '', c);
+    [['cm-ic-company', '企业：' + j.company], ['cm-ic-pin', '地点：' + j.area],
+     ['cm-ic-people', '规模：' + j.size]].forEach(function (r) {
+      var row = mk('div', 'cm-jrow', '', meta);
+      img(r[0], 0, 1, 14, 14, row);
+      T(r[1], { x: 20, y: 0, s: 14, lh: 16.8, w: 400, col: '#667263', wd: 272, k: 'wrap' }, row);
+    });
+    var hr = mk('div', 'cm-jrow', '', meta);
+    img('cm-ic-heat', 0, 1, 14, 14, hr);
+    T('推荐度：', { x: 20, y: 0, s: 14, lh: 16.8, w: 400, col: '#667263' }, hr);
+    var sc = score(j);
+    T(String(sc), { x: 76, y: 0, s: 14, lh: 16.8, w: 700, f: 's', col: cmScoreColor(sc) }, hr);
+    var foot = mk('div', 'cm-jfoot', '', c);
+    var sal = mk('div', 'cm-jsal', '', foot);
+    T('薪酬区间', { x: 0, y: 3, s: 12, lh: 14.4, w: 400, col: '#B19C84' }, sal);
+    T(j.salary, { x: 52, y: 0, s: 18, lh: 21.6, w: 700, col: '#007B36', wd: 120 }, sal);
+    var btn = box('cm-set', 0, 0, 86, 27, foot);
+    btn.setAttribute('data-act', 'cmsetjob'); btn.setAttribute('data-id', j.id);
+    img('cm-ic-target', 8, 6, 15, 15, btn);
+    T('设为目标', { x: 25, y: 5, s: 13, lh: 15.6, w: 500, col: '#1C1B26' }, btn);
+    c.setAttribute('data-act', 'cmjob'); c.setAttribute('data-id', j.id);
+    return c;
+  }
+  function buildCareer(S) {
+    st().mapLayers = st().mapLayers || { jobs: true, ind: true, route: true, label: true };
+    var availH = CAP ? 844 : S.scr.clientHeight - 100;
+    S.body.style.margin = '76px 24px 24px';
+    S.body.style.height = availH + 'px';
+    var row = mk('div', 'cm-row', '', S.body);
+    /* ---- 左卡 ---- */
+    var L = box('cm-card cm-left', 0, 0, 1240, availH, row);
+    var lh = mk('div', 'cm-head', '', L);
+    img('section-icon', 0, 2, 20, 20, lh);
+    T('环太湖岗位地图', { x: 28, y: 0, s: 20, lh: 24, w: 900, f: 's', c: 'dk' }, lh);
+    var stats = mk('div', 'cm-stats', '', L);
+    var proN = allJobs().filter(function (x) { return x.tag === '专业相关'; }).length;
+    [[String(allJobs().length), '在库岗位'], [String(CITIES.length), '覆盖城市'],
+     [String(proN), '专业相关'], [st().city ? (CITIES.find(function (c) { return c.id === st().city; }) || {}).name || '全部' : '全部', '当前范围']].forEach(function (s2) {
+      var cd = mk('div', 'cm-stat', '', stats);
+      T(s2[0], { x: 0, y: 16, s: 24, lh: 28.8, w: 700, f: 's', col: '#0C1F1A', wd: 252, al: 'center' }, cd);
+      T(s2[1], { x: 0, y: 48.8, s: 16, lh: 19.2, w: 400, col: '#596E5C', wd: 252, al: 'center' }, cd);
+    });
+    var mapH = availH - 188;
+    var map = box('cm-map', 0, 0, 1192, mapH, L);
+    map.id = 'cmMap';
+    var pan = mk('div', 'cm-pan', '', map);
+    pan.id = 'cmPan';
+    img('career-map', 0, 0, 1192, mapH, pan, 'cm-art');
+    CAREER_ROUTES.forEach(function (r) { img(r[0], r[1], r[2], r[3], r[4], pan, 'cm-route'); });
+    T('太 湖', { x: 558.6, y: 308.56, s: 36, lh: 43.2, w: 900, f: 's', col: '#FFFFFF', wd: 81, al: 'center', k: 'cm-lake' }, pan);
+    CAREER_NODES.forEach(function (n) {
+      var g = mk('div', 'cm-node' + (n.row ? ' row' : '') + (st().city === n.id ? ' on' : ''), 'left:' + n.x + 'px;top:' + n.y + 'px', pan);
+      g.setAttribute('data-act', 'cmcity'); g.setAttribute('data-id', n.id);
+      var halo = n.halo ? mk('i', 'cm-halo', 'width:' + n.halo + 'px;height:' + n.halo + 'px;left:' + ((n.d - n.halo) / 2) + 'px;top:' + ((n.d - n.halo) / 2) + 'px', g) : null;
+      var bd = mk('i', 'cm-badge' + (n.gold ? ' gold' : ''), 'width:' + n.d + 'px;height:' + n.d + 'px;border-width:' + n.sw + 'px', g);
+      T(String(n.n), { x: 0, y: (n.d - n.fs * 1.3) / 2, s: n.fs, lh: n.fs * 1.3, w: 700, col: '#FFFDF6', wd: n.d, al: 'center', k: 'cm-num' }, bd);
+      var tb = mk('div', 'cm-ntext', '', g);
+      T(n.name, { x: 0, y: 0, s: 20, lh: 24, w: 900, f: 's', col: '#FFFFFF', wd: 160, al: 'center', k: 'cm-name' }, tb);
+      T(n.ring, { x: 0, y: 24, s: n.ringGray ? 15 : 16, lh: 19.2, w: 400, col: n.ringGray ? '#5F6F66' : '#FFFFFF', wd: 160, al: 'center', k: 'cm-ring' }, tb);
+      if (n.pill) {
+        var pl = box('cm-pill' + (n.white ? ' white' : ''), 0, 0, 0, n.white ? 27 : 30, g);
+        T(n.pill, { flow: 1, s: n.white ? 14.3 : 14, lh: n.white ? 17.2 : 16.8, w: n.white ? 400 : 500, col: n.white ? '#009A44' : '#FFFFFF' }, pl);
+      }
+    });
+    /* 浮层（不随平移缩放） */
+    var com = box('cm-glass cm-commute', 20, 20, 176, 0, map);
+    T('本校出发 · 通勤示意', { x: 16, y: 12, s: 12, lh: 14.4, w: 500, col: '#3D4A44' }, com);
+    [['长兴', '约 40 分钟'], ['德清', '约 30 分钟'], ['苏州', '约 1 小时 · 高铁']].forEach(function (r, i) {
+      T(r[0], { x: 16, y: 34.4 + i * 22, s: 10, lh: 12, w: 400, col: '#5F6F66' }, com);
+      T(r[1], { x: 96, y: 34.4 + i * 22, s: 10, lh: 12, w: 400, col: '#5F6F66', wd: 64, al: 'right' }, com);
+    });
+    var lay = box('cm-glass cm-layers', 849, 20, 0, 0, map);
+    T('图层', { flow: 1, s: 10, lh: 12, w: 400, col: '#5F6F66' }, lay);
+    [['jobs', '岗位点'], ['ind', '产业带'], ['route', '通勤线'], ['label', '地名']].forEach(function (k) {
+      var b = box('cm-lbtn' + (st().mapLayers[k[0]] ? ' on' : ''), 0, 0, 0, 20, lay);
+      b.setAttribute('data-act', 'cmlayer'); b.setAttribute('data-k', k[0]);
+      T(k[1], { flow: 1, s: 10, lh: 12, w: 400, col: '#F5F1E2' }, b);
+    });
+    var rst = box('cm-lbtn rst', 0, 0, 0, 20, lay);
+    rst.setAttribute('data-act', 'cmreset');
+    img('cm-ic-reset', 0, 4, 11, 11, rst);
+    T('重置', { flow: 1, s: 10, lh: 12, w: 400, col: '#A8842E' }, rst);
+    var cps = box('cm-compass', 20, 290.5, 52, 52, map);
+    img('cm-compass', 18.85, 8.5, 14.3, 34.96, cps);
+    T('N', { x: 0, y: 56, s: 14.3, lh: 17.2, w: 400, col: '#FFFFFF', wd: 52, al: 'center' }, cps);
+    var leg = box('cm-glass cm-legend', 1012, 526, 160, 0, map);
+    T('图例', { x: 16, y: 12, s: 12, lh: 14.4, w: 500, col: '#3D4A44' }, leg);
+    [['cm-lg1', '在库岗位 · 点越大越多'], ['cm-lg2', '本校所在 · 湖州'], ['cm-lg3', '待入库城市'], ['cm-lg4', '本校辐射 · 点击城市筛选']].forEach(function (r, i) {
+      mk('i', 'cm-lgi ' + r[0], 'left:16px;top:' + (34.4 + i * 20) + 'px', leg);
+      T(r[1], { x: 34, y: 32.4 + i * 20, s: 10, lh: 12, w: 400, col: '#5F6F66', wd: 110, k: 'wrap' }, leg);
+    });
+    /* ---- 右卡 ---- */
+    var R = box('cm-card cm-right', 0, 0, 360, availH, row);
+    var rh = mk('div', 'cm-head', '', R);
+    img('section-icon', 0, 2, 20, 20, rh);
+    T('岗位列表', { x: 28, y: 0, s: 20, lh: 24, w: 900, f: 's', c: 'dk' }, rh);
+    var listH = availH - 88;
+    var list = mk('div', 'cm-list', '', R);
+    list.id = 'cmList';
+    list.style.height = listH + 'px';
+    cmJobs().forEach(function (j) { list.appendChild(cmCard(j)); });
+    S.bars = [sbar(list, R, 348, 62, listH)];
+    /* 地图拖拽平移 + 滚轮缩放（区内），区外滚轮只滚列表 */
+    var vt = { x: 0, y: 0, k: 1 };
+    function base() { return 1; }
+    function apply() {
+      var s2 = base() * vt.k;
+      vt.x = Math.max(Math.min(0, 1192 - 1192 * s2), Math.min(0, vt.x));
+      vt.y = Math.max(Math.min(0, mapH - mapH * s2), Math.min(0, vt.y));
+      pan.style.transform = 'translate(' + vt.x + 'px,' + vt.y + 'px) scale(' + s2 + ')';
+    }
+    var drag = null;
+    map.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('[data-act]')) return;
+      drag = { x: e.clientX, y: e.clientY, vx: vt.x, vy: vt.y, moved: false, id: e.pointerId };
+    });
+    map.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.moved && Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; try { map.setPointerCapture(drag.id); } catch (err) {} }
+      if (drag.moved) { vt.x = drag.vx + dx; vt.y = drag.vy + dy; apply(); }
+    });
+    map.addEventListener('pointerup', function () {
+      if (drag && drag.moved) { map.__suppress = true; setTimeout(function () { map.__suppress = false; }, 0); }
+      drag = null;
+    });
+    map.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      var r = map.getBoundingClientRect(), s0 = base() * vt.k;
+      var k1 = Math.max(1, Math.min(4, vt.k * Math.exp(-e.deltaY * 0.0016)));
+      var s1 = base() * k1, px = e.clientX - r.left, py = e.clientY - r.top;
+      vt.x = px - (px - vt.x) * (s1 / s0); vt.y = py - (py - vt.y) * (s1 / s0); vt.k = k1;
+      apply();
+    }, { passive: false });
+    apply();
+    S.onH = function (H) {
+      var ah = S.scr.clientHeight - 100;
+      S.body.style.height = ah + 'px';
+      L.style.height = ah + 'px'; R.style.height = ah + 'px';
+      var mh = ah - 188;
+      map.style.height = mh + 'px';
+      mapH = mh;
+      list.style.height = (ah - 88) + 'px';
+      S.bars[0].setH(ah - 88);
+      apply();
+    };
+    S.act = function (a, t) {
+      if (a === 'cmcity') {
+        if (map.__suppress) return true;
+        var id = t.getAttribute('data-id');
+        st().city = st().city === id ? null : id; save();
+        render('career');
+        return true;
+      }
+      if (a === 'cmlayer') {
+        var k = t.getAttribute('data-k');
+        st().mapLayers[k] = !st().mapLayers[k]; save();
+        t.classList.toggle('on', st().mapLayers[k]);
+        map.classList.toggle('hide-' + k, !st().mapLayers[k]);
+        return true;
+      }
+      if (a === 'cmreset') {
+        st().mapLayers = { jobs: true, ind: true, route: true, label: true }; st().city = null; save();
+        vt.x = 0; vt.y = 0; vt.k = 1; apply();
+        render('career');
+        return true;
+      }
+      if (a === 'cmsetjob') { setJob(t.getAttribute('data-id')); return true; }
+      if (a === 'cmjob') { jobDrawer(t.getAttribute('data-id')); return true; }
+      return false;
+    };
+    ['jobs', 'ind', 'route', 'label'].forEach(function (k) { map.classList.toggle('hide-' + k, !st().mapLayers[k]); });
+    if (CAP) setH(968);
+  }
+
   function buildArchive(S) {
     var LH = S.H - 115;
     S.scr.classList.add('nofx');
@@ -2064,6 +2261,8 @@
       buildStage(S.body);
     } else if (page === 'conv') {
       buildConv(S, ask);
+    } else if (page === 'career') {
+      buildCareer(S);
     } else if (page === 'archive') {
       buildArchive(S);
     } else if (page === 'today') {
