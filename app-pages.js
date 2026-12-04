@@ -732,6 +732,8 @@ function buildAreview() {
 
 /* ---------- 页面级事件 ---------- */
 function rerenderToday() { const p = $('#page'); const sc = p.scrollTop; p.innerHTML = buildToday(); p.scrollTop = sc; }
+/* v35：旧版岗位地图（教师/教务视角）筛选/城市切换原地重绘，保留滚动与地图视图，不整页重建 */
+function rerenderCareer() { const p = $('#page'); const sc = p.scrollTop; p.innerHTML = buildCareer(); hydrateIcons(); p.scrollTop = sc; }
 window.pageClick = function (e) {
   const t = e.target; let el;
   const hit = sel => t.closest(sel);
@@ -804,9 +806,9 @@ window.pageClick = function (e) {
   if (el = hit('[data-demo-act]')) return demoAct(el.dataset.demoAct);
   if (el = hit('[data-res]')) { if (el.classList.contains('res-card') && t.closest('button')) return; return resDrawer(el.dataset.res); }
   if (el = hit('[data-jobdetail]')) { if (!t.closest('button')) return jobDrawer(el.dataset.jobdetail); }
-  if (el = hit('[data-filter]')) { S.filter = el.dataset.filter; save(); return go('career'); }
-  if (el = hit('[data-city]')) { const cv = document.getElementById('mapCanvas'); if (cv && cv.__suppress) return; S.city = S.city === el.dataset.city ? null : el.dataset.city; save(); return go('career'); }
-  if (hit('[data-cityclear]')) { S.city = null; save(); return go('career'); }
+  if (el = hit('[data-filter]')) { S.filter = el.dataset.filter; save(); return rerenderCareer(); }
+  if (el = hit('[data-city]')) { const cv = document.getElementById('mapCanvas'); if (cv && cv.__suppress) return; S.city = S.city === el.dataset.city ? null : el.dataset.city; save(); return rerenderCareer(); }
+  if (hit('[data-cityclear]')) { S.city = null; save(); return rerenderCareer(); }
   if (el = hit('[data-student]')) return studentDrawer(el.dataset.student);
   if (el = hit('[data-fb]')) return feedbackDrawer(el.dataset.fb);
   if (el = hit('[data-fbsend]')) {
