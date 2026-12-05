@@ -5902,6 +5902,9 @@ window.__D2D_ASSETS={"almanac-paint":"data:image/png;base64,iVBORw0KGgoAAAANSUhE
     }
   }
   function buildBody(page, S, ask) {
+    /* v41：nofx（档案页不滚动）须按页收回 —— v36 壳复用保留同一 .d2d-body，
+       离开档案后 overflow:hidden 残留会废掉其它页滚轮（自绘条拖拽仍可用 = 用户报的症状） */
+    S.scr.classList.toggle('nofx', page === 'archive');
     if (page === 'chat') {
       buildStage(S.body);
     } else if (page === 'conv') {
