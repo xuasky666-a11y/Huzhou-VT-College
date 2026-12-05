@@ -315,7 +315,8 @@
 /* 列容器：右列恒内部滚动；中列够高时不裁切（保 orbit 上溢由内卡收边） */
 .d2d-acol2{position:absolute;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
 .d2d-acol2::-webkit-scrollbar{width:0;height:0}
-.d2d-asub{position:absolute;overflow:visible}
+.d2d-asub{position:absolute;overflow-x:hidden;overflow-y:hidden;scrollbar-width:none}
+.d2d-asub::-webkit-scrollbar{width:0;height:0}
 .dt.pre{white-space:pre-line}
 
 /* ---------- 交互反馈 ---------- */

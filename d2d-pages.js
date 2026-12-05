@@ -1122,7 +1122,7 @@
   }
   function buildStage(body) {
     var stg = mk('div', 'd2d-stg', '', body);
-    img('stage-bg', 0, -17, 1616, 900, stg, 'd2d-stg-bg');
+    var bg = img('stage-bg', 0, -17, 1616, 900, stg, 'd2d-stg-bg');
     var hero = img('hero-image', 558, 255, 500, 252.2, stg, 'd2d-stg-hero');
     hero.setAttribute('data-act', 'hero');   /* v14：点 IP = 打招呼点头（纯视觉） */
     hero.id = 'd2dHero';
@@ -1146,10 +1146,12 @@
     T('小鹭', { x: 947, y: 60.1, s: 42, lh: 58.8, w: 900, f: 's', c: 'xiaolu', wd: 85, ls: 1 }, stg);
     T('说事实 · 说卡点 · 说一步就能做的事', { x: 664.5, y: 130.8, s: 16, lh: 22.4, w: 400, c: null, col: '#5F6F66', wd: 287, ls: 2, al: 'center' }, stg);
     /* 左右胶囊 */
+    var capEls = [];
     CAPS_L.concat(CAPS_R).forEach(function (c) {
       /* 稿面 hug = pad12×2 + icon16 + gap6 + 文本宽；宽 0 的条目按实测文本补同一常量 */
       var cw = c[2] || Math.ceil(cvM(c[3], 14, 500, false, null).w) + 46;
       var cap = box('d2d-cap', c[0], c[1], cw, 41, stg);
+      cap._y = c[1]; capEls.push(cap);
       cap.setAttribute('data-act', 'cap'); cap.setAttribute('data-q', c[3]);
       img('stage-msg16', 0, 0, 16, 16, cap);
       T(c[3], { flow: 1, s: 14, lh: 16.8, w: 500, c: 'lab' }, cap);
@@ -1174,14 +1176,30 @@
     send.setAttribute('data-act', 'send');
     img('send16', 8, 8, 16, 16, send);
     /* 技能卡 ×3 */
+    var skEls = [];
     SKILLS.forEach(function (s, i) {
       var sk = box('d2d-sk bg-g99', s[0], 738, 314.7, 87, stg);
+      skEls.push(sk);
       sk.setAttribute('data-act', 'skill'); sk.setAttribute('data-name', s[1]);
       img('skill-icon-' + (i + 1), 16, 25.5, 36, 36, sk, 'ic');
       T(s[1], { x: 66, y: 16, s: 15, lh: 18, w: 500, c: 'dk', wd: 206.7, k: 'nm' }, sk);
       T(s[2], { x: 66, y: 39.4, s: 12, lh: 15.6, w: 400, c: 'sub', wd: 206.7, k: 'ds wrap' }, sk);
       img('arrow12-skill', 286.7, 37.5, 12, 12, sk, 'ar');
     });
+    /* v43：学伴舞台是「占满一屏」构图 —— 运行态高度跟随可视高（窄屏等比后 H 变大也铺满），
+       底部输入区/技能卡锚底、背景拉伸；capture 仍 865 稿面高保证逐像素对稿口径 */
+    function stageFit(h) {
+      stg.style.height = h + 'px';
+      bg.style.height = (CAP ? 900 : h + 17) + 'px';
+      inp.style.top = (h - 303) + 'px';
+      skEls.forEach(function (sk) { sk.style.top = (h - 127) + 'px'; });
+      /* 增高时 IP + 两侧胶囊在「welcome 与输入区之间」居中，避免单侧大空洞 */
+      var d = Math.round((h - 865) * 0.5);
+      hero.style.top = (255 + d) + 'px';
+      capEls.forEach(function (cp) { cp.style.top = (cp._y + d) + 'px'; });
+    }
+    stageFit(CAP ? 865 : Math.max(865, SH.scr.clientHeight - 100));
+    SH.onH = function (H) { if (!CAP) stageFit(Math.max(865, H - 124)); };
   }
 
   /* ============================================================
@@ -2386,7 +2404,10 @@
     /* ---- 内卡 38:6777（1380 宽 pad20 gap20） ---- */
     var R = box('bg-g97 sk-e5', 236, 0, 1380, LH, S.body, 'border-radius:24px;overflow:hidden');
     var C1 = mk('div', 'd2d-asub', 'left:20px;top:20px;width:920px;height:' + (LH - 40) + 'px', R);
-    var W1 = mk('div', '', 'position:relative;width:920px;height:825px', C1);
+    /* v43：中栏「人物形象 + 综合成长分」随可视高铺满 —— W1 取 max(825, 列高)，
+       成长分卡吃掉剩余高度、AI 分析条锚卡底；中栏不出现横纵双滚动条（x 恒 hidden、y 仅矮窗兜底且隐藏原生条） */
+    var W1H = Math.max(825, LH - 40);
+    var W1 = mk('div', '', 'position:relative;width:920px;height:' + W1H + 'px', C1);
 
     /* 学年下拉 34:3819 */
     var dd = box('d2d-add', 0, 0, 219, 38, W1);
@@ -2425,7 +2446,7 @@
     img('arch-next12', 52, 7.5, 12, 12, nx);
 
     /* 综合成长分卡 34:3900 */
-    var sc = box('bg-g99 sk-e5', 0, 431, 920, 394, W1, 'border-radius:20px;overflow:hidden');
+    var sc = box('bg-g99 sk-e5', 0, 431, 920, Math.max(394, W1H - 431), W1, 'border-radius:20px;overflow:hidden');
     img('arch-sec18', 20, 22.5, 18, 18, sc);
     T('综合成长分', { x: 46, y: 20, s: 18, lh: 23.4, w: 700, f: 's', c: 'dk' }, sc);
     T('64', { x: 40, y: 71, s: 40, lh: 48, w: 700, f: 's', col: '#0C1F1A' }, sc);
@@ -2450,6 +2471,7 @@
       T(l[3], { x: l[2], y: 238, s: 12, lh: 16.8, w: 400, col: '#5F6F66', wd: l[4], al: 'center' }, sc);
     });
     var ab = box('d2d-ai', 20, 275, 880, 99, sc, 'border-radius:16px;--fa:177.8003deg;--sa:173.5812deg');
+    ab.style.top = 'auto'; ab.style.bottom = '20px';   /* v43：AI 分析条锚卡底，卡增高时构图不散 */
     var acp = box('bg-status', 13, 13, 88, 25, ab, 'border-radius:15px');
     img('arch-rec12', 10, 6.5, 12, 12, acp);
     T('小鹭 AI 分析', { x: 23, y: 6, s: 10, lh: 13, w: 700, col: '#FAF5E7', wd: 55, al: 'center' }, acp);
@@ -2526,7 +2548,12 @@
       LC.style.height = lh + 'px'; R.style.height = lh + 'px';
       bot.style.top = Math.max(582, lh - 62) + 'px';
       C1.style.height = (lh - 40) + 'px'; C2.style.height = (lh - 40) + 'px';
-      C1.style.overflowY = (lh - 40 < 825) ? 'auto' : 'visible';
+      var w1h = Math.max(825, lh - 40);
+      W1.style.height = w1h + 'px';
+      sc.style.height = Math.max(394, w1h - 431) + 'px';
+      /* CAP 须双轴 visible：hidden+visible 会被 CSS 计算成 auto，裁掉 orbit 上溢的稿面像素 */
+      C1.style.overflowX = CAP ? 'visible' : 'hidden';
+      C1.style.overflowY = CAP ? 'visible' : ((lh - 40 < 825) ? 'auto' : 'hidden');
       if (S.bars[0]) S.bars[0].setH(lh - 40);
     };
     S.onH(S.H);
