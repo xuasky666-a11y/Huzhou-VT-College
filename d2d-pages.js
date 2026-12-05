@@ -182,8 +182,9 @@
      壳：侧栏 19:2833 / 22:3705 + 顶栏 19:2893 / 22:5074
      ============================================================ */
   var NAVS = [
-    ['home', '学习首页', 'today'], ['path', '三年路径', 'path'], ['map', '岗位地图', 'career'],
-    ['res', '资源中心', 'res'], ['archive', '成长档案', 'archive'], ['chat', '小鹭学伴', 'chat']
+    ['home', '学习首页', 'today'], ['path', '学业探索', 'path'], ['map', '岗位探索', 'career'],
+    ['res', '资源中心', 'res'], ['archive', '成长档案', 'archive'], ['chat', '小鹭学伴', 'chat'],
+    ['kb', 'AI知识库', 'kb']   /* v41：78:4941 新菜单文案 + 第 7 项 AI知识库 */
   ];
   /* v40：教师/教务共用同一壳规范 —— 导航集合按角色分离，图标为设计稿线性组件补切（nav-msg/people/org/time/search） */
   var ROLE_NAVS = {
@@ -196,11 +197,13 @@
   /* 页面元信息：顶栏大标题 / 副标 / 设计稿高（capture 截图用设计高，运行时用视口高） */
   var META = {
     today: { t: '学习首页', c: '学习工作台', H: 1269 },
-    path: { t: '三年路径', c: '课程地图与目标岗位', H: 1465 },
-    career: { t: '岗位地图', c: '环太湖机会与匹配度', H: 968 },
+    path: { t: '学业探索', c: '课程地图与目标岗位', H: 1465 },
+    career: { t: '岗位探索', c: '环太湖机会与匹配度', H: 968 },
     res: { t: '资源中心', c: '超星资源与学习工具', H: 980 },
     archive: { t: '成长档案', c: '六维档案袋与毕业核对', H: 980 },
     chat: { t: '小鹭学伴', c: '问答与记忆', H: 980 },
+    /* v41：AI知识库 78:4941 —— 内容区设计稿留空，仅壳 + 空奶油卡 */
+    kb: { t: 'AI知识库', c: '学生端 · AI 知识库', H: 980 },
     /* 问题已发送对话态 55:5697：整页 1920×1653（容器 1538 + 顶 75 + 底 16 + scroll 24） */
     conv: { t: '小鹭学伴', c: '问答与记忆', H: 1653 },
     /* v40：学校端五页走同一壳（旧内容物理搬迁），capture 高由 legacy 自然高反推 */
@@ -2728,6 +2731,12 @@
       buildCareer(S);
     } else if (page === 'archive') {
       buildArchive(S);
+    } else if (page === 'kb') {
+      /* v41：AI知识库二级页框架 —— 壳 + 空奶油内容卡（78:4946 设计稿内容区留空，待产品经理补内容） */
+      S.body.style.margin = '76px 24px 24px';
+      var kbh = CAP ? 865 : S.scr.clientHeight - 100;
+      S.body.style.height = kbh + 'px';
+      box('bg-g97', 0, 0, 1616, kbh, S.body, 'border-radius:24px;overflow:hidden');
     } else if (page === 'today') {
       var L = mk('div', '', 'position:absolute;left:0;top:0;width:1180px', S.body);
       var R = mk('div', '', 'position:absolute;left:1196px;top:0;width:420px', S.body);

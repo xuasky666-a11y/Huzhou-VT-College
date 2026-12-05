@@ -742,6 +742,8 @@ function buildAreview() {
 }
 
 /* ---------- 页面级事件 ---------- */
+/* v41：AI知识库二级页 —— 内容区设计稿留空（78:4946），旧层占位返回空串，实际框架由 D2D buildBody(kb) 渲染 */
+function buildKb() { return ''; }
 function rerenderToday() { const p = $('#page'); const sc = p.scrollTop; p.innerHTML = buildToday(); p.scrollTop = sc; }
 /* v35：旧版岗位地图（教师/教务视角）筛选/城市切换原地重绘，保留滚动与地图视图，不整页重建 */
 function rerenderCareer() { const p = $('#page'); const sc = p.scrollTop; p.innerHTML = buildCareer(); hydrateIcons(); p.scrollTop = sc; }

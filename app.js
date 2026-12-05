@@ -72,11 +72,12 @@ const ROLES = {
 const NAVS = {
   student: [
     { id: 'today', icon: 'home', t: '学习首页', d: '方案 · 课程 · 资源 · 学伴' },
-    { id: 'path', icon: 'route', t: '三年路径', d: '课程地图 · 目标岗位' },
-    { id: 'career', icon: 'pin', t: '岗位地图', d: '环太湖机会 · 匹配度' },
+    { id: 'path', icon: 'route', t: '学业探索', d: '课程地图 · 目标岗位' },
+    { id: 'career', icon: 'pin', t: '岗位探索', d: '环太湖机会 · 匹配度' },
     { id: 'res', icon: 'library', t: '资源中心', d: '超星图书 · 课程 · AI工具' },
     { id: 'archive', icon: 'idcard', t: '成长档案', d: '六维画像 · 毕业核对' },
-    { id: 'chat', icon: 'chat', t: '小鹭学伴', d: '问答 · 记忆 · 边界' }
+    { id: 'chat', icon: 'chat', t: '小鹭学伴', d: '问答 · 记忆 · 边界' },
+    { id: 'kb', icon: 'library', t: 'AI知识库', d: '知识沉淀 · 智能检索' }
   ],
   mentor: [
     { id: 'mwork', icon: 'clipboard', t: '指导工作台', d: 'KPI · 待办指导' },
@@ -89,14 +90,14 @@ const NAVS = {
   ]
 };
 const PAGES = {
-  today: { t: '学习首页', c: '学习工作台' }, path: { t: '三年路径', c: '学生端 · 课程地图与目标岗位' },
-  career: { t: '岗位地图', c: '学生端 · 环太湖机会' }, res: { t: '资源中心', c: '学生端 · 超星资源与学习工具' },
+  today: { t: '学习首页', c: '学习工作台' }, path: { t: '学业探索', c: '学生端 · 课程地图与目标岗位' },
+  career: { t: '岗位探索', c: '学生端 · 环太湖机会' }, res: { t: '资源中心', c: '学生端 · 超星资源与学习工具' },
   archive: { t: '成长档案', c: '学生端 · 六维档案袋与毕业核对' },
-  chat: { t: '小鹭学伴', c: '问答与记忆' }, mwork: { t: '指导工作台', c: '学校端 · 就业指导教师' },
+  chat: { t: '小鹭学伴', c: '问答与记忆' }, kb: { t: 'AI知识库', c: '学生端 · AI 知识库' }, mwork: { t: '指导工作台', c: '学校端 · 就业指导教师' },
   mstu: { t: '我的学生', c: '学校端 · 就业指导教师' }, aover: { t: '年级概览', c: '学校端 · 教务管理' },
   anode: { t: '服务节点', c: '学校端 · 教务管理' }, areview: { t: '内容审核', c: '学校端 · 教务管理' }
 };
-const BUILD = { today: () => buildToday(), path: () => buildPath(), career: () => buildCareer(), res: () => buildRes(), archive: () => buildArchive(), chat: () => buildChat(), mwork: () => buildMwork(), mstu: () => buildMstu(), aover: () => buildAover(), anode: () => buildAnode(), areview: () => buildAreview() };
+const BUILD = { today: () => buildToday(), path: () => buildPath(), career: () => buildCareer(), res: () => buildRes(), archive: () => buildArchive(), chat: () => buildChat(), kb: () => buildKb(), mwork: () => buildMwork(), mstu: () => buildMstu(), aover: () => buildAover(), anode: () => buildAnode(), areview: () => buildAreview() };
 
 /* ---------- 状态 ---------- */
 const KEY = 'huzhi_pc_v2';
