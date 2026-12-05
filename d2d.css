@@ -801,15 +801,12 @@ html.cap #d2dApp *{animation:none!important;transition:none!important}
 /* v34：默认山脉概览的飞行 IP */
 .tp-ipfly{position:absolute;pointer-events:none;filter:drop-shadow(0 14px 28px rgba(8,40,60,.28))}
 
-/* v35：学伴输入框选中态 + 打字光标；我的学情数字滚轮 */
+/* v43：学伴输入框改真 textarea（可打字 / Enter 发送 / focus 绿环）；我的学情数字滚轮 */
 .d2d-chat-in{cursor:text;outline:none;transition:box-shadow .2s ease}
 .d2d-chat-in.is-focus{box-shadow:inset 0 0 0 1.5px #009A44,0 0 0 4px rgba(0,154,68,.12)}
-.d2d-caret{position:absolute;left:20px;top:16px;width:2px;height:24px;border-radius:1px;background:#009A44;display:none}
-.d2d-chat-in.is-focus .d2d-caret{display:block;animation:d2dCaret 1.06s steps(1) infinite}
-.d2d-chat-in.is-focus #d2dChatPh{transform:translateX(10px);color:#A9A8B4}
-#d2dChatPh{transition:transform .2s ease,color .2s ease}
-@keyframes d2dCaret{0%,55%{opacity:1}56%,100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.d2d-chat-in.is-focus .d2d-caret{animation:none}}
+.d2d-chat-input{position:absolute;left:20px;top:14px;width:332px;height:56px;border:0;outline:0;resize:none;background:transparent;padding:0;margin:0;font:400 16px/25.6px var(--d-sans);color:#1A2920;overflow:hidden;caret-color:#009A44}
+.d2d-chat-input::placeholder{color:#7F7E8C;opacity:1}
+.d2d-chat-input:focus{outline:none}
 .d2d-odo{display:flex;align-items:flex-end;height:26px;overflow:hidden}
 .d2d-odo-col{width:13px;height:26px;overflow:hidden}
 .d2d-odo-reel{display:flex;flex-direction:column;will-change:transform}

@@ -58,10 +58,13 @@ function resCard(r) {
     '<button class="btn btn-use" data-resuse="' + r.id + '">去使用<img src="' + d2dAsset('arrow10-green') + '" alt=""></button></span></div></div>';
 }
 function buildRes() {
-  /* v35c：头部照 Figma 58:19092 —— 胶囊类别切换（平台口径计数）+ 220×36 搜索胶囊 + 右侧 520 宽四统计卡；宫格收进头卡、默认两行 6 卡 */
-  const pills = [['all', '全部', '1249'], ['图书资源', '图书资源', '123'], ['课程资源', '课程资源', '231'], ['AI工具', 'AI工具', '123'], ['小程序', '小程序', '5']];
+  /* v43：计数口径统一为本地真实数据 —— 胶囊按 RESOURCES.kind 实计（补全校园服务），
+     统计卡同口径（资源入口/类别/挂接课程/我的使用），不再混入平台级「128 万」外部体量 */
+  const kindN = k => RESOURCES.filter(r => r.kind === k).length;
+  const pills = [['all', '全部', String(RESOURCES.length)]].concat(RES_KINDS.map(k => [k, k, String(kindN(k))]));
   const filters = pills.map(k => '<button data-reskind="' + k[0] + '" class="' + (S.resKind === k[0] ? 'on' : '') + '">' + k[1] + ' ' + k[2] + '</button>').join('');
-  const stats = '<div class="res-stats"><div><b>' + RESOURCES.length + '</b><span>资源入口</span></div><div><b>' + RES_KINDS.length + '</b><span>资源类别</span></div><div><b>128 万</b><span>汇雅电子书</span></div><div><b id="resUseStat">' + S.resUse.length + '次</b><span>我的使用记录</span></div></div>';
+  const courseN = Object.keys(RESOURCES.reduce((m, r) => { r.courses.forEach(c => { m[c] = 1; }); return m; }, {})).length;
+  const stats = '<div class="res-stats"><div><b>' + RESOURCES.length + '</b><span>资源入口</span></div><div><b>' + RES_KINDS.length + '</b><span>资源类别</span></div><div><b>' + courseN + '</b><span>挂接课程</span></div><div><b id="resUseStat">' + S.resUse.length + '次</b><span>我的使用记录</span></div></div>';
   const head = '<div class="panel res-head"><div class="res-headrow"><div class="res-headleft">' +
     '<div class="phead res-title"><h3>学习与资源工具</h3></div>' +
     '<div class="res-filterrow"><div class="filters res-kinds">' + filters + '</div>' +

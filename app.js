@@ -102,7 +102,7 @@ const BUILD = { kb: () => buildKb(), res: () => buildRes(), mwork: () => buildMw
 /* ---------- 状态 ---------- */
 const KEY = 'huzhi_pc_v2';
 function defaultState() {
-  return { nick: '林知远', ava: 'lake', job: CURRENT_JOB_DEFAULT, wizard: false, loggedIn: false, role: 'student',
+  return { nick: '林知远', ava: 'lake', job: CURRENT_JOB_DEFAULT, wizard: false, wizardSeen: false, loggedIn: false, loggedOut: false, role: 'student',
     done: {}, memory: MEMORY_DEFAULT.map(m => Object.assign({}, m)), records: RECORDS_DEFAULT.map(r => Object.assign({}, r)),
     feedback: [], letterSeen: false, city: null, filter: 'all', feed: 'news',
     planDone: {}, favRes: [], resUse: [{ id: 'r-fanya', t: '11-28' }, { id: 'r-lib', t: '11-26' }], resKind: 'all', resQ: '', chatStarted: false,
@@ -120,24 +120,45 @@ const score = j => Math.round(j.fit * j.weight);
 
 /* ---------- 登录 / 身份 ---------- */
 function enterRole(role) {
-  S.role = role; S.loggedIn = true; save();
+  S.role = role; S.loggedIn = true; S.loggedOut = false; save();
+  hideGateOut();
   /* v40：加载中间页唯一口径 = 设计师的奔跑 IP 加载页（41:11203）——先落目标角色壳，再盖加载页 ≥2s */
   go(NAVS[role][0].id);
   startLoad(function () {
     if (role === 'student') {
       preloadWzRun();
-      if (!S.wizard) setTimeout(openWizard, 250);
+      /* v43：三步引导仅首次强制（wizardSeen 持久标记），之后刷新不再打扰；头像菜单「重走首次引导」可手动触发 */
+      if (!S.wizardSeen) { S.wizardSeen = true; save(); setTimeout(openWizard, 250); }
     }
   });
 }
 function logout() {
-  /* v37：身份选择页已删除 → 退出登录 = 清空会话并回到学生默认入口（加载 + 三步引导） */
-  S.loggedIn = false; S.wizard = false; S.role = 'student'; save();
+  /* v43：退出登录 = 真正登出到中性入口态（d2d 视觉语言延展），不再自动重登学生 */
+  S.loggedIn = false; S.loggedOut = true; save();
   closeDrop(); closeModal(); closeDrawer();
   if (window.D2D && D2D.hide) D2D.hide();
-  toast('已退出登录，回到学生默认入口', 'logout');
-  enterRole('student');
+  showGateOut();
 }
+/* ---------- v43 中性退出入口态：奶油 topo 底 / 宋体标题 / 绿渐变 CTA / 白鹭 IP，延展自已出稿的 d2d 页面 ---------- */
+function showGateOut() {
+  let g = document.getElementById('gateOut');
+  if (!g) { g = document.createElement('div'); g.id = 'gateOut'; g.className = 'gateout'; document.body.appendChild(g); }
+  g.innerHTML =
+    '<div class="go-scene">' +
+      '<div class="go-brand">一鹭同行 · 湖州职业技术学院智学平台</div>' +
+      '<div class="go-card">' +
+        '<img class="go-egret" src="' + wzImg('wz-egret') + '" alt="">' +
+        '<div class="go-tx">' +
+          '<h2>已退出登录</h2>' +
+          '<p>你的学习记录、成长档案与三年路径都已保存。<br>随时回来，小鹭一直在。</p>' +
+          '<button class="go-cta" data-gateenter="student">进入学习平台<img src="' + wzImg('wz-arrow-r14') + '" alt=""></button>' +
+          '<div class="go-roles"><span>其他身份</span><button data-gateenter="mentor">教师端</button><button data-gateenter="admin">教务端</button></div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  g.classList.add('on');
+}
+function hideGateOut() { const g = document.getElementById('gateOut'); if (g) g.classList.remove('on'); }
 
 /* ---------- 侧栏 / 顶栏 ---------- */
 function toggleDrop() {
@@ -145,7 +166,7 @@ function toggleDrop() {
   if (d.classList.contains('on')) { d.classList.remove('on'); return; }
   const items = Object.keys(ROLES).map(k => { const r = ROLES[k]; const curR = k === S.role;
     return '<button class="ditem" ' + (curR ? 'disabled' : 'data-switch="' + k + '"') + '>' + IC(r.icon) + r.label + ' · ' + r.name + (curR ? '<small>当前</small>' : '<small style="background:var(--paper);color:var(--mist)">切换</small>') + '</button>'; }).join('');
-  d.innerHTML = '<div class="dhead"><b>' + ROLES[S.role].name + '</b><span>' + ROLES[S.role].sub + '</span></div>' + items + '<div class="dsep"></div><button class="ditem danger" data-logout>' + IC('logout') + '退出登录</button>';
+  d.innerHTML = '<div class="dhead"><b>' + ROLES[S.role].name + '</b><span>' + ROLES[S.role].sub + '</span></div>' + items + '<div class="dsep"></div>' + (S.role === 'student' ? '<button class="ditem" data-replay>' + IC('swap') + '重走首次引导</button>' : '') + '<button class="ditem danger" data-logout>' + IC('logout') + '退出登录</button>';
   /* 锚点：统一壳顶栏头像组件；#drop 挂 body 下避免随隐藏壳不可见 */
   const anchor = document.querySelector('.d2d-tb-user');
   if (d.parentNode !== document.body) document.body.appendChild(d);
@@ -450,6 +471,8 @@ document.addEventListener('click', e => {
   let el;
   if (!hit('#drop') && !hit('.d2d-tb-user')) closeDrop();
   if (el = hit('[data-switch]')) return enterRole(el.dataset.switch);
+  if (el = hit('[data-gateenter]')) return enterRole(el.dataset.gateenter);
+  if (hit('[data-replay]')) { closeDrop(); openWizard(); return; }
   if (hit('[data-logout]')) return logout();
   if (hit('.d2d-tb-user')) return toggleDrop();
   if (hit('.mask') && t.classList.contains('mask')) return closeModal();
@@ -468,7 +491,7 @@ document.addEventListener('click', e => {
     return toast(hitRes ? '已按「' + name + '」筛出挂接资源' : '该课程暂无挂接入口，已为你打开全部资源', 'library');
   }
   if (el = hit('[data-sem]')) return semDetail(+el.dataset.sem);
-  if (hit('[data-wexplore]')) { S.wizard = true; save(); closeModal(); go('chat'); return toast('已带你来到小鹭学伴，随时问我', 'spark'); }
+  if (hit('[data-wexplore]')) { S.wizard = true; S.wizardSeen = true; save(); closeModal(); go('chat'); return toast('已带你来到小鹭学伴，随时问我', 'spark'); }
   if (el = hit('[data-wjob]')) {
     /* 就地切换选中态：不重渲染，避免入场动效重跑（闪烁） */
     wz.job = el.dataset.wjob;
@@ -479,7 +502,7 @@ document.addEventListener('click', e => {
   if (hit('[data-wnext]')) { wz.step = Math.min(3, wz.step + 1); wz.dir = 1; if (wz.step === 2 && !wz.job) wz.job = wzJobs()[0].id; return renderWizard(); }
   if (hit('[data-wback]')) { wz.step = Math.max(1, wz.step - 1); wz.dir = -1; if (wz.step === 2 && !wz.job) wz.job = wzJobs()[0].id; return renderWizard(); }
   if (hit('[data-wdone]')) {
-    S.wizard = true; if (wz.job) S.job = wz.job; save(); closeModal(); go('path');
+    S.wizard = true; S.wizardSeen = true; if (wz.job) S.job = wz.job; save(); closeModal(); go('path');
     startPathLoad();
     return;
   }
@@ -507,14 +530,16 @@ function init() {
   /* v40：旧原型加载遮罩节点物理移除（index.html 存在 IDE 待审冲突不能直改）——加载中间页唯一口径为设计师奔跑 IP 页 */
   const veil = document.getElementById('veil'); if (veil) veil.remove();
   const qs = new URLSearchParams(location.search);
-  if (qs.get('d2d') === '1') { S.role = 'student'; S.loggedIn = true; }
+  if (qs.get('d2d') === '1') { S.role = 'student'; S.loggedIn = true; S.loggedOut = false; }
   if (S.loggedIn) {
       go(NAVS[S.role][0].id);
     if (qs.get('d2d') === '1' && qs.get('page')) go(qs.get('page'));
     if (S.role === 'student') {
-      /* 汇报口径：每次刷新都重走三步首次引导，不看 S.wizard 历史标记 */
       preloadWzRun(); /* 进学生端即后台预载奔跑动画，弹窗期已缓存 */
-      setTimeout(openWizard, 400);
+      /* v43：三步引导仅首次强制（wizardSeen），之后刷新不再自动弹出，头像菜单可手动重走 */
+      if (!S.wizardSeen) { S.wizardSeen = true; save(); setTimeout(openWizard, 400); }
     }
-  } else { S.role = 'student'; enterRole('student'); }  /* v37：删除首屏身份选择，默认学生直接进入 */
+  } else if (S.loggedOut) {
+    showGateOut();   /* v43：显式登出后停在中性入口态（d2d 视觉语言） */
+  } else { S.role = 'student'; enterRole('student'); }  /* v37：首次进入默认学生直入 */
 }

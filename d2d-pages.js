@@ -2055,18 +2055,37 @@
   }
   function buildPathD2D(S) {
     S.body.style.margin = '76px 24px 24px';
+    /* v42：视图级局部切换（ptViewSync）不清 cssText，须在此复位高度/resize 钩子，避免概览态残留约束主线/支线 */
+    S.body.style.height = ''; S.onH = null;
     var view = st().ptView || 'gate';
+    var gate = view === 'gate';
     var wrap = mk('div', 'tp-wrap', '', S.body);
     /* ---- 地图卡（组件集三态）---- */
-    var mc = box('tp-card', 0, 0, 1616, 820, wrap);
+    /* v42：概览态地图卡撑满可视高、整页零滚动（不装学期明细卡，杜绝可下滑错觉）；主线/支线保留自然高 + 明细卡 */
+    var availH = gate ? (CAP ? 820 : Math.max(560, S.scr.clientHeight - 100)) : 820;
+    var mc = box('tp-card', 0, 0, 1616, availH, wrap);
     var mp = box('tp-map', 20, 20, 1576, 780, mc);
     img('path-' + view, 0, 0, 1576, 780, mp, 'tp-art');
     if (view === 'side') mk('i', 'tp-blue', '', mp);
     pathHeader(mp, view);
-    if (view === 'gate') buildPathGate(mp);
+    if (gate) buildPathGate(mp);
     else if (view === 'main') buildPathMain(mp);
     else buildPathSide(mp);
-    /* ---- 学期明细卡（v37：通用常驻模块，gate/main/side 三态均显示；选主线/支线只影响地图区）---- */
+    if (gate) {
+      mc.style.overflow = 'hidden';
+      S.body.style.height = availH + 'px';
+      /* 地图按可视高缩放铺满（transform 不改布局盒），水平居中，溢出由卡裁切；resize 经 S.onH 重算 */
+      var gateFit = function () {
+        var ah = CAP ? 820 : Math.max(560, S.scr.clientHeight - 100);
+        availH = ah; mc.style.height = ah + 'px'; S.body.style.height = ah + 'px';
+        var k = (ah - 40) / 780;
+        mp.style.transformOrigin = '0 0';
+        mp.style.transform = 'translate(' + ((1576 - 1576 * k) / 2) + 'px,0) scale(' + k + ')';
+        if (SH && SH.bar) SH.bar.sync();
+      };
+      gateFit(); S.onH = gateFit;
+    } else {
+    /* ---- 学期明细卡（主线/支线常驻；选主线/支线只影响地图区）---- */
     var tc = box('tp-card tp-card2', 0, 0, 1616, 505, wrap);
     var hd = mk('div', 'tp-head', '', tc);
     img('section-icon', 0, 2, 20, 20, hd);
@@ -2103,6 +2122,7 @@
       img('tp-eye', 12, 6, 15, 15, btn);
       T('详情', { x: 31, y: 5, s: 12, lh: 17, w: 600, col: '#3A4A42' }, btn);
     });
+    }
     S.act = function (a, t) {
       if (a === 'ptgate' || a === 'ptback') {
         var nv = a === 'ptgate' ? t.getAttribute('data-v') : 'gate';
@@ -2121,7 +2141,7 @@
       if (a === 'ptdetail') { semDetail(+t.getAttribute('data-sem')); return true; }
       return false;
     };
-    if (CAP) setH(1465);   /* v37：三态均含学期明细卡，整页高统一 */
+    if (CAP) setH(gate ? 920 : 1465);   /* v42：概览态仅地图卡（920）；主线/支线含明细卡（1465） */
   }
 
   /* v35：三年路径页内局部切换 —— 保留壳/滚动/地图底图，不整页重建。
