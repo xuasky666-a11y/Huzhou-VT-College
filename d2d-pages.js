@@ -948,14 +948,17 @@
     /* 输入框 372×120 r16 白（底栏并入同一圆角容器，参照像素证实四角均 r16） */
     var inp = box('d2d-chat-in', 24, 94, 372, 120, ch);
     inp.id = 'd2dChatIn';
-    inp.setAttribute('tabindex', '0'); inp.setAttribute('role', 'textbox'); inp.setAttribute('aria-label', '和小鹭学伴聊聊');
-    var caret = mk('i', 'd2d-caret', '', inp);
-    var ph = T('请输入你的问题和我聊聊～（Enter 发送）', { x: 20, y: 15.2, s: 16, lh: 25.6, w: 400, col: '#7F7E8C' }, inp);
-    ph.id = 'd2dChatPh';
-    ph.setAttribute('data-ph', ph.textContent);
-    /* v35：点击文本域 → 选中态（绿环 + 打字光标闪烁），失焦回默认 */
-    inp.addEventListener('focus', function () { inp.classList.add('is-focus'); });
-    inp.addEventListener('blur', function () { inp.classList.remove('is-focus'); });
+    /* v42：真输入 —— 原生 textarea 可打字、Enter 发送（Shift+Enter 换行），发送后联动小鹭学伴二级页 */
+    var ta = document.createElement('textarea');
+    ta.id = 'd2dChatInput'; ta.className = 'd2d-chat-input';
+    ta.rows = 2; ta.setAttribute('placeholder', '请输入你的问题和我聊聊～（Enter 发送）');
+    ta.setAttribute('aria-label', '和小鹭学伴聊聊');
+    inp.appendChild(ta);
+    ta.addEventListener('focus', function () { inp.classList.add('is-focus'); });
+    ta.addEventListener('blur', function () { inp.classList.remove('is-focus'); });
+    ta.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); var sb = inp.querySelector('[data-act="send"]'); if (sb) sb.click(); }
+    });
     img('emoji-btn', 206, 76, 28, 28, inp, 'd2d-ib');
     img('image-btn', 244, 76, 28, 28, inp, 'd2d-ib');
     img('voice-btn', 282, 76, 28, 28, inp, 'd2d-ib');
@@ -973,7 +976,8 @@
   }
 
   /* 我的学情 52:7290（420×462，右列第二块 @344）：v18 内部 gap18 —— 汇总 123 / 薄弱 235 */
-  var STUDY = [['已修学分', '6', 52, 13], ['GPA', '3.42', 62, 46], ['本周学习', '4.5', 52, 33], ['资源使用', '2', 52, 13]];
+  /* v42：四项单位按真实口径——学分/GPA(无单位)/小时/次，不再统一挂「分」；本周学习列宽 64 容纳「4.5 小时」 */
+  var STUDY = [['已修学分', '6', 52, 13, '学分'], ['GPA', '3.42', 62, 46, ''], ['本周学习', '4.5', 64, 33, '小时'], ['资源使用', '2', 52, 13, '次']];
   /* 薄弱三行：[标题, 标题宽, 掌握文案, chip 宽, 来源, 序号底色]（宽度取 Figma 文本盒，保 chip/来源落点） */
   var WEAK = [
     ['实验报告读数与单位规范', 152, '掌握 51%', 54, '电工与电子技术', '#F26C6A'],
@@ -1018,9 +1022,9 @@
       var col = mk('div', '', 'width:' + c[2] + 'px;display:flex;flex-direction:column;gap:6px', cols);
       T(c[0], { flow: 1, s: 13, lh: 15.6, w: 400, c: 'lab', ny: 1 }, col);
       var vr = mk('div', '', 'height:26px;display:flex;align-items:flex-end;gap:4px', col);
-      var unit = T('分', { flow: 1, s: 12, lh: 20.4, w: 400, c: 'unit', ny: 1 }, vr);
+      var unit = c[4] ? T(c[4], { flow: 1, s: 12, lh: 20.4, w: 400, c: 'unit', ny: 1 }, vr) : null;
       if (MO) { vr.setAttribute('data-odo', c[1]); vr.setAttribute('data-si', si); }
-      else vr.insertBefore(T(c[1], { flow: 1, s: 22, lh: 26.4, w: 700, c: 'dk', ny: 1 }, vr), unit);
+      else { var vt = T(c[1], { flow: 1, s: 22, lh: 26.4, w: 700, c: 'dk', ny: 1 }, vr); if (unit) vr.insertBefore(vt, unit); }
     });
     T('毕业进度', { x: 21, y: 87.05, s: 13, lh: 16.9, w: 400, c: 'more' }, sum);
     var trk = box('d2d-trk bg-track', 81, 89.5, 236, 12, sum);
@@ -2602,7 +2606,9 @@
       if (a === 'sq' || a === 'cap') {
         var q = t.getAttribute('data-q');
         if (a === 'cap') { moCapFly(t); moHeroGreet(); }
-        fillInput(page === 'chat' ? 'd2dStgPh' : 'd2dChatPh', q);
+        /* v42：首页学伴真输入框 —— 快捷问题填入 textarea 并聚焦；学伴舞台仍走占位文填充 */
+        if (page === 'today') { var ti = document.getElementById('d2dChatInput'); if (ti) { ti.value = q; ti.focus(); } }
+        else fillInput(page === 'chat' ? 'd2dStgPh' : 'd2dChatPh', q);
         toast('已填入问题：' + q);
       } else if (a === 'send') {
         /* 空态是禁用观感：点了给一句引导，不假装在思考 */
@@ -2610,15 +2616,20 @@
           toast('先输入问题，或点一条快捷问题');
           return;
         }
-        var ph = document.getElementById(page === 'conv' ? 'd2dConvPh' : page === 'chat' ? 'd2dStgPh' : 'd2dChatPh');
-        var ask = ph ? ph.textContent.trim() : '';
-        if (!ask || ask === (ph.getAttribute('data-ph') || '').trim()) {
-          toast('先输入问题，或点一条快捷问题');
-          return;
+        /* v42：首页读真 textarea.value；学伴舞台 / 对话页仍读占位文（其输入框形态未改） */
+        var ask;
+        if (page === 'today') {
+          var ti2 = document.getElementById('d2dChatInput');
+          ask = ti2 ? ti2.value.trim() : '';
+        } else {
+          var ph = document.getElementById(page === 'conv' ? 'd2dConvPh' : 'd2dStgPh');
+          ask = ph ? ph.textContent.trim() : '';
+          if (ph && ask === (ph.getAttribute('data-ph') || '').trim()) ask = '';
         }
+        if (!ask) { toast('先输入问题，或点一条快捷问题'); return; }
         /* v19：舞台 8 个快捷胶囊无论点哪条，发送后统一进稿面演示那一问一答（55:5697） */
         if (page === 'chat' && CAPS_L.concat(CAPS_R).some(function (c) { return c[3] === ask; })) ask = CV_CANON;
-        /* 发送 → 「问题已发送」对话态 55:5697，气泡与当前对话带走本次问题 */
+        /* 发送 → 「问题已发送」对话态 55:5697；首页发送即联动小鹭学伴二级页，气泡带走本次问题 */
         render('conv', ask);
       } else if (a === 'cvq') {
         var cq = t.getAttribute('data-q');
