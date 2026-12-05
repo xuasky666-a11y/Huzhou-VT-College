@@ -3658,18 +3658,25 @@ window.__D2D_ASSETS={"almanac-paint":"data:image/png;base64,iVBORw0KGgoAAAANSUhE
     [981.3, '成绩录入', '直接上传图片/文本/给出班级学生成绩，Ai智能识别录入成绩并发布']
   ];
   /* v20：律动 WebP ↔ 静态 PNG 切换（几何同步对齐/回稿面） */
+  /* v46：IP 视觉中心与八胶囊带中心(293)同一水平中线；HERO_D 为舞台增高余量分配，
+     heroSet 与 stageFit 共用 heroTop()，避免 IO 回调/resize 互相覆盖顶坐标 */
+  var HERO_D = 0, HERO_LIVE = false;
+  function heroTop() {
+    var s = 500 / 634;
+    return (HERO_LIVE ? (293 - 213 * s) : 255) + HERO_D;
+  }
   function heroSet(live) {
     var h = document.getElementById('d2dHero');
     if (!h || h.getAttribute('data-loop') !== '1' || !HERO_WEBP) return;
     var s = 500 / 634;
+    HERO_LIVE = !!live;
     if (live) {
       h.src = HERO_WEBP;
-      /* v22.1：律动图整体上移 30px（用户指定）；静态兜底仍守稿面坐标 */
-      h.style.left = (558 - 48 * s) + 'px'; h.style.top = (255 - 44 * s - 30) + 'px';
+      h.style.left = (558 - 48 * s) + 'px'; h.style.top = heroTop() + 'px';
       h.style.width = (768 * s) + 'px'; h.style.height = (432 * s) + 'px';
     } else {
       h.src = HERO_PNG;
-      h.style.left = '558px'; h.style.top = '255px';
+      h.style.left = '558px'; h.style.top = heroTop() + 'px';
       h.style.width = '500px'; h.style.height = '252.2px';
     }
   }
@@ -3748,7 +3755,8 @@ window.__D2D_ASSETS={"almanac-paint":"data:image/png;base64,iVBORw0KGgoAAAANSUhE
       skEls.forEach(function (sk) { sk.style.top = (h - 127) + 'px'; });
       /* 增高时 IP + 两侧胶囊在「welcome 与输入区之间」居中，避免单侧大空洞 */
       var d = Math.round((h - 865) * 0.5);
-      hero.style.top = (255 + d) + 'px';
+      HERO_D = d;
+      hero.style.top = heroTop() + 'px';
       capEls.forEach(function (cp) { cp.style.top = (cp._y + d) + 'px'; });
     }
     stageFit(CAP ? 865 : Math.max(865, SH.scr.clientHeight - 100));
