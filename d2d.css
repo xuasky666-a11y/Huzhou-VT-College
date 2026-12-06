@@ -733,7 +733,7 @@ body.d2d-on #login{z-index:260}
 .tp-prog{height:4px;border-radius:2px;background:#FAF4E6;margin-top:4px;overflow:hidden}
 .tp-prog i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#FFB300,#DBD400)}
 .tp-acts{display:flex;gap:8px;flex:none}
-.tp-btn{height:30px;border-radius:8px;border:none;padding:0 10px;font:500 13px/18.2px var(--d-sans);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:filter .15s}
+.tp-btn{height:30px;border-radius:8px;border:none;padding:0 10px;font:500 13px/18.2px var(--d-sans);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:filter .15s;white-space:nowrap}
 .tp-btn:hover{filter:brightness(.96)}
 .tp-btn.white{background:#FFFFFF;box-shadow:inset 0 0 0 1px #F6EFDB;color:#473309}
 .tp-btn.green{background:#E6F4EB;color:#009A44}
@@ -758,7 +758,9 @@ body.d2d-on #login{z-index:260}
 .tp-good{position:relative;height:22px;border-radius:7px;background:linear-gradient(160deg,#FFD500 0%,#FFB300 32.9%,#FF9500 100%);display:flex;align-items:center;gap:1px;padding:0 7px 0 6px;flex:none}
 .tp-good .di{position:static;flex:none}
 .tp-good .dt{position:static}
-.tp-sgo{margin-left:auto;height:30px;border-radius:8px;border:none;background:#FFFBF2;box-shadow:inset 0 0 0 1px #F6EFDB;color:#473309;display:flex;align-items:center;gap:2px;padding:0 10px;cursor:pointer;flex:none}
+.tp-sgo{margin-left:auto;height:30px;border-radius:8px;border:none;background:#FFFBF2;box-shadow:inset 0 0 0 1px #F6EFDB;color:#473309;display:flex;align-items:center;gap:2px;padding:0 10px;cursor:pointer;flex:none;white-space:nowrap}
+/* v44：能力素养当前自评档位 chip（只读标签，非按钮） */
+.tp-lvchip{height:30px;display:flex;align-items:center;padding:0 10px;border-radius:8px;background:#F5F3EA;box-shadow:inset 0 0 0 1px #E3DDCB;color:#3D5245;font:500 12px/1 var(--d-sans);flex:none;white-space:nowrap}
 .tp-sgo .dt{position:static}
 .tp-sgo .di{position:static;flex:none}
 .tp-sgo:hover{filter:brightness(.96)}

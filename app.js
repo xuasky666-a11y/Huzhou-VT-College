@@ -223,7 +223,7 @@ function resById(id) { return RESOURCES.find(r => r.id === id); }
    页签切换只重排主线；支线轨容器不卸载，仅刷新推荐徽标与排序。 */
 function sideDimOf(id) { return SIDE_DIMS.find(d => d.nodes.some(x => x.id === id)); }
 function p2Items(i) {
-  const s = SEMESTERS[i];
+  const s = SEMESTERS[i] || SEMESTERS[0];   /* v44：未选学期时 tab 为 undefined，兜底首学期避免 .courses 报错 */
   return s.courses.map((c, k) => ({ key: 'c' + s.id + ':' + k, name: c.name }))
     .concat(PATH_DUTY[s.id].map((d, k) => ({ key: 'd' + s.id + ':' + k, name: d.name })))
     .concat(PATH_CAPS[s.id].map((c, k) => ({ key: 'k' + s.id + ':' + k, name: c.name })));

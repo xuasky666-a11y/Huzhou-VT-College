@@ -1956,10 +1956,11 @@
   }
   var TP_CN = ['一', '二', '三', '四', '五', '六'];
   var TP_LV = ['认知', '了解', '掌握', '熟悉'];
-  function tpCheckBtn(key, tone) {
+  function tpCheckBtn(key, tone, offTxt, onTxt, tip) {
     var on = pt().main[key];
     var b = mk('button', 'tp-btn ' + (on ? 'done' : tone), '', null);
-    b.textContent = on ? '已打卡' : '打卡';
+    b.textContent = on ? (onTxt || '已完成') : (offTxt || '标记完成');
+    b.title = tip || '自我确认完成，非教务成绩认定';
     b.setAttribute('data-pcheck', key);
     return b;
   }
@@ -1984,9 +1985,9 @@
     var margin = box('tp-margin', 360, 0, 1136, 614, outer);
     var sem = SEMESTERS[tab], sid = sem.id;
     var cols = [
-      { L: 'A', hue: 'g', t: '课程与教材', n: sem.courses.length + (PATH_BOOKS[sid] || []).length },
-      { L: 'B', hue: 'gold', t: '能力素养', n: PATH_CAPS[sid].length },
-      { L: 'C', hue: 'g', t: '主线实践与竞赛', n: PATH_DUTY[sid].length }
+      { L: 'A', hue: 'g', t: '课程与教材', n: sem.courses.length + ' 课程 · ' + (PATH_BOOKS[sid] || []).length + ' 教材' },
+      { L: 'B', hue: 'gold', t: '能力素养', n: PATH_CAPS[sid].length + ' 项' },
+      { L: 'C', hue: 'g', t: '主线实践与竞赛', n: PATH_DUTY[sid].length + ' 项' }
     ];
     cols.forEach(function (c, ci) {
       var cc = mk('div', 'tp-col', '', margin);
@@ -1994,40 +1995,47 @@
       var bd = mk('div', 'tp-badge ' + c.hue, '', hd);
       T(c.L, { flow: 1, s: 12, lh: 19.2, w: 700, col: '#FFFFFF' }, bd);
       T(c.t, { flow: 1, s: 16, lh: 19.2, w: 900, f: 's', col: '#182820' }, hd);
-      T(c.n + ' 项', { flow: 1, s: 13, lh: 15.6, w: 400, col: '#ADA78B', fl: 'margin-left:auto' }, hd);
+      T(c.n, { flow: 1, s: 13, lh: 15.6, w: 400, col: '#ADA78B', fl: 'margin-left:auto' }, hd);
       var list = mk('div', 'tp-list', '', cc);
       if (ci === 0) {
         sem.courses.forEach(function (co, ki) {
           var it = mk('div', 'tp-item h65', '', list);
           var tx = mk('div', 'tp-itxt', '', it);
           T(co.name, { flow: 1, s: 14, lh: 16.8, w: 500, col: '#182820' }, tx);
-          T(co.credits + ' 学分 · ' + co.hours + ' 学时 · ' + co.cat, { flow: 1, s: 12, lh: 14.4, w: 400, col: '#66756C' }, tx);
+          T('课程 · ' + co.credits + ' 学分 · ' + co.hours + ' 学时 · ' + co.cat, { flow: 1, s: 12, lh: 14.4, w: 400, col: '#66756C' }, tx);
           var ac = mk('div', 'tp-acts', '', it);
           var go = mk('button', 'tp-btn white', '', ac); go.textContent = '去学习';
+          go.title = '跳转资源中心学习该课程';
           go.setAttribute('data-plearn-course', co.name);
-          ac.appendChild(tpCheckBtn('c' + sid + ':' + ki, 'green'));
+          ac.appendChild(tpCheckBtn('c' + sid + ':' + ki, 'green', '标记完成', '已完成', '课程完成自我确认；成绩与认定以教务口径为准'));
         });
         (PATH_BOOKS[sid] || []).forEach(function (b) {
           var it = mk('div', 'tp-item h65', '', list);
           var tx = mk('div', 'tp-itxt', '', it);
           T(b.name, { flow: 1, s: 14, lh: 16.8, w: 500, col: '#182820' }, tx);
-          T(b.ed + ' · 教材', { flow: 1, s: 12, lh: 14.4, w: 400, col: '#66756C' }, tx);
+          T('教材 · ' + b.ed, { flow: 1, s: 12, lh: 14.4, w: 400, col: '#66756C' }, tx);
           var ac = mk('div', 'tp-acts', '', it);
           var go = mk('button', 'tp-btn white', '', ac); go.textContent = '去阅读';
+          go.title = '跳转图书馆阅读该教材；教材为参考资源，不设完成确认';
           go.setAttribute('data-plearn-book', '1');
         });
       } else if (ci === 1) {
         PATH_CAPS[sid].forEach(function (cp, ki) {
+          var key = 'k' + sid + ':' + ki;
+          var on = pt().main[key];
+          var eff = Math.min(3, cp.lv + (on ? 1 : 0));
           var it = mk('div', 'tp-item h77', '', list);
           var tx = mk('div', 'tp-itxt g6', '', it);
           T(cp.name, { flow: 1, s: 14, lh: 16.8, w: 500, col: '#182820' }, tx);
           T(cp.dim, { flow: 1, s: 12, lh: 14.4, w: 400, col: '#66756C' }, tx);
           var pg = mk('div', 'tp-prog', '', tx);
-          mk('i', '', 'width:' + Math.min(100, cp.lv * 50) + '%', pg);
+          pg.title = '自评掌握度 ' + TP_LV[eff] + '（' + (eff + 1) + '/4 档），随升档实时刷新；非考试成绩';
+          mk('i', '', 'width:' + Math.round(eff / 3 * 100) + '%', pg);
           var ac = mk('div', 'tp-acts', '', it);
-          var lb = mk('button', 'tp-btn white', '', ac); lb.textContent = TP_LV[cp.lv];
-          lb.setAttribute('data-act', 'ptlv'); lb.setAttribute('data-lv', TP_LV[cp.lv]);
-          ac.appendChild(tpCheckBtn('k' + sid + ':' + ki, 'gold'));
+          var chip = mk('span', 'tp-lvchip', '', ac);
+          chip.textContent = TP_LV[eff];
+          chip.title = '当前自评档位：' + TP_LV[eff];
+          ac.appendChild(tpCheckBtn(key, 'gold', '自评升档', '已升档', '自评掌握度升一档并留成长记录；非考试成绩'));
         });
       } else {
         PATH_DUTY[sid].forEach(function (d, ki) {
@@ -2036,14 +2044,19 @@
           T(d.name, { flow: 1, s: 14, lh: 16.8, w: 500, col: '#182820' }, tx);
           T('截止 ' + d.due + ' · 证据 ' + d.ev, { flow: 1, s: 12, lh: 14.4, w: 400, col: '#66756C' }, tx);
           var ac = mk('div', 'tp-acts', '', it);
-          var mb = mk('button', 'tp-btn white', '', ac); mb.textContent = '主线';
-          mb.setAttribute('data-act', 'ptlv'); mb.setAttribute('data-lv', '主线必做');
-          ac.appendChild(tpCheckBtn('d' + sid + ':' + ki, 'green'));
+          var mb = mk('button', 'tp-btn white', '', ac); mb.textContent = '去实践';
+          mb.title = '查看实践任务与证据要求';
+          mb.setAttribute('data-act', 'ptduty'); mb.setAttribute('data-dsem', tab); mb.setAttribute('data-di', ki);
+          ac.appendChild(tpCheckBtn('d' + sid + ':' + ki, 'green', '提交证据', '已提交', '提交实践证据链留成长记录；认定以学院口径为准'));
         });
       }
     });
   }
   var TP_SIDE_ORDER = { cert: ['c4', 'c1', 'c2', 'c3'], race: ['r1', 'r4', 'r2', 'r3'], explore: ['e1', 'e2', 'e3', 'e4'], green: ['g1', 'g2', 'g3', 'g4'], proof: ['p1', 'p2', 'p3', 'p4'] };
+  /* v44：支线五维统一四字 + 限定语副标；动词按动作类型分化（仅课程/书籍类才用去学习）。
+     视图层映射（data.js 待审解锁后可归并回数据层）。 */
+  var TP_SIDE_NAME = { explore: ['岗位探索', '行业阅读'], green: ['绿色素养', '志愿实践'], proof: ['成果证据', '实习体验'] };
+  var TP_SIDE_VERB = { c1: '去考取', c2: '去考取', c3: '去考取', c4: '去考取', r1: '去参赛', r2: '去参赛', r3: '去参赛', r4: '去参与', e1: '去阅读', e2: '去探索', e3: '去探索', e4: '去实践', g1: '去观察', g2: '去参与', g3: '去听讲', g4: '去实践', p1: '去实习', p2: '去体验', p3: '去记录', p4: '去实习' };
   var TP_SIDE_IC = { cert: 'tp-ic-cert', race: 'tp-ic-cup', explore: 'tp-ic-ring', green: 'tp-ic-graph', proof: 'tp-ic-flask' };
   function buildPathSide(mp) {
     var margin = box('tp-margin side', 120, 126, 1336, 614, mp);
@@ -2057,7 +2070,9 @@
       var col = mk('div', 'tp-scol', '', inner);
       var ch = mk('div', 'tp-shead', '', col);
       img(TP_SIDE_IC[d.id], 0, 0, 20, 20, ch);
-      T(d.name, { flow: 1, s: 16, lh: 19.2, w: 700, col: '#182820' }, ch);
+      var nm = TP_SIDE_NAME[d.id] || [d.name, d.sub];
+      T(nm[0], { flow: 1, s: 16, lh: 19.2, w: 700, col: '#182820' }, ch);
+      if (nm[1]) T(nm[1], { flow: 1, s: 12, lh: 14.4, w: 400, col: '#637469', fl: 'margin-left:6px' }, ch);
       var lit = d.nodes.filter(function (n) { return pt().side[n.id]; }).length;
       T(lit + '/4', { flow: 1, s: 12, lh: 14.4, w: 400, col: lit ? '#009A44' : '#637469', fl: 'margin-left:auto' }, ch);
       var list = mk('div', 'tp-slist', '', col);
@@ -2073,7 +2088,8 @@
           T('本学期好时机', { flow: 1, s: 10, lh: 13, w: 500, col: '#FFFFFF' }, gd);
         }
         var go = mk('button', 'tp-sgo', '', row);
-        T('去学习', { flow: 1, s: 13, lh: 18.2, w: 500, col: '#473309' }, go);
+        T(n.verb || TP_SIDE_VERB[nid] || '去学习', { flow: 1, s: 13, lh: 18.2, w: 500, col: '#473309' }, go);
+        go.title = n.desc || '';
         img('tp-arrow-s', 0, 0, 10, 10, go);
         go.setAttribute('data-plearn-node', nid);
       });
@@ -2163,6 +2179,13 @@
       }
       if (a === 'ptsem') { pt().tab = +t.getAttribute('data-i'); save(); ptSemSync(); return true; }
       if (a === 'ptsidedrawer') { p2NodeDrawer(t.getAttribute('data-id')); return true; }
+      if (a === 'ptduty') {
+        var dd = PATH_DUTY[SEMESTERS[+t.getAttribute('data-dsem')].id][+t.getAttribute('data-di')];
+        openDrawer({ icon: 'target', tone: '', title: dd.name, sub: '主线实践 · 截止 ' + dd.due,
+          body: '<p class="jd-duty">证据要求：' + dd.ev + '。完成后在卡片点「提交证据」留成长记录；认定以学院口径为准。</p>',
+          foot: '<button class="btn btn-o" data-dclose>关闭</button>' });
+        return true;
+      }
       if (a === 'ptlv') { toast('当前档：' + t.getAttribute('data-lv') + ' · 打卡可自评升档', 'info'); return true; }
       if (a === 'ptdetail') { semDetail(+t.getAttribute('data-sem')); return true; }
       return false;
