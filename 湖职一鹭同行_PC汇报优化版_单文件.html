@@ -2029,28 +2029,44 @@ body.d2d-on .ditem.danger .icon{color:#A8402F}
    v45 · AI知识库 1:1（Figma 78:4941）
    ============================================================ */
 .kb-card{position:relative;border-radius:24px;overflow:hidden;background-color:var(--d-gold);background-image:linear-gradient(rgba(255,255,255,.97),rgba(255,255,255,.97));box-shadow:inset 0 0 0 1px #E6D8B8}
-.kb-search{position:absolute;border-radius:20px;background-color:var(--d-gold);background-image:linear-gradient(rgba(255,255,255,.97),rgba(255,255,255,.97)),radial-gradient(60% 90% at 10% 15%,rgba(255,179,0,.28),rgba(255,255,255,0) 70%),radial-gradient(55% 80% at 55% 25%,rgba(219,212,0,.20),rgba(255,255,255,0) 70%)}
-.kb-sbar{position:absolute;background:#FFFFFF;border-radius:62px;box-shadow:inset 0 0 0 1px #F0E1C0}
-.kb-send{position:absolute;background:#009A44;border-radius:58px;cursor:pointer}
-.kb-chip{position:absolute;border-radius:8px;background-color:var(--d-gold);background-image:linear-gradient(rgba(255,255,255,.92),rgba(255,255,255,.92)),linear-gradient(rgba(0,0,0,.03),rgba(0,0,0,.03));cursor:pointer}
-.kb-graphcard{position:absolute;border-radius:20px;overflow:hidden;background-color:var(--d-gold);background-image:linear-gradient(100deg,rgba(255,255,255,.90),rgba(255,255,255,.97)),radial-gradient(60% 90% at 15% 20%,rgba(255,179,0,.25),rgba(255,255,255,0) 70%),radial-gradient(50% 80% at 45% 30%,rgba(219,212,0,.18),rgba(255,255,255,0) 70%)}
-.kb-arrowc{position:absolute;border-radius:40px;background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.5));cursor:pointer}
+.kb-search{position:absolute;border-radius:20px;background-color:var(--d-gold);background-image:linear-gradient(rgba(255,255,255,.97),rgba(255,255,255,.97)),radial-gradient(60% 90% at 10% 15%,rgba(255,179,0,.28),rgba(255,255,255,0) 70%),radial-gradient(55% 80% at 55% 25%,rgba(219,212,0,.20),rgba(255,255,255,0) 70%);box-shadow:inset 0 0 0 1px #E5D8B8}
+.kb-sbar{position:absolute;background:#FFFFFF;border-radius:62px;box-shadow:inset 0 0 0 1px #E3DDCB;transition:box-shadow .18s}
+.kb-sbar:focus-within{box-shadow:inset 0 0 0 1.5px #009A44,0 0 0 4px rgba(0,154,68,.12)}
+.kb-input{position:absolute;left:58px;top:17px;width:660px;height:26px;border:none;outline:none;background:transparent;font:400 16px/26px var(--d-sans);color:#22312B}
+.kb-input::placeholder{color:#7F7E8C}
+.kb-send{position:absolute;background:#009A44;border-radius:58px;cursor:pointer;transition:filter .15s,transform .12s}
+.kb-send:hover{filter:brightness(1.1)}
+.kb-send:active{transform:scale(.92)}
+.kb-chip{position:absolute;border-radius:8px;background-color:var(--d-gold);background-image:linear-gradient(rgba(255,255,255,.92),rgba(255,255,255,.92)),linear-gradient(rgba(0,0,0,.03),rgba(0,0,0,.03));cursor:pointer;transition:filter .15s,transform .15s}
+.kb-chip:hover{filter:brightness(.96);transform:translateY(-1px)}
+.kb-chip:active{transform:scale(.96)}
+.kb-graphcard{position:absolute;border-radius:20px;overflow:hidden;background-color:var(--d-gold);background-image:linear-gradient(100deg,rgba(255,255,255,.90),rgba(255,255,255,.97)),radial-gradient(60% 90% at 15% 20%,rgba(255,179,0,.25),rgba(255,255,255,0) 70%),radial-gradient(50% 80% at 45% 30%,rgba(219,212,0,.18),rgba(255,255,255,0) 70%);box-shadow:inset 0 0 0 1px #E5D8B8}
+.kb-arrowc{position:absolute;border-radius:40px;background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.5));cursor:pointer;transition:filter .15s}
+.kb-arrowc:hover{filter:brightness(.95)}
 .kb-rule{position:absolute;background:#F5F3EA}
-.kb-pill{position:absolute;border-radius:40px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E3DDCB;cursor:pointer}
+.kb-pill{position:absolute;border-radius:40px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E3DDCB;cursor:pointer;transition:filter .15s}
+.kb-pill:hover{filter:brightness(.96)}
 .kb-pill.on{background:#009A44;box-shadow:none}
-.kb-btn-green{position:absolute;border-radius:8px;background:#009A44;cursor:pointer}
-.kb-btn-white{position:absolute;border-radius:8px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E3DDCB;cursor:pointer}
+.kb-btn-green{position:absolute;border-radius:8px;background:#009A44;cursor:pointer;transition:filter .15s,transform .12s}
+.kb-btn-white{position:absolute;border-radius:8px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #E3DDCB;cursor:pointer;transition:filter .15s,transform .12s}
+.kb-btn-green:hover,.kb-btn-white:hover{filter:brightness(.96)}
+.kb-btn-green:active,.kb-btn-white:active{transform:scale(.97)}
 .kb-vtoggle{position:absolute;border-radius:8px;background-color:var(--d-gold);background-image:linear-gradient(rgba(255,255,255,.92),rgba(255,255,255,.92)),linear-gradient(rgba(0,0,0,.03),rgba(0,0,0,.03))}
-.kb-vcell{position:absolute;border-radius:6px}
+.kb-vcell{position:absolute;border-radius:6px;cursor:pointer;transition:background .15s}
+.kb-vcell:hover{background:rgba(255,255,255,.6)}
 .kb-vcell.on{background:#FFFFFF}
-.kb-filter{position:absolute;border-radius:8px;background-color:var(--d-gold);background-image:linear-gradient(rgba(255,255,255,.92),rgba(255,255,255,.92)),linear-gradient(rgba(0,0,0,.03),rgba(0,0,0,.03));cursor:pointer}
-.kb-stat{position:absolute;border-radius:20px;overflow:hidden;background-color:var(--d-gold);background-image:linear-gradient(rgba(255,255,255,.97),rgba(255,255,255,.97))}
-.kb-table{position:absolute;border-radius:20px;overflow:hidden;background-color:var(--d-gold);background-image:linear-gradient(rgba(255,255,255,.97),rgba(255,255,255,.97))}
+.kb-filter{position:absolute;border-radius:8px;background-color:var(--d-gold);background-image:linear-gradient(rgba(255,255,255,.92),rgba(255,255,255,.92)),linear-gradient(rgba(0,0,0,.03),rgba(0,0,0,.03));cursor:pointer;transition:filter .15s}
+.kb-filter:hover{filter:brightness(.96)}
+.kb-stat{position:absolute;border-radius:20px;overflow:hidden;background-color:var(--d-gold);background-image:linear-gradient(rgba(255,255,255,.97),rgba(255,255,255,.97));box-shadow:inset 0 0 0 1px #E5D8B8}
+.kb-table{position:absolute;border-radius:20px;overflow:hidden;background-color:var(--d-gold);background-image:linear-gradient(rgba(255,255,255,.97),rgba(255,255,255,.97));box-shadow:inset 0 0 0 1px #E5D8B8}
 .kb-thead{position:absolute;background-color:var(--d-gold);background-image:linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,.9))}
-.kb-row{position:absolute}
+.kb-row{position:absolute;transition:box-shadow .15s}
+.kb-row:hover{box-shadow:inset 0 0 0 999px rgba(0,154,68,.045)}
 .kb-row.zebra{background-color:var(--d-gold);background-image:linear-gradient(rgba(255,255,255,.92),rgba(255,255,255,.92)),linear-gradient(rgba(0,0,0,.02),rgba(0,0,0,.02))}
 .kb-check{position:absolute;width:16px;height:16px;border-radius:2px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #D9D9D9}
 .kb-stchip{position:absolute;border-radius:7px}
+.kb-act{cursor:pointer;transition:filter .15s}
+.kb-act:hover{filter:brightness(.75);text-decoration:underline}
 
 </style>
 </head>
@@ -2967,6 +2983,7 @@ window.__D2D_ASSETS={"almanac-paint":"data:image/png;base64,iVBORw0KGgoAAAANSUhE
       .filter(function (e) { return !/d2dCvSrc|d2dCvCard|d2dCvFq|d2dCvAns/.test(e.id) && !e.classList.contains('d2d-cv-bub'); });
     else if (page === 'path') units = [].slice.call(b.querySelectorAll('.tp-head,.tp-pill,.tp-semcard,.tp-col,.tp-scol,.tp-row')).slice(0, 12);
     else if (page === 'career') units = [].slice.call(b.querySelectorAll('.cm-head,.cm-stat,.cm-glass,.cm-job')).slice(0, 12);
+    else if (page === 'kb') units = [].slice.call(b.querySelectorAll('.kb-search,.kb-graphcard,.kb-stat,.kb-table'));
     else if (page === 'archive') units = [].slice.call(b.children);
     else {
       var lg = b.querySelector('.d2d-legacy #page');
@@ -2975,7 +2992,8 @@ window.__D2D_ASSETS={"almanac-paint":"data:image/png;base64,iVBORw0KGgoAAAANSUhE
     units = outermost(units);
     /* 档案气泡 / 学伴胶囊改用 v14 专属入场（环上 pop / 侧向滑入），不再走通用级联 */
     var casSel = page === 'archive' ? CAS.replace(',.d2d-abub', '')
-      : page === 'chat' ? CAS.replace(',.d2d-cap', '') : CAS;
+      : page === 'chat' ? CAS.replace(',.d2d-cap', '')
+      : page === 'kb' ? '.kb-row,.kb-chip,.kb-pill' : CAS;
     /* 首屏判定：只要有一像素落在视口内就走入场，绝不把「已可见的卡」藏起来等滚动 */
     var sr = S.scr.getBoundingClientRect(), fold = sr.top + sr.height - 1, n = 0;
     rvIO = new IntersectionObserver(function (es) {
@@ -4699,12 +4717,15 @@ window.__D2D_ASSETS={"almanac-paint":"data:image/png;base64,iVBORw0KGgoAAAANSUhE
     T('统一搜索文件与灵感，快速找到你积累的知识', { x: 179, y: 58, s: 15, lh: 18, w: 400, c: 'sub' }, a1);
     var sb = box('kb-sbar', 24, 96, 792, 60, a1);
     img('kb-ic-search', 22, 18, 24, 24, sb);
-    T('搜索文件、灵感、主题、知识点、人物、日期等...', { x: 58, y: 17, s: 16, lh: 26, w: 400, col: '#7F7E8C' }, sb);
+    var inp = mk('input', 'kb-input', '', sb);
+    inp.type = 'text'; inp.placeholder = '搜索文件、灵感、主题、知识点、人物、日期等...';
     var send = box('kb-send', 738, 6, 48, 48, sb);
+    send.setAttribute('data-act', 'kbsearch');
     img('kb-ic-send', 13, 13, 22, 22, send);
     T('试试这些：', { x: 32, y: 178.5, s: 14, lh: 17, w: 400, c: 'sub' }, a1);
     [['湖州职业技术学院试卷', 113, 162], ['市场营销学教学资料', 287, 149], ['人工智能研究报告', 448, 135]].forEach(function (c) {
       var ch = box('kb-chip', c[1], 172, c[2], 30, a1);
+      ch.setAttribute('data-act', 'kbchip'); ch.setAttribute('data-q', c[0]);
       T(c[0], { x: 12, y: 5, s: 14, lh: 20, w: 400, col: '#494759' }, ch);
     });
     /* ---- 右上：文件知识图谱卡 ---- */
@@ -4724,23 +4745,29 @@ window.__D2D_ASSETS={"almanac-paint":"data:image/png;base64,iVBORw0KGgoAAAANSUhE
     img('section-icon', 20, 284, 20, 20, card);
     T('个人文件', { x: 48, y: 286, s: 22, lh: 26.4, w: 900, f: 's', c: 'dk' }, card);
     var pills = [['个人云盘', 164, 88, 1], ['对话上传', 264, 88, 0], ['对话 AI 生成', 364, 108, 0], ['灵感', 484, 60, 0]];
-    pills.forEach(function (p) {
+    pills.forEach(function (p, pi) {
       var pl = box('kb-pill' + (p[3] ? ' on' : ''), p[1], 277, p[2], 34, card);
+      pl.setAttribute('data-act', 'kbpill'); pl.setAttribute('data-i', pi);
       T(p[0], { x: 16, y: 8, s: 14, lh: 18, w: p[3] ? 700 : 400, col: p[3] ? '#FFFFFF' : '#494759' }, pl);
     });
     mk('i', 'kb-rule', 'left:544px;top:293.5px;width:647px;height:1px', card);
     var up = box('kb-btn-green', 1211, 276, 110, 36, card);
+    up.setAttribute('data-act', 'kbupload');
     img('kb-ic-upload', 18, 11.3, 12, 12.7, up);
     T('上传文件', { x: 38, y: 8, s: 14, lh: 20, w: 500, col: '#FFFFFF' }, up);
     var nf = box('kb-btn-white', 1337, 276, 123, 36, card);
+    nf.setAttribute('data-act', 'kbnew');
     img('kb-ic-newfolder', 17.3, 12, 13.3, 12, nf);
     T('新建文件夹', { x: 38, y: 8, s: 14, lh: 20, w: 500, c: 'dk' }, nf);
     var vt = box('kb-vtoggle', 1480, 276, 68, 36, card);
     var v1 = box('kb-vcell on', 3, 3, 30, 30, vt);
+    v1.setAttribute('data-act', 'kbview'); v1.setAttribute('data-v', 'list');
     img('kb-ic-list', 9, 9, 12, 12, v1);
     var v2 = box('kb-vcell', 35, 3, 30, 30, vt);
+    v2.setAttribute('data-act', 'kbview'); v2.setAttribute('data-v', 'grid');
     img('kb-ic-grid', 9, 9, 12, 12, v2);
     var ft = box('kb-filter', 1560, 276, 36, 36, card);
+    ft.setAttribute('data-act', 'kbfilter');
     img('kb-ic-filter', 11.6, 13.2, 12.3, 11, ft);
     /* ---- 三统计卡 ---- */
     var stats = [
@@ -4768,12 +4795,12 @@ window.__D2D_ASSETS={"almanac-paint":"data:image/png;base64,iVBORw0KGgoAAAANSUhE
     [['名称', 90], ['状态', 696], ['修改日期', 856], ['文件大小', 1096], ['种类', 1206], ['操作', 1316]].forEach(function (h) {
       T(h[0], { x: h[1], y: 17.5, s: 16, lh: 19, w: 400, col: '#664800' }, th);
     });
-    KB_ROWS.forEach(function (r, i) {
+    function addRow(r, i) {
       var y = 54 + i * 64;
       var row = box('kb-row' + (i % 2 ? ' zebra' : ''), 0, y, 1576, 64, tb);
       mk('i', 'kb-check', 'left:27px;top:24px', row);
       img(r.ic, 86, 17, 30, 30, row);
-      if (i === 0) {
+      if (i === 0 && !r.desc) {
         T(r.name, { x: 128, y: 22, s: 14, lh: 20, w: 500, c: 'dk' }, row);
       } else {
         T(r.name, { x: 128, y: 12, s: 14, lh: 20, w: 500, c: 'dk', wd: 552, clip: 1 }, row);
@@ -4789,9 +4816,47 @@ window.__D2D_ASSETS={"almanac-paint":"data:image/png;base64,iVBORw0KGgoAAAANSUhE
       T(r.date, { x: 876, y: 23.5, s: 14, lh: 17, w: 400, c: 'sub' }, row);
       T(r.size, { x: 1116, y: 23.5, s: 14, lh: 17, w: 400, c: 'sub' }, row);
       T(r.type, { x: 1226, y: 23.5, s: 14, lh: 17, w: 400, c: 'sub' }, row);
-      T('问文件', { x: 1336, y: 22, s: 14, lh: 20, w: 500, col: '#009A44' }, row);
-      T('模板填充', { x: 1408, y: 22, s: 14, lh: 20, w: 500, col: '#009A44' }, row);
-    });
+      var ask = T('问文件', { x: 1336, y: 22, s: 14, lh: 20, w: 500, col: '#009A44' }, row);
+      ask.className += ' kb-act'; ask.setAttribute('data-act', 'kbask'); ask.setAttribute('data-i', KB_ROWS.indexOf(r));
+      var fill = T('模板填充', { x: 1408, y: 22, s: 14, lh: 20, w: 500, col: '#009A44' }, row);
+      fill.className += ' kb-act'; fill.setAttribute('data-act', 'kbfill'); fill.setAttribute('data-i', KB_ROWS.indexOf(r));
+      return row;
+    }
+    function kbRender(q) {
+      [].forEach.call(tb.querySelectorAll('.kb-row'), function (e) { e.remove(); });
+      var list = KB_ROWS.filter(function (r) { return !q || (r.name + r.desc).indexOf(q) >= 0; });
+      if (!list.length) {
+        var em = box('kb-row', 0, 54, 1576, 64, tb);
+        T('未找到匹配「' + q + '」的文件', { x: 128, y: 22, s: 14, lh: 20, w: 400, col: '#7F7E8C' }, em);
+        return;
+      }
+      list.forEach(function (r, i) { addRow(r, i); });
+    }
+    kbRender('');
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') kbRender(inp.value.trim()); });
+    S.act = function (a, t) {
+      if (a === 'kbsearch') { var q = inp.value.trim(); kbRender(q); toast(q ? '已检索：' + q : '请输入检索词', 'info'); return true; }
+      if (a === 'kbchip') { inp.value = t.getAttribute('data-q'); kbRender(inp.value); inp.focus(); return true; }
+      if (a === 'kbpill') {
+        [].forEach.call(card.querySelectorAll('.kb-pill'), function (e) {
+          var on = e === t;
+          e.classList.toggle('on', on);
+          var ti = e.querySelector('.dt i'); if (ti) ti.style.color = on ? '#FFFFFF' : '#494759';
+          var td = e.querySelector('.dt'); if (td) td.style.fontWeight = on ? 700 : 400;
+        });
+        toast('已切换来源：' + t.textContent, 'info'); return true;
+      }
+      if (a === 'kbupload') { toast('上传文件（演示）', 'info'); return true; }
+      if (a === 'kbnew') { toast('新建文件夹（演示）', 'info'); return true; }
+      if (a === 'kbview') {
+        [].forEach.call(card.querySelectorAll('.kb-vcell'), function (e) { e.classList.remove('on'); });
+        t.classList.add('on'); toast(t.getAttribute('data-v') === 'grid' ? '宫格视图（演示）' : '列表视图', 'info'); return true;
+      }
+      if (a === 'kbfilter') { toast('筛选文件类型（演示）', 'info'); return true; }
+      if (a === 'kbask') { toast('问文件：' + KB_ROWS[+t.getAttribute('data-i')].name + '（演示）', 'spark'); return true; }
+      if (a === 'kbfill') { toast('模板填充（演示）', 'info'); return true; }
+      return false;
+    };
     if (CAP) setH(1311);
   }
 
