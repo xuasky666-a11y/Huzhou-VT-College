@@ -1472,7 +1472,7 @@ button.node-row:hover .icon{color:var(--moss)}
 #d2dApp.cap{position:absolute;top:0;left:0;right:auto;bottom:auto;width:100%;height:auto;overflow:visible;scrollbar-width:none}
 #d2dApp.cap::-webkit-scrollbar{width:0;height:0}
 html.cap,html.cap body{height:auto!important;overflow:visible!important;scrollbar-width:none}
-html.cap #app,html.cap #login,html.cap #veil{display:none!important}
+html.cap #app{display:none!important}
 html.cap::-webkit-scrollbar,html.cap body::-webkit-scrollbar{width:0;height:0}
 /* capture 下 body 交给文档流：高度由内容决定，不再内部滚动 */
 #d2dApp.cap .d2d-body{height:auto!important;overflow:visible}
@@ -1480,15 +1480,13 @@ html.cap::-webkit-scrollbar,html.cap body::-webkit-scrollbar{width:0;height:0}
 #d2dApp.cap .d2d-legacy .joblist{max-height:none;overflow:visible}
 #d2dApp.cap .d2d-legacy .msgs{max-height:none!important}
 /* d2d 接管时隐藏旧壳，避免双滚动条 */
-body.d2d-on #app,body.d2d-on #login{visibility:hidden}
+body.d2d-on #app{visibility:hidden}
 /* 旧壳浮层提到 d2d 舞台（z150）之上：抽屉 / 弹窗 / 身份下拉 / 引导 / 登录 */
 body.d2d-on #drop{z-index:230}
 body.d2d-on #drawerRoot .dmask{z-index:210}
 body.d2d-on #drawerRoot .drawer{z-index:215}
 body.d2d-on #modalRoot .mask{z-index:220}
 body.d2d-on #toast{z-index:240}
-body.d2d-on #veil{z-index:250}
-body.d2d-on #login{z-index:260}
 /* flex 子项禁收缩：容器宽取树值，文字自然宽溢出不影响左缘（左缘=pad+icon+gap 精确） */
 .d2d-chip>.di,.d2d-chip>.dt,.d2d-btn>.di,.d2d-btn>.dt,.d2d-cap>.di,.d2d-cap>.dt,
 .d2d-tbtn>.di,.d2d-tbtn>.dt,.d2d-cc .ir>.di,.d2d-cc .ir>.dt,.d2d-cc .ft>.di,.d2d-cc .ft>.dt,
