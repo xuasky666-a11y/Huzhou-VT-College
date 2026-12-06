@@ -2110,31 +2110,31 @@
      v45 · AI知识库 1:1（Figma 78:4941 / 内容 78:4946）
      坐标均为内容卡(1616×1196)相对值；搜索卡+知识图谱卡+个人文件头+三统计卡+文件表。
      ============================================================ */
-  var KB_IC = { folder: 'kb-ic-folder', docx: 'kb-ic-doc', pdf: 'kb-ic-pdf', pptx: 'kb-ic-ppt', xlsx: 'kb-ic-xlsx', md: 'kb-ic-md', png: 'kb-ic-img', zip: 'kb-ic-zip' };
+  var KB_IC = { folder: 'kb-ic-folder', docx: 'kb-ic-doc', xlsx: 'kb-ic-xlsx', pdf: 'kb-ic-pdf', txt: 'kb-ic-txt', dbf: 'kb-ic-dbf', csv: 'kb-ic-csv' };
   var KB_ROWS = [
     { type: 'folder', name: '市场营销学', desc: '', st: 1, date: '2026-11-27 14:50:59', size: '521.9 MB' },
     { type: 'docx', name: '试卷模板_湖州职业技术学院_已填写.docx', desc: '该文档为湖州职业技术学院《市场营销学》课程的2026版期末考试试卷（A卷与B卷）及其配套参考答案、评分标准', st: 0, date: '2026-11-25 14:50:36', size: '131.8 KB' },
     { type: 'pdf', name: '市场营销学_期末复习提纲.pdf', desc: '整理自课堂笔记的期末复习提纲，覆盖4P理论、STP细分与消费者行为模型，含历年真题考点标注', st: 1, date: '2026-11-21 20:05:32', size: '541.8 KB' },
-    { type: 'pptx', name: '小组汇报_校园咖啡品牌策划.pptx', desc: '小组作业终稿：校园咖啡品牌定位、视觉识别与开业活动方案，共24页，含分工与排练备注', st: 1, date: '2026-11-18 16:42:48', size: '9.4 MB' },
+    { type: 'txt', name: '小组汇报_校园咖啡品牌策划_讲稿.txt', desc: '小组作业终稿讲稿：校园咖啡品牌定位、视觉识别与开业活动方案，含分工与排练备注', st: 1, date: '2026-11-18 16:42:48', size: '9.4 KB' },
     { type: 'xlsx', name: '章节题库_市场营销学.xlsx', desc: '该文档是一份市场营销学的考试题库，包含单选题、判断题和简答题三种题型，覆盖核心概念与营销环境分析', st: 1, date: '2026-11-11 12:02:29', size: '41.8 KB' },
     { type: 'docx', name: '教学大纲_市场营销学.docx', desc: '该文档为湖州职业技术学院《市场营销学》课程（2026版）的教学大纲，涵盖课程基本信息、学分学时与考核方式', st: 1, date: '2026-11-10 22:46:22', size: '38.2 KB' },
-    { type: 'md', name: '读书笔记_定位_里斯特劳特.md', desc: '《定位》读书摘记与心智阶梯模型梳理，附三条可迁移到校园品牌策划的结论', st: 1, date: '2026-11-08 09:12:03', size: '12.6 KB' },
-    { type: 'png', name: '海报草图_社团招新_v3.png', desc: '社团招新海报第三版草图，绿金配色与白鹭IP居中构图，待导出印刷稿', st: 0, date: '2026-11-06 21:33:40', size: '2.8 MB' },
+    { type: 'txt', name: '读书笔记_定位_里斯特劳特.txt', desc: '《定位》读书摘记与心智阶梯模型梳理，附三条可迁移到校园品牌策划的结论', st: 1, date: '2026-11-08 09:12:03', size: '12.6 KB' },
+    { type: 'csv', name: '社团招新_报名名单.csv', desc: '社团招新报名导出名单：姓名/学院/意向岗位三列，待去重与面试排期', st: 0, date: '2026-11-06 21:33:40', size: '2.8 KB' },
     { type: 'docx', name: '命题说明书_教务处2026版.docx', desc: '该文档为湖州职业技术学院教务处印发的2026版课程期末考核命题说明书，规定各类课程期末命题规范', st: 1, date: '2026-11-05 10:20:11', size: '37.3 KB' },
-    { type: 'zip', name: '实训素材包_新能源电池拆解.zip', desc: '实训课素材合集：拆解步骤图、安全规范与记录表模板，解压后按周次归档', st: 1, date: '2026-11-03 15:02:57', size: '86.4 MB' },
+    { type: 'dbf', name: '实训素材包_新能源电池拆解_索引.dbf', desc: '实训课素材索引库：拆解步骤图、安全规范与记录表模板的字段索引，按周次归档', st: 1, date: '2026-11-03 15:02:57', size: '86.4 KB' },
     { type: 'docx', name: '往年试卷_2025秋_期末A卷.docx', desc: '该文档为湖州职业技术学院《市场营销学》2025-2026学年第一学期期末试卷（A卷）及参考答案', st: 1, date: '2026-10-28 19:44:02', size: '39.8 KB' },
     { type: 'pdf', name: '证书扫描件_红十字急救员.pdf', desc: '红十字急救员培训合格证书扫描件，用于第二课堂学分认定与毕业核对', st: 1, date: '2026-10-22 08:30:15', size: '1.2 MB' },
     { type: 'docx', name: '往年试卷_2024秋_期末A卷.docx', desc: '该文档为湖州职业技术学院2024-2025学年第一学期《市场营销学》期末试卷（A卷）及参考答案', st: 1, date: '2026-10-15 14:11:48', size: '39.5 KB' },
     { type: 'xlsx', name: '第二课堂学分台账_2026秋.xlsx', desc: '个人第二课堂学分自助台账：志愿时长、讲座签到与竞赛获奖折算，待学院核对', st: 0, date: '2026-10-09 17:26:33', size: '22.4 KB' },
-    { type: 'pptx', name: '职业规划答辩_新能源质检方向.pptx', desc: '职业规划课程答辩稿：目标岗位质检员的能力差距分析与三年补齐路径', st: 1, date: '2026-09-28 20:02:09', size: '6.1 MB' },
-    { type: 'md', name: '实习日志_第12周.md', desc: '岗位实习第12周日志：电池包下线检测跟岗记录，含三个关键动作与师傅点评', st: 1, date: '2026-09-21 18:40:52', size: '8.9 KB' },
-    { type: 'png', name: '作品集封面_检验记录范本.png', desc: '作品集封面导出稿：奶油底+松绿标题，用于毕业核对材料包', st: 1, date: '2026-09-14 11:05:27', size: '3.4 MB' },
+    { type: 'txt', name: '职业规划答辩_新能源质检方向_提纲.txt', desc: '职业规划课程答辩提纲：目标岗位质检员的能力差距分析与三年补齐路径', st: 1, date: '2026-09-28 20:02:09', size: '6.1 KB' },
+    { type: 'txt', name: '实习日志_第12周.txt', desc: '岗位实习第12周日志：电池包下线检测跟岗记录，含三个关键动作与师傅点评', st: 1, date: '2026-09-21 18:40:52', size: '8.9 KB' },
+    { type: 'dbf', name: '检验记录_样本数据.dbf', desc: '检验记录样本数据库：抽样批次/判定结果/复核人字段，用于毕业核对材料包', st: 1, date: '2026-09-14 11:05:27', size: '3.4 KB' },
     { type: 'docx', name: '简历_林知远_2026秋招.docx', desc: '秋招简历终稿：新能源质检方向，突出实训经历与证书，待投递前再核一遍联系方式', st: 0, date: '2026-09-08 09:55:14', size: '56.2 KB' },
     { type: 'pdf', name: '行业报告_动力电池2026.pdf', desc: '超星发现下载的动力电池行业年度报告，摘记了产能与回收政策两节供课堂讨论', st: 1, date: '2026-08-30 16:18:41', size: '12.7 MB' },
-    { type: 'zip', name: '课程资料包_电工电子.zip', desc: '电工与电子技术课程资料合集：课件、实验指导书与仿真工程文件', st: 1, date: '2026-08-22 10:02:36', size: '148.2 MB' },
+    { type: 'csv', name: '课程资料包_电工电子_成绩明细.csv', desc: '电工与电子技术课程成绩明细导出：平时/实验/期末三列加权，待核对', st: 1, date: '2026-08-22 10:02:36', size: '148.2 KB' },
     { type: 'docx', name: '认识实习总结_检测岗位.docx', desc: '认识实习总结：一天看懂质检岗位日常，记录三个关键动作与是否深走的判断', st: 1, date: '2026-08-15 19:22:58', size: '44.6 KB' },
     { type: 'xlsx', name: '体测成绩自助记录_2026.xlsx', desc: '体测各项目自助记录与达标线对照，缺数项标注待对接', st: 0, date: '2026-08-08 08:47:20', size: '15.3 KB' },
-    { type: 'md', name: '错题本_电工电子_第3章.md', desc: '第3章错题归因：基尔霍夫定律符号约定混淆，附重做记录', st: 1, date: '2026-07-30 21:12:44', size: '6.8 KB' },
+    { type: 'txt', name: '错题本_电工电子_第3章.txt', desc: '第3章错题归因：基尔霍夫定律符号约定混淆，附重做记录', st: 1, date: '2026-07-30 21:12:44', size: '6.8 KB' },
     { type: 'folder', name: '毕业设计_证据包', desc: '', st: 1, date: '2026-07-22 15:36:09', size: '322.5 MB' }
   ];
   function buildKb(S) {
@@ -2292,13 +2292,15 @@
         T('未找到匹配「' + kbQuery + '」的文件', { x: 128, y: 22, s: 14, lh: 20, w: 400, col: '#7F7E8C' }, em);
       } else slice.forEach(function (r, i) { addRow(r, i); });
       pg.innerHTML = '';
-      var nums = box('kb-pgnums', 954, 0, 0, 30, pg);
-      var prev = box('kb-pgbtn' + (kbPage <= 1 ? ' dis' : ''), 0, 0, 64, 30, nums);
-      prev.setAttribute('data-act', 'kbprev'); T('上一页', { x: 14, y: 6.5, s: 12, lh: 17, w: 400, col: kbPage <= 1 ? '#ACB4BF' : '#131B26' }, prev);
-      var x = 63;
       var win = [];
       for (var p = 1; p <= pages; p++) win.push(p);
       if (pages > 5) { win = []; var s0 = Math.max(1, Math.min(kbPage - 2, pages - 4)); for (var q = s0; q < s0 + 5; q++) win.push(q); }
+      /* 右对齐自适应：页码组右缘钉 1302，与跳转组(1332)间隔 30，跳转右缘 1456 与每页数量(1486)间隔 30 */
+      var numsW = 127 + 43 * win.length;
+      var nums = box('kb-pgnums', 1302 - numsW, 0, numsW, 30, pg);
+      var prev = box('kb-pgbtn' + (kbPage <= 1 ? ' dis' : ''), 0, 0, 64, 30, nums);
+      prev.setAttribute('data-act', 'kbprev'); T('上一页', { x: 14, y: 6.5, s: 12, lh: 17, w: 400, col: kbPage <= 1 ? '#ACB4BF' : '#131B26' }, prev);
+      var x = 63;
       win.forEach(function (p) {
         var b = box('kb-pgbtn' + (p === kbPage ? ' on' : ''), x, 0, 44, 30, nums);
         b.setAttribute('data-act', 'kbpage'); b.setAttribute('data-p', p);
