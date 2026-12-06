@@ -2095,6 +2095,130 @@
       });
     });
   }
+  /* ============================================================
+     v45 · AI知识库 1:1（Figma 78:4941 / 内容 78:4946）
+     坐标均为内容卡(1616×1196)相对值；搜索卡+知识图谱卡+个人文件头+三统计卡+文件表。
+     ============================================================ */
+  var KB_ROWS = [
+    { ic: 'kb-ic-folder', name: '文件夹', desc: '', st: 1, date: '2026-11-27 14:50:59', size: '521.9 MB', type: '-' },
+    { ic: 'kb-ic-doc', name: '试卷模板_湖州职业技术学院_已填写.docx', desc: '该文档为湖州职业技术学院《市场营销学》课程的2026版期末考试试卷（A卷与B卷）及其配套参考答案、评', st: 0, date: '2026-11-25 14:50:36', size: '131.8 KB', type: 'docx' },
+    { ic: 'kb-ic-doc', name: '试卷模板_湖州职业技术学院_已填写.docx', desc: '该文档包含湖州职业技术学院《市场营销学》课程的2026版期末考试试卷（A卷与B卷）、参考答案及评分标', st: 1, date: '2026-11-11 20:05:32', size: '541.8 KB', type: 'docx' },
+    { ic: 'kb-ic-doc', name: '试卷模板_湖州职业技术学院_已填写.docx', desc: '该文档为湖州职业技术学院《市场营销学》课程的期末考试全套资料，包含A卷和B卷两份试卷。内容涵盖单项选', st: 1, date: '2026-11-11 16:42:48', size: '914.8 KB', type: 'docx' },
+    { ic: 'kb-ic-doc', name: '试卷模板_湖州职业技术学院_已填写.docx', desc: '该文档为湖州职业技术学院市场营销学课程的期末考试试卷（含A卷与B卷）及参考答案。内容涵盖单项选择题、', st: 1, date: '2026-11-11 12:02:29', size: '41.8 KB', type: 'docx' },
+    { ic: 'kb-ic-doc', name: '教学大纲_市场营销学.docx', desc: '该文档为湖州职业技术学院《市场营销学》课程（2026版）的教学大纲。内容涵盖课程基本信息（学分、学时', st: 1, date: '2026-11-10 22:46:22', size: '38.2 KB', type: 'docx' },
+    { ic: 'kb-ic-doc', name: '命题说明书_教务处2026版.docx', desc: '该文档为湖州职业技术学院教务处印发的2026版课程期末考核命题说明书。文档详细规定了本学期各类课程期', st: 1, date: '2026-11-10 22:46:22', size: '37.3 KB', type: 'docx' },
+    { ic: 'kb-ic-doc', name: '往年试卷_2025秋_期末A卷.docx', desc: '该文档为湖州职业技术学院《市场营销学》2025-2026学年第一学期期末试卷（A卷）及其参考答案。试', st: 1, date: '2026-11-10 22:46:22', size: '39.8 KB', type: 'docx' },
+    { ic: 'kb-ic-doc', name: '往年试卷_2024秋_期末A卷.docx', desc: '该文档为湖州职业技术学院2024-2025学年第一学期《市场营销学》期末试卷（A卷）及参考答案。试卷', st: 1, date: '2026-11-10 22:46:22', size: '39.5 KB', type: 'docx' },
+    { ic: 'kb-ic-xlsx', name: '章节题库_市场营销学.xlsx', desc: '该文档是一份市场营销学的考试题库，包含单选题、判断题和简答题三种题型。内容覆盖市场营销的核心概念、营', st: 1, date: '2026-11-10 22:46:22', size: '8.8 KB', type: 'xlsx' }
+  ];
+  function buildKb(S) {
+    S.body.style.margin = '76px 24px 24px';
+    var H = CAP ? 1196 : Math.max(1196, S.scr.clientHeight - 100);
+    S.body.style.height = H + 'px';
+    var card = box('kb-card', 0, 0, 1616, H, S.body);
+    /* ---- 左上：自然语言搜索卡 ---- */
+    var a1 = box('kb-search', 20, 20, 840, 226, card);
+    img('kb-mascot', 34, -7.4, 115, 140.2, a1);
+    T('用自然语言搜索 文件 与 灵感', { x: 179, y: 24, s: 20, lh: 26, w: 700, c: 'dk' }, a1);
+    T('统一搜索文件与灵感，快速找到你积累的知识', { x: 179, y: 58, s: 15, lh: 18, w: 400, c: 'sub' }, a1);
+    var sb = box('kb-sbar', 24, 96, 792, 60, a1);
+    img('kb-ic-search', 22, 18, 24, 24, sb);
+    T('搜索文件、灵感、主题、知识点、人物、日期等...', { x: 58, y: 17, s: 16, lh: 26, w: 400, col: '#7F7E8C' }, sb);
+    var send = box('kb-send', 738, 6, 48, 48, sb);
+    img('kb-ic-send', 13, 13, 22, 22, send);
+    T('试试这些：', { x: 32, y: 178.5, s: 14, lh: 17, w: 400, c: 'sub' }, a1);
+    [['湖州职业技术学院试卷', 113, 162], ['市场营销学教学资料', 287, 149], ['人工智能研究报告', 448, 135]].forEach(function (c) {
+      var ch = box('kb-chip', c[1], 172, c[2], 30, a1);
+      T(c[0], { x: 12, y: 5, s: 14, lh: 20, w: 400, col: '#494759' }, ch);
+    });
+    /* ---- 右上：文件知识图谱卡 ---- */
+    var a2 = box('kb-graphcard', 876, 20, 720, 226, card);
+    T('文件知识图谱', { x: 30, y: 24, s: 20, lh: 26, w: 700, c: 'dk' }, a2);
+    var ac = box('kb-arrowc', 159, 25, 24, 24, a2);
+    img('kb-ic-arrow13', 6.5, 5.5, 13, 13, ac);
+    T('发现文件之间的实体与关联', { x: 30, y: 60, s: 15, lh: 18, w: 400, c: 'sub' }, a2);
+    T('107', { x: 30, y: 128, s: 28, lh: 34, w: 700, f: 's', col: '#0C1F1A' }, a2);
+    T('个', { x: 88, y: 143, s: 12, lh: 19, w: 400, col: '#93A198' }, a2);
+    T('文件实体数', { x: 30, y: 178, s: 15, lh: 18, w: 400, c: 'sub' }, a2);
+    T('84', { x: 144, y: 128, s: 28, lh: 34, w: 700, f: 's', col: '#0C1F1A' }, a2);
+    T('条', { x: 185, y: 143, s: 12, lh: 19, w: 400, col: '#93A198' }, a2);
+    T('关系数', { x: 144, y: 178, s: 15, lh: 18, w: 400, c: 'sub' }, a2);
+    img('kb-graph', 238, 0, 482, 226, a2);
+    /* ---- 个人文件头 ---- */
+    img('section-icon', 20, 284, 20, 20, card);
+    T('个人文件', { x: 48, y: 286, s: 22, lh: 26.4, w: 900, f: 's', c: 'dk' }, card);
+    var pills = [['个人云盘', 164, 88, 1], ['对话上传', 264, 88, 0], ['对话 AI 生成', 364, 108, 0], ['灵感', 484, 60, 0]];
+    pills.forEach(function (p) {
+      var pl = box('kb-pill' + (p[3] ? ' on' : ''), p[1], 277, p[2], 34, card);
+      T(p[0], { x: 16, y: 8, s: 14, lh: 18, w: p[3] ? 700 : 400, col: p[3] ? '#FFFFFF' : '#494759' }, pl);
+    });
+    mk('i', 'kb-rule', 'left:544px;top:293.5px;width:647px;height:1px', card);
+    var up = box('kb-btn-green', 1211, 276, 110, 36, card);
+    img('kb-ic-upload', 18, 11.3, 12, 12.7, up);
+    T('上传文件', { x: 38, y: 8, s: 14, lh: 20, w: 500, col: '#FFFFFF' }, up);
+    var nf = box('kb-btn-white', 1337, 276, 123, 36, card);
+    img('kb-ic-newfolder', 17.3, 12, 13.3, 12, nf);
+    T('新建文件夹', { x: 38, y: 8, s: 14, lh: 20, w: 500, c: 'dk' }, nf);
+    var vt = box('kb-vtoggle', 1480, 276, 68, 36, card);
+    var v1 = box('kb-vcell on', 3, 3, 30, 30, vt);
+    img('kb-ic-list', 9, 9, 12, 12, v1);
+    var v2 = box('kb-vcell', 35, 3, 30, 30, vt);
+    img('kb-ic-grid', 9, 9, 12, 12, v2);
+    var ft = box('kb-filter', 1560, 276, 36, 36, card);
+    img('kb-ic-filter', 11.6, 13.2, 12.3, 11, ft);
+    /* ---- 三统计卡 ---- */
+    var stats = [
+      ['kb-ill-folder', '全部文件', '较上周 ↑10%', '37', 20],
+      ['kb-ill-ai', 'AI已理解', '较上周 ↑5%', '27', 552],
+      ['kb-ill-wait', '待解析', '较上周 -', '10', 1084]
+    ];
+    stats.forEach(function (st, i) {
+      var sc = box('kb-stat', st[4], 342, 512, 128, card);
+      img(st[0], 36, 24, 80, 80, sc);
+      T(st[1], { x: 152, y: 32.5, s: 20, lh: 24, w: 700, c: 'dk' }, sc);
+      T(st[2], { x: i === 2 ? 228 : (i === 1 ? 248 : 247), y: 34.5, s: 14, lh: 20, w: 400, col: '#166349' }, sc);
+      T(st[3], { x: 152, y: 64.5, s: 24, lh: 31, w: 700, f: 's', col: '#0C1F1A', ls: 1 }, sc);
+      T('个', { x: 190, y: 74.5, s: 13, lh: 21, w: 400, col: '#93A198' }, sc);
+      if (i === 2) {
+        var vb = box('kb-btn-white', 379, 45.5, 97, 37, sc);
+        T('去查看', { x: 16, y: 8, s: 15, lh: 21, w: 500, c: 'dk' }, vb);
+        img('kb-ic-arrow16', 65, 10.5, 16, 16, vb);
+      }
+    });
+    /* ---- 文件表 ---- */
+    var tb = box('kb-table', 20, 490, 1576, 686, card);
+    var th = box('kb-thead', 0, 0, 1576, 54, tb);
+    mk('i', 'kb-check', 'left:27px;top:19px', th);
+    [['名称', 90], ['状态', 696], ['修改日期', 856], ['文件大小', 1096], ['种类', 1206], ['操作', 1316]].forEach(function (h) {
+      T(h[0], { x: h[1], y: 17.5, s: 16, lh: 19, w: 400, col: '#664800' }, th);
+    });
+    KB_ROWS.forEach(function (r, i) {
+      var y = 54 + i * 64;
+      var row = box('kb-row' + (i % 2 ? ' zebra' : ''), 0, y, 1576, 64, tb);
+      mk('i', 'kb-check', 'left:27px;top:24px', row);
+      img(r.ic, 86, 17, 30, 30, row);
+      if (i === 0) {
+        T(r.name, { x: 128, y: 22, s: 14, lh: 20, w: 500, c: 'dk' }, row);
+      } else {
+        T(r.name, { x: 128, y: 12, s: 14, lh: 20, w: 500, c: 'dk', wd: 552, clip: 1 }, row);
+        T(r.desc, { x: 128, y: 36, s: 12, lh: 16, w: 400, c: 'sub', wd: 552, clip: 1 }, row);
+      }
+      if (r.st) {
+        var chip = box('kb-stchip', 716, 19, 85, 26, row);
+        img('kb-ic-check', 6, 5, 16, 16, chip);
+        T('AI已理解', { x: 28, y: 4, s: 13, lh: 18, w: 400, c: 'dk' }, chip);
+      } else {
+        T('-', { x: 716, y: 22, s: 14, lh: 20, w: 400, col: '#4A5565' }, row);
+      }
+      T(r.date, { x: 876, y: 23.5, s: 14, lh: 17, w: 400, c: 'sub' }, row);
+      T(r.size, { x: 1116, y: 23.5, s: 14, lh: 17, w: 400, c: 'sub' }, row);
+      T(r.type, { x: 1226, y: 23.5, s: 14, lh: 17, w: 400, c: 'sub' }, row);
+      T('问文件', { x: 1336, y: 22, s: 14, lh: 20, w: 500, col: '#009A44' }, row);
+      T('模板填充', { x: 1408, y: 22, s: 14, lh: 20, w: 500, col: '#009A44' }, row);
+    });
+    if (CAP) setH(1311);
+  }
+
   function buildPathD2D(S) {
     S.body.style.margin = '76px 24px 24px';
     /* v42：视图级局部切换（ptViewSync）不清 cssText，须在此复位高度/resize 钩子，避免概览态残留约束主线/支线 */
@@ -2826,11 +2950,7 @@
     } else if (page === 'archive') {
       buildArchive(S);
     } else if (page === 'kb') {
-      /* v41：AI知识库二级页框架 —— 壳 + 空奶油内容卡（78:4946 设计稿内容区留空，待产品经理补内容） */
-      S.body.style.margin = '76px 24px 24px';
-      var kbh = CAP ? 865 : S.scr.clientHeight - 100;
-      S.body.style.height = kbh + 'px';
-      box('bg-g97', 0, 0, 1616, kbh, S.body, 'border-radius:24px;overflow:hidden');
+      buildKb(S);
     } else if (page === 'today') {
       var L = mk('div', '', 'position:absolute;left:0;top:0;width:1180px', S.body);
       var R = mk('div', '', 'position:absolute;left:1196px;top:0;width:420px', S.body);
