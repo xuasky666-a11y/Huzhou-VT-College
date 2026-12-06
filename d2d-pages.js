@@ -398,6 +398,15 @@
       if (lg) units = [].slice.call(lg.querySelectorAll('.panel,.career-grid>*,.res-grid>*,.grid>*,.trail2-card,.jobcard,.res-card,.kpis>*,.node-grid>*,.engage-grid>*'));
     }
     units = outermost(units);
+    /* v47：kb 圆环自转须在入场清理之后登记，否则被 moClean 取消 */
+    if (page === 'kb' && MO) {
+      var RD = [[312.2, 199.6, 60], [312.2, 199.6, 46], [312.25, 207.45, 34], [312.25, 199.55, 24]];
+      [].forEach.call(b.querySelectorAll('.kb-rings circle'), function (c, i) {
+        var r = RD[i] || RD[0];
+        c.style.transformOrigin = r[0] + 'px ' + r[1] + 'px';
+        moReg(c.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(' + (i % 2 ? -360 : 360) + 'deg)' }], { duration: r[2] * 1000, iterations: Infinity }));
+      });
+    }
     /* 档案气泡 / 学伴胶囊改用 v14 专属入场（环上 pop / 侧向滑入），不再走通用级联 */
     var casSel = page === 'archive' ? CAS.replace(',.d2d-abub', '')
       : page === 'chat' ? CAS.replace(',.d2d-cap', '')
@@ -2101,21 +2110,36 @@
      v45 · AI知识库 1:1（Figma 78:4941 / 内容 78:4946）
      坐标均为内容卡(1616×1196)相对值；搜索卡+知识图谱卡+个人文件头+三统计卡+文件表。
      ============================================================ */
+  var KB_IC = { folder: 'kb-ic-folder', docx: 'kb-ic-doc', pdf: 'kb-ic-pdf', pptx: 'kb-ic-ppt', xlsx: 'kb-ic-xlsx', md: 'kb-ic-md', png: 'kb-ic-img', zip: 'kb-ic-zip' };
   var KB_ROWS = [
-    { ic: 'kb-ic-folder', name: '文件夹', desc: '', st: 1, date: '2026-11-27 14:50:59', size: '521.9 MB', type: '-' },
-    { ic: 'kb-ic-doc', name: '试卷模板_湖州职业技术学院_已填写.docx', desc: '该文档为湖州职业技术学院《市场营销学》课程的2026版期末考试试卷（A卷与B卷）及其配套参考答案、评', st: 0, date: '2026-11-25 14:50:36', size: '131.8 KB', type: 'docx' },
-    { ic: 'kb-ic-doc', name: '试卷模板_湖州职业技术学院_已填写.docx', desc: '该文档包含湖州职业技术学院《市场营销学》课程的2026版期末考试试卷（A卷与B卷）、参考答案及评分标', st: 1, date: '2026-11-11 20:05:32', size: '541.8 KB', type: 'docx' },
-    { ic: 'kb-ic-doc', name: '试卷模板_湖州职业技术学院_已填写.docx', desc: '该文档为湖州职业技术学院《市场营销学》课程的期末考试全套资料，包含A卷和B卷两份试卷。内容涵盖单项选', st: 1, date: '2026-11-11 16:42:48', size: '914.8 KB', type: 'docx' },
-    { ic: 'kb-ic-doc', name: '试卷模板_湖州职业技术学院_已填写.docx', desc: '该文档为湖州职业技术学院市场营销学课程的期末考试试卷（含A卷与B卷）及参考答案。内容涵盖单项选择题、', st: 1, date: '2026-11-11 12:02:29', size: '41.8 KB', type: 'docx' },
-    { ic: 'kb-ic-doc', name: '教学大纲_市场营销学.docx', desc: '该文档为湖州职业技术学院《市场营销学》课程（2026版）的教学大纲。内容涵盖课程基本信息（学分、学时', st: 1, date: '2026-11-10 22:46:22', size: '38.2 KB', type: 'docx' },
-    { ic: 'kb-ic-doc', name: '命题说明书_教务处2026版.docx', desc: '该文档为湖州职业技术学院教务处印发的2026版课程期末考核命题说明书。文档详细规定了本学期各类课程期', st: 1, date: '2026-11-10 22:46:22', size: '37.3 KB', type: 'docx' },
-    { ic: 'kb-ic-doc', name: '往年试卷_2025秋_期末A卷.docx', desc: '该文档为湖州职业技术学院《市场营销学》2025-2026学年第一学期期末试卷（A卷）及其参考答案。试', st: 1, date: '2026-11-10 22:46:22', size: '39.8 KB', type: 'docx' },
-    { ic: 'kb-ic-doc', name: '往年试卷_2024秋_期末A卷.docx', desc: '该文档为湖州职业技术学院2024-2025学年第一学期《市场营销学》期末试卷（A卷）及参考答案。试卷', st: 1, date: '2026-11-10 22:46:22', size: '39.5 KB', type: 'docx' },
-    { ic: 'kb-ic-xlsx', name: '章节题库_市场营销学.xlsx', desc: '该文档是一份市场营销学的考试题库，包含单选题、判断题和简答题三种题型。内容覆盖市场营销的核心概念、营', st: 1, date: '2026-11-10 22:46:22', size: '8.8 KB', type: 'xlsx' }
+    { type: 'folder', name: '市场营销学', desc: '', st: 1, date: '2026-11-27 14:50:59', size: '521.9 MB' },
+    { type: 'docx', name: '试卷模板_湖州职业技术学院_已填写.docx', desc: '该文档为湖州职业技术学院《市场营销学》课程的2026版期末考试试卷（A卷与B卷）及其配套参考答案、评分标准', st: 0, date: '2026-11-25 14:50:36', size: '131.8 KB' },
+    { type: 'pdf', name: '市场营销学_期末复习提纲.pdf', desc: '整理自课堂笔记的期末复习提纲，覆盖4P理论、STP细分与消费者行为模型，含历年真题考点标注', st: 1, date: '2026-11-21 20:05:32', size: '541.8 KB' },
+    { type: 'pptx', name: '小组汇报_校园咖啡品牌策划.pptx', desc: '小组作业终稿：校园咖啡品牌定位、视觉识别与开业活动方案，共24页，含分工与排练备注', st: 1, date: '2026-11-18 16:42:48', size: '9.4 MB' },
+    { type: 'xlsx', name: '章节题库_市场营销学.xlsx', desc: '该文档是一份市场营销学的考试题库，包含单选题、判断题和简答题三种题型，覆盖核心概念与营销环境分析', st: 1, date: '2026-11-11 12:02:29', size: '41.8 KB' },
+    { type: 'docx', name: '教学大纲_市场营销学.docx', desc: '该文档为湖州职业技术学院《市场营销学》课程（2026版）的教学大纲，涵盖课程基本信息、学分学时与考核方式', st: 1, date: '2026-11-10 22:46:22', size: '38.2 KB' },
+    { type: 'md', name: '读书笔记_定位_里斯特劳特.md', desc: '《定位》读书摘记与心智阶梯模型梳理，附三条可迁移到校园品牌策划的结论', st: 1, date: '2026-11-08 09:12:03', size: '12.6 KB' },
+    { type: 'png', name: '海报草图_社团招新_v3.png', desc: '社团招新海报第三版草图，绿金配色与白鹭IP居中构图，待导出印刷稿', st: 0, date: '2026-11-06 21:33:40', size: '2.8 MB' },
+    { type: 'docx', name: '命题说明书_教务处2026版.docx', desc: '该文档为湖州职业技术学院教务处印发的2026版课程期末考核命题说明书，规定各类课程期末命题规范', st: 1, date: '2026-11-05 10:20:11', size: '37.3 KB' },
+    { type: 'zip', name: '实训素材包_新能源电池拆解.zip', desc: '实训课素材合集：拆解步骤图、安全规范与记录表模板，解压后按周次归档', st: 1, date: '2026-11-03 15:02:57', size: '86.4 MB' },
+    { type: 'docx', name: '往年试卷_2025秋_期末A卷.docx', desc: '该文档为湖州职业技术学院《市场营销学》2025-2026学年第一学期期末试卷（A卷）及参考答案', st: 1, date: '2026-10-28 19:44:02', size: '39.8 KB' },
+    { type: 'pdf', name: '证书扫描件_红十字急救员.pdf', desc: '红十字急救员培训合格证书扫描件，用于第二课堂学分认定与毕业核对', st: 1, date: '2026-10-22 08:30:15', size: '1.2 MB' },
+    { type: 'docx', name: '往年试卷_2024秋_期末A卷.docx', desc: '该文档为湖州职业技术学院2024-2025学年第一学期《市场营销学》期末试卷（A卷）及参考答案', st: 1, date: '2026-10-15 14:11:48', size: '39.5 KB' },
+    { type: 'xlsx', name: '第二课堂学分台账_2026秋.xlsx', desc: '个人第二课堂学分自助台账：志愿时长、讲座签到与竞赛获奖折算，待学院核对', st: 0, date: '2026-10-09 17:26:33', size: '22.4 KB' },
+    { type: 'pptx', name: '职业规划答辩_新能源质检方向.pptx', desc: '职业规划课程答辩稿：目标岗位质检员的能力差距分析与三年补齐路径', st: 1, date: '2026-09-28 20:02:09', size: '6.1 MB' },
+    { type: 'md', name: '实习日志_第12周.md', desc: '岗位实习第12周日志：电池包下线检测跟岗记录，含三个关键动作与师傅点评', st: 1, date: '2026-09-21 18:40:52', size: '8.9 KB' },
+    { type: 'png', name: '作品集封面_检验记录范本.png', desc: '作品集封面导出稿：奶油底+松绿标题，用于毕业核对材料包', st: 1, date: '2026-09-14 11:05:27', size: '3.4 MB' },
+    { type: 'docx', name: '简历_林知远_2026秋招.docx', desc: '秋招简历终稿：新能源质检方向，突出实训经历与证书，待投递前再核一遍联系方式', st: 0, date: '2026-09-08 09:55:14', size: '56.2 KB' },
+    { type: 'pdf', name: '行业报告_动力电池2026.pdf', desc: '超星发现下载的动力电池行业年度报告，摘记了产能与回收政策两节供课堂讨论', st: 1, date: '2026-08-30 16:18:41', size: '12.7 MB' },
+    { type: 'zip', name: '课程资料包_电工电子.zip', desc: '电工与电子技术课程资料合集：课件、实验指导书与仿真工程文件', st: 1, date: '2026-08-22 10:02:36', size: '148.2 MB' },
+    { type: 'docx', name: '认识实习总结_检测岗位.docx', desc: '认识实习总结：一天看懂质检岗位日常，记录三个关键动作与是否深走的判断', st: 1, date: '2026-08-15 19:22:58', size: '44.6 KB' },
+    { type: 'xlsx', name: '体测成绩自助记录_2026.xlsx', desc: '体测各项目自助记录与达标线对照，缺数项标注待对接', st: 0, date: '2026-08-08 08:47:20', size: '15.3 KB' },
+    { type: 'md', name: '错题本_电工电子_第3章.md', desc: '第3章错题归因：基尔霍夫定律符号约定混淆，附重做记录', st: 1, date: '2026-07-30 21:12:44', size: '6.8 KB' },
+    { type: 'folder', name: '毕业设计_证据包', desc: '', st: 1, date: '2026-07-22 15:36:09', size: '322.5 MB' }
   ];
   function buildKb(S) {
     S.body.style.margin = '76px 24px 24px';
-    var H = CAP ? 1196 : Math.max(1196, S.scr.clientHeight - 100);
+    var H = CAP ? 1254 : Math.max(1254, S.scr.clientHeight - 100);
     S.body.style.height = H + 'px';
     var card = box('kb-card', 0, 0, 1616, H, S.body);
     /* ---- 左上：自然语言搜索卡 ---- */
@@ -2148,7 +2172,29 @@
     T('84', { x: 144, y: 128, s: 28, lh: 34, w: 700, f: 's', col: '#0C1F1A' }, a2);
     T('条', { x: 185, y: 143, s: 12, lh: 19, w: 400, col: '#93A198' }, a2);
     T('关系数', { x: 144, y: 178, s: 15, lh: 18, w: 400, c: 'sub' }, a2);
-    img('kb-graph', 238, 0, 482, 226, a2);
+    /* 图谱插画分层：4 自转虚线圆环 + 装饰 + 文件夹下 + 文件icons + 文件夹上；hover 图标外移微放大 */
+    var gfx = box('kb-gfx', 238, 0, 482, 226, a2);
+    var rings = mk('svg', 'kb-rings', '', gfx);
+    rings.setAttribute('width', 482); rings.setAttribute('height', 226); rings.setAttribute('viewBox', '0 0 482 226');
+    var RINGS = [[312.2, 199.6, 314.2, 'rgba(255,243,184,.8)', '5 6', 60], [312.2, 199.6, 228, 'rgba(255,228,188,.6)', '5 5', 46], [312.25, 207.45, 170.95, '#FFDC8B', '4 4', 34], [312.25, 199.55, 99.45, '#FFD166', '3 4', 24]];
+    RINGS.forEach(function (r, i) {
+      var c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('cx', r[0]); c.setAttribute('cy', r[1]); c.setAttribute('r', r[2]);
+      c.setAttribute('fill', 'none'); c.setAttribute('stroke', r[3]); c.setAttribute('stroke-width', 1); c.setAttribute('stroke-dasharray', r[4]);
+      rings.appendChild(c);
+    });
+    img('kb-g-decor', 43.5, 7.5, 345, 222.2, gfx);
+    img('kb-g-foldbot', 201.6, 99.5, 227.2, 184.4, gfx);
+    var GIC = [[176.2, 62.3, 42], [269.5, 134.3, 53.8], [282.3, 192.9, 62.3], [362.8, 192.9, 62.3], [302.4, 17.1, 44], [213.2, 134.6, 54.5], [239, 192.9, 54.5], [409.2, 64.7, 32], [336.9, 199.2, 43.4], [349.6, 99.1, 44.1], [72.2, 137.7, 37.1], [308.9, 160.9, 50.7], [145.4, 192.1, 40.1], [268.1, 77.2, 62.4], [350.2, 151, 62.4]];
+    GIC.forEach(function (g, i) {
+      var cx = g[0] + g[2] / 2, cy = g[1] + g[2] / 2;
+      var dx = cx - 312, dy = cy - 200, L = Math.sqrt(dx * dx + dy * dy) || 1;
+      var im = img('kb-g-i' + (i + 1), g[0], g[1], g[2], g[2], gfx, 'kb-gicon');
+      im.style.setProperty('--ox', (dx / L * 6).toFixed(1) + 'px');
+      im.style.setProperty('--oy', (dy / L * 6).toFixed(1) + 'px');
+    });
+    img('kb-g-foldtop', 197.6, 126.2, 232.4, 157.6, gfx);
+    a2.setAttribute('data-act', 'kbgraph');
     /* ---- 个人文件头 ---- */
     img('section-icon', 20, 284, 20, 20, card);
     T('个人文件', { x: 48, y: 286, s: 22, lh: 26.4, w: 900, f: 's', c: 'dk' }, card);
@@ -2197,7 +2243,7 @@
       }
     });
     /* ---- 文件表 ---- */
-    var tb = box('kb-table', 20, 490, 1576, 686, card);
+    var tb = box('kb-table', 20, 490, 1576, 694, card);
     var th = box('kb-thead', 0, 0, 1576, 54, tb);
     mk('i', 'kb-check', 'left:27px;top:19px', th);
     [['名称', 90], ['状态', 696], ['修改日期', 856], ['文件大小', 1096], ['种类', 1206], ['操作', 1316]].forEach(function (h) {
@@ -2207,8 +2253,8 @@
       var y = 54 + i * 64;
       var row = box('kb-row' + (i % 2 ? ' zebra' : ''), 0, y, 1576, 64, tb);
       mk('i', 'kb-check', 'left:27px;top:24px', row);
-      img(r.ic, 86, 17, 30, 30, row);
-      if (i === 0 && !r.desc) {
+      img(KB_IC[r.type] || 'kb-ic-doc', 86, 17, 30, 30, row);
+      if (!r.desc) {
         T(r.name, { x: 128, y: 22, s: 14, lh: 20, w: 500, c: 'dk' }, row);
       } else {
         T(r.name, { x: 128, y: 12, s: 14, lh: 20, w: 500, c: 'dk', wd: 552, clip: 1 }, row);
@@ -2223,28 +2269,64 @@
       }
       T(r.date, { x: 876, y: 23.5, s: 14, lh: 17, w: 400, c: 'sub' }, row);
       T(r.size, { x: 1116, y: 23.5, s: 14, lh: 17, w: 400, c: 'sub' }, row);
-      T(r.type, { x: 1226, y: 23.5, s: 14, lh: 17, w: 400, c: 'sub' }, row);
+      T(r.type === 'folder' ? '-' : r.type, { x: 1226, y: 23.5, s: 14, lh: 17, w: 400, c: 'sub' }, row);
       var ask = T('问文件', { x: 1336, y: 22, s: 14, lh: 20, w: 500, col: '#009A44' }, row);
       ask.className += ' kb-act'; ask.setAttribute('data-act', 'kbask'); ask.setAttribute('data-i', KB_ROWS.indexOf(r));
       var fill = T('模板填充', { x: 1408, y: 22, s: 14, lh: 20, w: 500, col: '#009A44' }, row);
       fill.className += ' kb-act'; fill.setAttribute('data-act', 'kbfill'); fill.setAttribute('data-i', KB_ROWS.indexOf(r));
       return row;
     }
-    function kbRender(q) {
+    /* ---- 页码组件（91:5088）：上一页/页码/下一页 + 跳转 + 每页数量 ---- */
+    var kbPage = 1, kbPer = 10, kbQuery = '';
+    var pg = box('kb-pg', 20, 1204, 1576, 30, card);
+    function kbList() { return KB_ROWS.filter(function (r) { return !kbQuery || (r.name + r.desc).indexOf(kbQuery) >= 0; }); }
+    function renderTable() {
+      var list = kbList();
+      var pages = Math.max(1, Math.ceil(list.length / kbPer));
+      if (kbPage > pages) kbPage = pages;
       [].forEach.call(tb.querySelectorAll('.kb-row'), function (e) { e.remove(); });
-      var list = KB_ROWS.filter(function (r) { return !q || (r.name + r.desc).indexOf(q) >= 0; });
-      if (!list.length) {
+      var slice = list.slice((kbPage - 1) * kbPer, kbPage * kbPer);
+      if (!slice.length) {
         var em = box('kb-row', 0, 54, 1576, 64, tb);
-        T('未找到匹配「' + q + '」的文件', { x: 128, y: 22, s: 14, lh: 20, w: 400, col: '#7F7E8C' }, em);
-        return;
-      }
-      list.forEach(function (r, i) { addRow(r, i); });
+        T('未找到匹配「' + kbQuery + '」的文件', { x: 128, y: 22, s: 14, lh: 20, w: 400, col: '#7F7E8C' }, em);
+      } else slice.forEach(function (r, i) { addRow(r, i); });
+      pg.innerHTML = '';
+      var nums = box('kb-pgnums', 954, 0, 0, 30, pg);
+      var prev = box('kb-pgbtn' + (kbPage <= 1 ? ' dis' : ''), 0, 0, 64, 30, nums);
+      prev.setAttribute('data-act', 'kbprev'); T('上一页', { x: 14, y: 6.5, s: 12, lh: 17, w: 400, col: kbPage <= 1 ? '#ACB4BF' : '#131B26' }, prev);
+      var x = 64;
+      var win = [];
+      for (var p = 1; p <= pages; p++) win.push(p);
+      if (pages > 5) { win = []; var s0 = Math.max(1, Math.min(kbPage - 2, pages - 4)); for (var q = s0; q < s0 + 5; q++) win.push(q); }
+      win.forEach(function (p) {
+        var b = box('kb-pgbtn' + (p === kbPage ? ' on' : ''), x, 0, 44, 30, nums);
+        b.setAttribute('data-act', 'kbpage'); b.setAttribute('data-p', p);
+        T(String(p), { x: 0, y: 6.5, s: 12, lh: 17, w: 400, col: p === kbPage ? '#FFFFFF' : '#131B26', wd: 44, al: 'center' }, b);
+        x += 44;
+      });
+      var next = box('kb-pgbtn' + (kbPage >= pages ? ' dis' : ''), x, 0, 64, 30, nums);
+      next.setAttribute('data-act', 'kbnext'); T('下一页', { x: 14, y: 6.5, s: 12, lh: 17, w: 400, col: kbPage >= pages ? '#ACB4BF' : '#131B26' }, next);
+      var jump = box('kb-pgbtn', 1332, 0, 72, 30, pg);
+      T('第', { x: 8, y: 6.5, s: 12, lh: 17, w: 400, col: '#ACB4BF' }, jump);
+      var ji = mk('input', 'kb-jump', '', jump); ji.type = 'text'; ji.value = String(kbPage);
+      T('页', { x: 52, y: 6.5, s: 12, lh: 17, w: 400, col: '#ACB4BF' }, jump);
+      var jb = box('kb-pgbtn', 1404, 0, 52, 30, pg);
+      jb.setAttribute('data-act', 'kbjump'); T('跳转', { x: 14, y: 6.5, s: 12, lh: 17, w: 400, col: '#ACB4BF' }, jb);
+      var per = box('kb-pgbtn kb-per', 1486, 0, 90, 30, pg);
+      per.setAttribute('data-act', 'kbper'); T(kbPer + ' 条/页', { x: 14, y: 6.5, s: 12, lh: 17, w: 400, col: '#131B26' }, per);
+      img('kb-ic-arrowdn', 67.5, 11, 8, 4.6, per);
     }
-    kbRender('');
-    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') kbRender(inp.value.trim()); });
+    renderTable();
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { kbQuery = inp.value.trim(); kbPage = 1; renderTable(); } });
     S.act = function (a, t) {
-      if (a === 'kbsearch') { var q = inp.value.trim(); kbRender(q); toast(q ? '已检索：' + q : '请输入检索词', 'info'); return true; }
-      if (a === 'kbchip') { inp.value = t.getAttribute('data-q'); kbRender(inp.value); inp.focus(); return true; }
+      if (a === 'kbsearch') { kbQuery = inp.value.trim(); kbPage = 1; renderTable(); toast(kbQuery ? '已检索：' + kbQuery : '请输入检索词', 'info'); return true; }
+      if (a === 'kbchip') { inp.value = t.getAttribute('data-q'); kbQuery = inp.value; kbPage = 1; renderTable(); inp.focus(); return true; }
+      if (a === 'kbprev') { if (kbPage > 1) { kbPage--; renderTable(); } return true; }
+      if (a === 'kbnext') { var ps = Math.max(1, Math.ceil(kbList().length / kbPer)); if (kbPage < ps) { kbPage++; renderTable(); } return true; }
+      if (a === 'kbpage') { kbPage = +t.getAttribute('data-p'); renderTable(); return true; }
+      if (a === 'kbjump') { var v = parseInt(pg.querySelector('.kb-jump').value, 10); var ps2 = Math.max(1, Math.ceil(kbList().length / kbPer)); if (v >= 1 && v <= ps2) { kbPage = v; renderTable(); } else toast('页码超出范围（1-' + ps2 + '）', 'info'); return true; }
+      if (a === 'kbper') { kbPer = kbPer === 10 ? 20 : (kbPer === 20 ? 50 : 10); kbPage = 1; renderTable(); return true; }
+      if (a === 'kbgraph') { toast('文件知识图谱（演示）', 'spark'); return true; }
       if (a === 'kbpill') {
         [].forEach.call(card.querySelectorAll('.kb-pill'), function (e) {
           var on = e === t;
@@ -2265,7 +2347,7 @@
       if (a === 'kbfill') { toast('模板填充（演示）', 'info'); return true; }
       return false;
     };
-    if (CAP) setH(1311);
+    if (CAP) setH(1369);
   }
 
   function buildPathD2D(S) {
