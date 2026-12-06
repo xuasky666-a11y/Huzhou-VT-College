@@ -2145,7 +2145,8 @@
     /* ---- 左上：自然语言搜索卡 ---- */
     var a1 = box('kb-search', 20, 20, 840, 226, card);
     img('kb-mascot', 34, -7.4, 115, 140.2, a1);
-    T('用自然语言搜索 文件 与 灵感', { x: 179, y: 24, s: 20, lh: 26, w: 700, c: 'dk' }, a1);
+    var kt = mk('div', 'kb-title', '', a1);
+    kt.innerHTML = '用自然语言搜索 <span class="g">文件</span> 与 <span class="gr">灵感</span>';
     T('统一搜索文件与灵感，快速找到你积累的知识', { x: 179, y: 58, s: 15, lh: 18, w: 400, c: 'sub' }, a1);
     var sb = box('kb-sbar', 24, 96, 792, 60, a1);
     img('kb-ic-search', 22, 18, 24, 24, sb);
@@ -2196,8 +2197,8 @@
     img('kb-g-foldtop', 197.6, 126.2, 232.4, 157.6, gfx);
     a2.setAttribute('data-act', 'kbgraph');
     /* ---- 个人文件头 ---- */
-    img('section-icon', 20, 284, 20, 20, card);
-    T('个人文件', { x: 48, y: 286, s: 22, lh: 26.4, w: 900, f: 's', c: 'dk' }, card);
+    img('kb-sec-icon', 20, 284, 20, 20, card);
+    T('个人文件', { x: 48, y: 279.5, s: 22, lh: 26.4, w: 900, f: 's', c: 'dk' }, card);
     var pills = [['个人云盘', 164, 88, 1], ['对话上传', 264, 88, 0], ['对话 AI 生成', 364, 108, 0], ['灵感', 484, 60, 0]];
     pills.forEach(function (p, pi) {
       var pl = box('kb-pill' + (p[3] ? ' on' : ''), p[1], 277, p[2], 34, card);
@@ -2237,8 +2238,8 @@
       T(st[3], { x: 152, y: 64.5, s: 24, lh: 31, w: 700, f: 's', col: '#0C1F1A', ls: 1 }, sc);
       T('个', { x: 190, y: 74.5, s: 13, lh: 21, w: 400, col: '#93A198' }, sc);
       if (i === 2) {
-        var vb = box('kb-btn-white', 379, 45.5, 97, 37, sc);
-        T('去查看', { x: 16, y: 8, s: 15, lh: 21, w: 500, c: 'dk' }, vb);
+        var vb = box('kb-btn-soft', 379, 45.5, 97, 37, sc);
+        T('去查看', { x: 16, y: 8, s: 15, lh: 21, w: 500, col: '#009A44' }, vb);
         img('kb-ic-arrow16', 65, 10.5, 16, 16, vb);
       }
     });
@@ -2294,7 +2295,7 @@
       var nums = box('kb-pgnums', 954, 0, 0, 30, pg);
       var prev = box('kb-pgbtn' + (kbPage <= 1 ? ' dis' : ''), 0, 0, 64, 30, nums);
       prev.setAttribute('data-act', 'kbprev'); T('上一页', { x: 14, y: 6.5, s: 12, lh: 17, w: 400, col: kbPage <= 1 ? '#ACB4BF' : '#131B26' }, prev);
-      var x = 64;
+      var x = 63;
       var win = [];
       for (var p = 1; p <= pages; p++) win.push(p);
       if (pages > 5) { win = []; var s0 = Math.max(1, Math.min(kbPage - 2, pages - 4)); for (var q = s0; q < s0 + 5; q++) win.push(q); }
@@ -2302,7 +2303,7 @@
         var b = box('kb-pgbtn' + (p === kbPage ? ' on' : ''), x, 0, 44, 30, nums);
         b.setAttribute('data-act', 'kbpage'); b.setAttribute('data-p', p);
         T(String(p), { x: 0, y: 6.5, s: 12, lh: 17, w: 400, col: p === kbPage ? '#FFFFFF' : '#131B26', wd: 44, al: 'center' }, b);
-        x += 44;
+        x += 43;
       });
       var next = box('kb-pgbtn' + (kbPage >= pages ? ' dis' : ''), x, 0, 64, 30, nums);
       next.setAttribute('data-act', 'kbnext'); T('下一页', { x: 14, y: 6.5, s: 12, lh: 17, w: 400, col: kbPage >= pages ? '#ACB4BF' : '#131B26' }, next);
@@ -2310,7 +2311,7 @@
       T('第', { x: 8, y: 6.5, s: 12, lh: 17, w: 400, col: '#ACB4BF' }, jump);
       var ji = mk('input', 'kb-jump', '', jump); ji.type = 'text'; ji.value = String(kbPage);
       T('页', { x: 52, y: 6.5, s: 12, lh: 17, w: 400, col: '#ACB4BF' }, jump);
-      var jb = box('kb-pgbtn', 1404, 0, 52, 30, pg);
+      var jb = box('kb-pgbtn', 1403, 0, 52, 30, pg);
       jb.setAttribute('data-act', 'kbjump'); T('跳转', { x: 14, y: 6.5, s: 12, lh: 17, w: 400, col: '#ACB4BF' }, jb);
       var per = box('kb-pgbtn kb-per', 1486, 0, 90, 30, pg);
       per.setAttribute('data-act', 'kbper'); T(kbPer + ' 条/页', { x: 14, y: 6.5, s: 12, lh: 17, w: 400, col: '#131B26' }, per);
