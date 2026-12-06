@@ -51,9 +51,7 @@ for f in sorted(list((ROOT / 'assets/d2d').glob('*.png')) + list((ROOT / 'assets
     uri = 'data:' + mime + ';base64,' + base64.b64encode(f.read_bytes()).decode()
     html = html.replace('assets/d2d/' + f.name, uri)
 assert not re.findall(r'assets/d2d/[\w-]+\.(png|gif|webp)', html), '仍有未内联的 d2d 资产引用'
-# v42：index.html 的 veil 残留节点仍引用 egret.png（IDE 待审冲突暂不能改 index）→ 单文件以 1px 透明 PNG 替代，避免 file:// 404
-TINY = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
-html = html.replace('assets/egret.png', TINY)
+# v44：index.html 的 veil 死节点已物理删除（首帧裸渲染超大 IP 图的根因），不再需要 1px 透明图 workaround
 html = html.replace('assets/wordmark.png', wordmark).replace('assets/egret-bust.png', egretbust)
 html = html.replace('assets/ic-skill-1.png', skill1).replace('assets/ic-skill-2.png', skill2).replace('assets/ic-skill-3.png', skill3)
 # v18.1 页签图标：校徽 PNG 内联（icon / apple-touch-icon 两处引用）

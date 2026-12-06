@@ -2116,13 +2116,15 @@
     if (gate) {
       mc.style.overflow = 'hidden';
       S.body.style.height = availH + 'px';
-      /* 地图按可视高缩放铺满（transform 不改布局盒），水平居中，溢出由卡裁切；resize 经 S.onH 重算 */
+      /* 地图等比缩放居中：k 取「高向铺满」与「宽向留 20 内边距」的较小值，
+         横纵余量均分 → 左右/上下恒有 ≥20 间距（v47 修线上贴边裁切观感）；resize 经 S.onH 重算 */
       var gateFit = function () {
         var ah = CAP ? 820 : Math.max(560, S.scr.clientHeight - 100);
         availH = ah; mc.style.height = ah + 'px'; S.body.style.height = ah + 'px';
-        var k = (ah - 40) / 780;
+        var k = Math.min((ah - 40) / 780, (1616 - 40) / 1576);
+        var tx = (1576 - 1576 * k) / 2, ty = (ah - 40 - 780 * k) / 2;
         mp.style.transformOrigin = '0 0';
-        mp.style.transform = 'translate(' + ((1576 - 1576 * k) / 2) + 'px,0) scale(' + k + ')';
+        mp.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + k + ')';
         if (SH && SH.bar) SH.bar.sync();
       };
       gateFit(); S.onH = gateFit;

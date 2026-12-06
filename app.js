@@ -527,8 +527,6 @@ document.addEventListener('keydown', e => {
 /* ---------- 启动 ---------- */
 function init() {
   hydrateIcons();
-  /* v40：旧原型加载遮罩节点物理移除（index.html 存在 IDE 待审冲突不能直改）——加载中间页唯一口径为设计师奔跑 IP 页 */
-  const veil = document.getElementById('veil'); if (veil) veil.remove();
   const qs = new URLSearchParams(location.search);
   if (qs.get('d2d') === '1') { S.role = 'student'; S.loggedIn = true; S.loggedOut = false; }
   if (S.loggedIn) {
