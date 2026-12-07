@@ -460,8 +460,10 @@ function startPathLoad() { startLoad(function () { toast('引导完成，这是�
 
 /* ---------- 来信 / 换岗位 ---------- */
 function setJob(id) {
+  /* v53：库内岗位（JOB_LIB_*）也可设为目标，名称从 allJobs() 取；无 JOB_PATHS 时 jp() 回退 j1 路线 */
+  const j = allJobs().find(x => x.id === id); if (!j) return;
   S.job = id; save(); closeModal();
-  toast('已切换目标方向：' + JOBS.find(j => j.id === id).name, 'swap');
+  toast('已切换目标方向：' + j.name, 'swap');
   if (cur === 'career' && window.D2D && window.D2D.cmSync) window.D2D.cmSync(); else if (cur === 'path') go('path');
 }
 /* ---------- 事件 ---------- */

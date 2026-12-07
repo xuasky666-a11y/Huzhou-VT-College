@@ -2546,8 +2546,10 @@
       /* v35：删除自造白环残留（设计稿 60:4499 仅为尺寸 wrapper、无描边）；徽章脉冲环同删 */
       var bd = mk('i', 'cm-badge' + (n.gold ? ' gold' : ''), 'width:' + n.d + 'px;height:' + n.d + 'px;border-width:' + n.sw + 'px', g);
       /* v33b：数字改 flex 居中。原 left:0 绝对定位相对描边内缘(padding box)放置，被 sw 描边推偏右/下；
-         flex 居中作用于对称的 padding box，数字墨迹对准圆心（badge 中心）。 */
-      T(String(n.n), { flow: 1, s: n.fs, lh: n.fs * 1.3, w: 700, col: '#FFFDF6', k: 'cm-num' }, bd);
+         flex 居中作用于对称的 padding box，数字墨迹对准圆心（badge 中心）。
+         v53：数字按 allJobs() 该城市实计，不再用配置写死值（总数 = 各徽章之和）。 */
+      var cnt = allJobs().filter(function (j) { return j.city === n.id; }).length;
+      T(String(cnt), { flow: 1, s: n.fs, lh: n.fs * 1.3, w: 700, col: '#FFFDF6', k: 'cm-num' }, bd);
       var tb = mk('div', 'cm-ntext', '', g);
       T(n.name, { flow: 1, s: 20, lh: 24, w: 900, f: 's', col: '#FFFFFF', al: 'center', k: 'cm-name' }, tb);
       T(n.ring, { flow: 1, s: n.ringGray ? 15 : 16, lh: 19.2, w: 400, col: n.ringGray ? '#5F6F66' : '#FFFFFF', al: 'center', k: 'cm-ring' }, tb);
@@ -2581,7 +2583,7 @@
     T('N', { x: 0, y: 56, s: 14.3, lh: 17.2, w: 400, col: '#FFFFFF', wd: 52, al: 'center' }, cps);
     var leg = box('cm-glass cm-legend', 1012, 526, 160, 112, map);
     T('图例', { x: 16, y: 12, s: 12, lh: 14.4, w: 500, col: '#3D4A44' }, leg);
-    [['cm-lg1', '在库岗位 · 点越大越多'], ['cm-lg2', '本校所在 · 湖州'], ['cm-lg3', '待入库城市'], ['cm-lg4', '本校辐射 · 点击城市筛选']].forEach(function (r, i) {
+    [['cm-lg1', '在库岗位 · 点越大越多'], ['cm-lg2', '本校所在 · 湖州'], ['cm-lg3', '产业带 · 城市标签'], ['cm-lg4', '本校辐射 · 点击城市筛选']].forEach(function (r, i) {
       mk('i', 'cm-lgi ' + r[0], 'left:' + (i === 3 ? 17 : 16) + 'px;top:' + (34 + i * 18) + 'px', leg);
       T(r[1], { x: 34, y: 34 + i * 18, s: 10, lh: 12, w: 400, col: '#5F6F66', wd: 110 }, leg);
     });

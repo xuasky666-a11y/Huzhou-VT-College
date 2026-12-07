@@ -67,9 +67,9 @@ const SEMESTERS = [
 const JOBS = [
   { id: 'j1', name: '汽车零部件质量检验员', company: '湖州某动力电池企业', salary: '5—6.5K', area: '湖州·长兴', city: 'changxing', size: '1000 人以上', tag: '专业相关', exp: '应届', support: ['动力电池检测技术', '汽车智能制造技术'], weight: 1.30, fit: 82 },
   { id: 'j2', name: '汽车零部件装调员', company: '湖州某新能源汽车零部件企业', salary: '5.5—7K', area: '湖州·南太湖新区', city: 'huzhou', size: '50—100 人', tag: '专业相关', exp: '应届', support: ['新能源汽车总装技术', '新能源汽车电气技术'], weight: 1.25, fit: 76 },
-  { id: 'j3', name: '售后服务顾问', company: '无锡某汽车检测机构', salary: '5.5—7.5K', area: '湖州·南太湖新区', city: 'huzhou', size: '500—1000 人', tag: '专业相关', exp: '经验不限', support: ['驱动电机及控制技术', '新能源汽车充电技术'], weight: 1.10, fit: 71 },
+  { id: 'j3', name: '售后服务顾问', company: '湖州某新能源汽车服务企业', salary: '5.5—7.5K', area: '湖州·南太湖新区', city: 'huzhou', size: '500—1000 人', tag: '专业相关', exp: '经验不限', support: ['驱动电机及控制技术', '新能源汽车充电技术'], weight: 1.10, fit: 71 },
   { id: 'j4', name: '试制试验技术员', company: '苏州某整车厂试制中心', salary: '6—8K', area: '江苏·苏州', city: 'suzhou', size: '1000 人以上', tag: '环太湖', exp: '应届', support: ['汽车 3D 设计绘图', '汽车智能制造技术'], weight: 0.90, fit: 64 },
-  { id: 'j5', name: '销售顾问', company: '湖州某新能源汽车零部件企业', salary: '5.5—7K', area: '湖州·南太湖新区', city: 'huzhou', size: '500—1000 人', tag: '跨行业', exp: '经验不限', support: ['产业与岗位认知', '新能源汽车构造'], weight: 1.00, fit: 95 },
+  { id: 'j5', name: '销售顾问', company: '湖州某新能源汽车销售集团', salary: '5.5—7K', area: '湖州·南太湖新区', city: 'huzhou', size: '500—1000 人', tag: '跨行业', exp: '经验不限', support: ['产业与岗位认知', '新能源汽车构造'], weight: 1.00, fit: 95 },
   { id: 'j6', name: '新媒体运营助理', company: '湖州某文旅企业', salary: '4.5—6K', area: '湖州·吴兴', city: 'wuxing', size: '20—50 人', tag: '跨行业', exp: '经验不限', support: ['产业与岗位认知'], weight: 0.95, fit: 52 }
 ];
 
@@ -82,7 +82,7 @@ const JOB_LIB_EXTRA = [
 ];
 
 
-/* v25：岗位库扩充至稿面统计口径（29 在库 / 17 专业相关 / 9 城） */
+/* v25：岗位库扩充至稿面统计口径；v53：补南浔/杭州/吴江各 2 岗，总数 35 = 各城市徽章之和（徽章改数据驱动） */
 const JOB_LIB_V25 = [
   { id: 'v01', name: '电池检测技术员', company: '长兴某动力电池企业', salary: '5—6.5K', area: '湖州·长兴', city: 'changxing', size: '1000 人以上', tag: '专业相关', exp: '应届', support: ['动力电池检测技术'], weight: 1.2, fit: 80 },
   { id: 'v02', name: '电芯工艺助理', company: '长兴某锂电材料企业', salary: '5—6K', area: '湖州·长兴', city: 'changxing', size: '500—1000 人', tag: '专业相关', exp: '应届', support: ['动力电池检测技术'], weight: 1.1, fit: 74 },
@@ -95,14 +95,23 @@ const JOB_LIB_V25 = [
   { id: 'v10', name: '电池回收工艺员', company: '安吉某再生资源企业', salary: '4.5—6K', area: '湖州·安吉', city: 'anji', size: '100—500 人', tag: '专业相关', exp: '应届', support: ['绿色素养实践'], weight: 1.0, fit: 64 },
   { id: 'v12', name: '锂电材料质检员', company: '德清某锂电材料企业', salary: '5—6.5K', area: '湖州·德清', city: 'deqing', size: '500—1000 人', tag: '专业相关', exp: '应届', support: ['动力电池检测技术'], weight: 1.1, fit: 72 },
   { id: 'v13', name: '储能系统运维员', company: '德清某储能科技企业', salary: '5.5—7K', area: '湖州·德清', city: 'deqing', size: '100—500 人', tag: '专业相关', exp: '应届', support: ['新能源汽车电气技术'], weight: 1.1, fit: 70 },
-  { id: 'v14', name: '试制试验技术员', company: '苏州某整车厂试制中心', salary: '6—8K', area: '江苏·苏州', city: 'suzhou', size: '1000 人以上', tag: '环太湖', exp: '应届', support: ['汽车智能制造技术'], weight: 0.95, fit: 66 },
+  { id: 'v14', name: '样件试制技术员', company: '苏州某整车厂试制中心', salary: '6—8K', area: '江苏·苏州', city: 'suzhou', size: '1000 人以上', tag: '环太湖', exp: '应届', support: ['汽车智能制造技术'], weight: 0.95, fit: 66 },
   { id: 'v15', name: '整车试验助理', company: '苏州某汽车检测机构', salary: '5.5—7K', area: '江苏·苏州', city: 'suzhou', size: '500—1000 人', tag: '环太湖', exp: '应届', support: ['试验数据分析'], weight: 0.95, fit: 64 },
   { id: 'v16', name: '零部件测量员', company: '苏州某精密零部件企业', salary: '5—6.5K', area: '江苏·苏州', city: 'suzhou', size: '500—1000 人', tag: '环太湖', exp: '应届', support: ['汽车 3D 设计绘图'], weight: 0.9, fit: 62 },
   { id: 'v17', name: '检测认证助理', company: '无锡某汽车检测机构', salary: '5.5—7.5K', area: '江苏·无锡', city: 'wuxi', size: '500—1000 人', tag: '环太湖', exp: '应届', support: ['试验数据分析'], weight: 0.95, fit: 66 },
   { id: 'v18', name: '电池包测试员', company: '无锡某电池系统企业', salary: '6—8K', area: '江苏·无锡', city: 'wuxi', size: '500—1000 人', tag: '环太湖', exp: '应届', support: ['动力电池检测技术'], weight: 1.0, fit: 70 },
   { id: 'v19', name: '电驱装配技术员', company: '无锡某电驱系统企业', salary: '5.5—7K', area: '江苏·无锡', city: 'wuxi', size: '200—500 人', tag: '环太湖', exp: '应届', support: ['驱动电机及控制技术'], weight: 1.0, fit: 68 },
   { id: 'v20', name: '汽车销售顾问', company: '杭州某汽车销售集团', salary: '5—9K', area: '浙江·杭州', city: 'hangzhou', size: '200—500 人', tag: '跨行业', exp: '经验不限', support: ['产业与岗位认知'], weight: 0.95, fit: 56 },
-  { id: 'v22', name: '南浔电梯维保技术员', company: '南浔某电梯制造企业', salary: '5—6.5K', area: '湖州·南浔', city: 'nanxun', size: '500—1000 人', tag: '专业相关', exp: '应届', support: ['电工与电子技术'], weight: 1.0, fit: 66 }
+  { id: 'v22', name: '电梯维保技术员', company: '南浔某电梯制造企业', salary: '5—6.5K', area: '湖州·南浔', city: 'nanxun', size: '500—1000 人', tag: '专业相关', exp: '应届', support: ['电工与电子技术'], weight: 1.0, fit: 66 },
+  /* v53：南浔电梯产业补 2 岗 */
+  { id: 'v23', name: '电梯装调技术员', company: '南浔某电梯制造企业', salary: '5—6.5K', area: '湖州·南浔', city: 'nanxun', size: '500—1000 人', tag: '专业相关', exp: '应届', support: ['电工与电子技术', '传感器与检测技术'], weight: 1.0, fit: 68 },
+  { id: 'v24', name: '电梯部件质检员', company: '南浔某电梯部件企业', salary: '4.5—6K', area: '湖州·南浔', city: 'nanxun', size: '200—500 人', tag: '专业相关', exp: '应届', support: ['传感器与检测技术', '工程制图与计算机绘图'], weight: 0.95, fit: 64 },
+  /* v53：杭州补 2 岗（专业相关 + 跨行业各一） */
+  { id: 'v25', name: '二手车评估助理', company: '杭州某二手车流通企业', salary: '5—7K', area: '浙江·杭州', city: 'hangzhou', size: '200—500 人', tag: '专业相关', exp: '经验不限', support: ['新能源汽车构造', '产业与岗位认知'], weight: 0.95, fit: 62 },
+  { id: 'v26', name: '汽车直播运营助理', company: '杭州某汽车新媒体企业', salary: '4.5—6.5K', area: '浙江·杭州', city: 'hangzhou', size: '20—50 人', tag: '跨行业', exp: '经验不限', support: ['产业与岗位认知'], weight: 0.9, fit: 50 },
+  /* v53：吴江（苏州）补 2 岗，待入库节点转正 */
+  { id: 'v27', name: '智能制造设备点检员', company: '吴江某智能制造企业', salary: '5—6.5K', area: '江苏·苏州吴江', city: 'wujiang', size: '500—1000 人', tag: '专业相关', exp: '应届', support: ['电工与电子技术', '传感器与检测技术'], weight: 1.0, fit: 66 },
+  { id: 'v28', name: '工业机器人运维技术员', company: '吴江某工业自动化企业', salary: '5.5—7K', area: '江苏·苏州吴江', city: 'wujiang', size: '200—500 人', tag: '专业相关', exp: '经验不限', support: ['新能源汽车电气技术', '电工与电子技术'], weight: 1.0, fit: 64 }
 ];
 
 const CURRENT_JOB_DEFAULT = 'j1';
@@ -118,7 +127,33 @@ const JOB_DUTY = {
   x1: '在锂电材料产线盯工艺参数，取样送检、比对曲线，参数漂了先停线再报工艺工程师。',
   x2: '巡检充电桩与配电柜，处理离线与故障工单，做完绝缘检测再恢复上线。',
   x3: '把生态文旅线路讲给游客听，带自然教育活动，顺手记录物料回收与用电情况。',
-  x4: '按标准做整车与零部件试验，操作台架、导出报告，认证资料缺一项都补不齐。'
+  x4: '按标准做整车与零部件试验，操作台架、导出报告，认证资料缺一项都补不齐。',
+  /* v53：库内岗位日常一句话补齐（抽屉展示用，演示口径） */
+  v01: '按检验单对电芯与模组做尺寸、外观和电性能抽检，数据录入系统，异常批次挂牌隔离。',
+  v02: '盯涂布、辊压段的工艺参数，定时取样测厚度与压实密度，漂了先报工艺再调整。',
+  v03: '在总装下线口按检查表核对整车外观、力矩与功能项，漏一项不放行，问题记到质量门。',
+  v04: '照工艺卡把零部件装到指定工位，拧到规定扭矩并做自检，流转下一道工序前签确认。',
+  v05: '按装配图装底盘部件，对紧固力矩与管路走向逐项自检，试车异响先查装配再报修。',
+  v06: '在台架上跑电驱总成测试，记录转速、温升与效率曲线，异常数据复测后出报告。',
+  v07: '按高压安全规程做绝缘与耐压检测，挂牌上锁再操作，检测记录一项不能少。',
+  v09: '巡检充电桩与配电柜，处理离线与故障工单，做完绝缘检测再恢复上线。',
+  v10: '在拆解与分选线盯工艺参数，记录回收率与杂质含量，危废交接单双人签字。',
+  v12: '对锂电材料做理化抽检，比对标准曲线判定合格与否，留样登记到批次。',
+  v13: '监控储能电站运行数据，处理告警工单，定期做电池簇均衡与消防联动测试。',
+  v14: '跟着试制计划装样件、跑试验，记录温度振动数据，把样件和量产件的差异写清楚。',
+  v15: '按试验大纲跑车况与耐久测试，采集数据出曲线，试验日志当天归档。',
+  v16: '用三坐标与量具测零部件尺寸，对照图纸判公差，超差件开不合格单追到批次。',
+  v17: '按标准做零部件试验，操作台架、导出报告，认证资料缺一项都补不齐。',
+  v18: '对电池包做充放电循环与安全测试，记录容量衰减与温升，异常包隔离上报。',
+  v19: '按工艺文件装配电驱总成，做气密与电性能自检，合格件打码流转。',
+  v20: '在门店讲清一台车好在哪，陪试驾、算方案，成交后把交付与售后衔接好。',
+  v22: '按维保计划巡检电梯，做润滑、紧固与安全钳测试，故障工单限时响应并回填记录。',
+  v23: '照安装图装电梯部件，调平层与门机参数，做完自检与载荷试验再交验收。',
+  v24: '对电梯部件做尺寸与外观抽检，核对材质证明，不合格件挂牌退回供应商。',
+  v25: '查车况、核手续、看维保记录，用检测数据给二手车定价写评估报告。',
+  v26: '给门店账号排直播脚本、讲车型亮点，盯在线与留资数据，下播复盘改话术。',
+  v27: '按点检表巡检产线设备，记录振动与温度异常，小故障当场处理、大问题报修跟踪。',
+  v28: '处理机器人报警与停机工单，做零点校准与保养，恢复生产后回填维修记录。'
 };
 
 
@@ -251,19 +286,22 @@ const CITIES = [
   { id: 'deqing', name: '德清', x: 398, y: 486, ring: '环湖州' },
   { id: 'hangzhou', name: '杭州', x: 210, y: 540, ring: '浙江' },
   { id: 'suzhou', name: '苏州', x: 700, y: 258, ring: '环太湖' },
-  { id: 'wuxi', name: '无锡', x: 471, y: 99, ring: '环太湖' }
+  { id: 'wuxi', name: '无锡', x: 471, y: 99, ring: '环太湖' },
+  { id: 'wujiang', name: '吴江区', x: 700, y: 320, ring: '环太湖' }
 ];
 /* 本校出发通勤示意（演示口径） */
 const CITY_COMMUTE = {
   huzhou: '本校所在', wuxing: '约 15 分钟', nanxun: '约 35 分钟', changxing: '约 40 分钟',
-  anji: '约 50 分钟', deqing: '约 30 分钟', hangzhou: '约 40 分钟 · 高铁', suzhou: '约 1 小时 · 高铁', wuxi: '约 50 分钟 · 高铁'
+  anji: '约 50 分钟', deqing: '约 30 分钟', hangzhou: '约 40 分钟 · 高铁', suzhou: '约 1 小时 · 高铁', wuxi: '约 50 分钟 · 高铁',
+  wujiang: '约 1 小时 · 高铁'
 };
 /* 成长档案 · 六维考核（权重合计 100；班级 / 专业均分为演示口径） */
 
 /* 城市产业带标签（汇报示意口径，与在库岗位企业所在行业一致，待就业部门确认） */
 const CITY_IND = {
   huzhou: '新能源汽车', wuxing: '汽车服务', changxing: '动力电池',
-  anji: '生态文旅', deqing: '锂电材料', hangzhou: '汽车销售', suzhou: '整车试制', wuxi: '汽车检测'
+  anji: '生态文旅', deqing: '锂电材料', hangzhou: '汽车销售', suzhou: '整车试制', wuxi: '汽车检测',
+  nanxun: '电梯制造', wujiang: '智能制造'
 };
 
 /* 学伴对话脚本（未接真实模型，示意回复） */
@@ -442,18 +480,19 @@ const SIDE_DIMS = [
 ];
 
 /* ---------- v25 · 岗位地图 1:1（Figma 58:9460）----------
-   地图节点配置：坐标为地图容器内 locationRelativeToParent；badge 直径/描边/数字字号按稿面。 */
+   地图节点配置：坐标为地图容器内 locationRelativeToParent；badge 直径/描边/数字字号按稿面。
+   v53：徽章数字不再写死，渲染时按 allJobs() 各城市实计（总数 = 各徽章之和）；南浔/吴江转正。 */
 const CAREER_NODES = [
-  { id: 'wuxi', name: '无锡', ring: '环太湖', pill: '汽车检测', n: 3, x: 545.15, y: 152.61, d: 26.06, sw: 3, fs: 12, row: true },
-  { id: 'anji', name: '安吉', ring: '环湖州', pill: '生态文旅', n: 2, x: 343.87, y: 226.44, d: 26.06, sw: 3, fs: 12 },
-  { id: 'suzhou', name: '苏州', ring: '环太湖', pill: '整车试制', n: 3, x: 805.84, y: 225.05, d: 26.06, sw: 3, fs: 12 },
-  { id: 'wujiang', name: '吴江区', ring: '待入库', pill: '', n: 0, x: 940, y: 329, d: 20, sw: 2, fs: 12 },
-  { id: 'changxing', name: '长兴', ring: '环湖州', pill: '动力电池', n: 2, x: 289.82, y: 402.72, d: 26.06, sw: 3, fs: 12 },
-  { id: 'nanxun', name: '南浔', ring: '待入库', pill: '', n: 1, x: 821.84, y: 451.3, d: 20, sw: 2, fs: 12 },
-  { id: 'huzhou', name: '湖州市区 · 本校', ring: '环湖州', pill: '新能源汽车', n: 3, x: 454.32, y: 483.8, d: 30, sw: 3, fs: 13, gold: true },
-  { id: 'wuxing', name: '吴兴', ring: '环湖州', pill: '汽车服务', n: 5, x: 661, y: 480.3, d: 36, sw: 3, fs: 20 },
-  { id: 'deqing', name: '德清', ring: '环湖州', pill: '锂电材料', n: 2, x: 291.74, y: 579, d: 26.06, sw: 3, fs: 12, white: true },
-  { id: 'hangzhou', name: '杭州', ring: '浙江', pill: '汽车销售', n: 2, x: 847.92, y: 606, d: 26.06, sw: 3, fs: 14, white: true, halo: 64.19, ringGray: true }
+  { id: 'wuxi', name: '无锡', ring: '环太湖', pill: '汽车检测', x: 545.15, y: 152.61, d: 26.06, sw: 3, fs: 12, row: true },
+  { id: 'anji', name: '安吉', ring: '环湖州', pill: '生态文旅', x: 343.87, y: 226.44, d: 26.06, sw: 3, fs: 12 },
+  { id: 'suzhou', name: '苏州', ring: '环太湖', pill: '整车试制', x: 805.84, y: 225.05, d: 26.06, sw: 3, fs: 12 },
+  { id: 'wujiang', name: '吴江区', ring: '环太湖', pill: '智能制造', x: 940, y: 329, d: 26.06, sw: 3, fs: 12 },
+  { id: 'changxing', name: '长兴', ring: '环湖州', pill: '动力电池', x: 289.82, y: 402.72, d: 26.06, sw: 3, fs: 12 },
+  { id: 'nanxun', name: '南浔', ring: '环湖州', pill: '电梯制造', x: 821.84, y: 451.3, d: 26.06, sw: 3, fs: 12 },
+  { id: 'huzhou', name: '湖州市区 · 本校', ring: '环湖州', pill: '新能源汽车', x: 454.32, y: 483.8, d: 30, sw: 3, fs: 13, gold: true },
+  { id: 'wuxing', name: '吴兴', ring: '环湖州', pill: '汽车服务', x: 661, y: 480.3, d: 36, sw: 3, fs: 20 },
+  { id: 'deqing', name: '德清', ring: '环湖州', pill: '锂电材料', x: 291.74, y: 579, d: 26.06, sw: 3, fs: 12, white: true },
+  { id: 'hangzhou', name: '杭州', ring: '浙江', pill: '汽车销售', x: 847.92, y: 606, d: 26.06, sw: 3, fs: 14, white: true, halo: 64.19, ringGray: true }
 ];
 /* 通勤线切图落点（地图容器内） */
 const CAREER_ROUTES = [

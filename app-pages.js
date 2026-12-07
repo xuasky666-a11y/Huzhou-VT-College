@@ -8,6 +8,22 @@ function allJobs() { return JOBS.concat(JOB_LIB_EXTRA, typeof JOB_LIB_V25 !== 'u
 function filteredJobs() {
   return allJobs().filter(j => (S.filter === 'all' || j.tag === S.filter) && (!S.city || j.city === S.city));
 }
+/* v53：恢复岗位详情抽屉 —— v42 删死代码时误删，d2d career 卡片点击（cmjob）仍在调用。
+   库内岗位无 JOB_PATHS 时降级为「仅浏览」，JOB_DUTY 缺失时给兜底文案。 */
+function jobDrawer(id) {
+  const j = allJobs().find(x => x.id === id); if (!j) return;
+  const canSet = JOBS.some(x => x.id === id), isCur = S.job === id;
+  const p = JOB_PATHS[id];
+  const fitW = Math.round(j.fit), wt = j.weight;
+  openDrawer({ icon: 'briefcase', tone: isCur ? 'gold' : '', title: j.name, sub: j.company + ' · ' + j.area,
+    body: '<div class="jd-sal"><b>' + j.salary + '</b><span>月薪 · 演示口径</span></div>' +
+      '<div class="jd-meta"><span class="chip">' + IC('users') + j.size + '</span><span class="chip">' + IC('clock') + j.exp + '</span><span class="chip ' + (j.tag === '专业相关' ? 'chip-g' : j.tag === '环太湖' ? 'chip-lake' : 'chip-gold') + '">' + j.tag + '</span></div>' +
+      '<h4 class="jd-h">这个岗位每天做什么</h4><p class="jd-duty">' + (JOB_DUTY[id] || '岗位日常描述待企业确认后补充。') + '</p>' +
+      '<h4 class="jd-h">支撑课程</h4><div class="jd-sup">' + j.support.map(s => '<span class="chip chip-g">' + IC('book') + s + '</span>').join('') + '</div>' +
+      '<h4 class="jd-h">推荐度怎么算</h4><div class="jd-calc"><div class="row"><span>课程匹配</span><span class="bar"><i style="width:' + fitW + '%"></i></span><b>' + fitW + '</b></div><div class="row"><span>方向权重</span><span class="bar"><i style="width:' + (wt / 1.3 * 100) + '%;background:var(--gold)"></i></span><b>×' + wt.toFixed(2) + '</b></div><div class="total">推荐度 <b>' + score(j) + '</b><span>＝ 匹配 × 权重 · 权重未定稿</span></div></div>' +
+      (p ? '<h4 class="jd-h">选它之后要补</h4>' + p.gaps.map(g => '<div class="condrow"><b>' + g + '</b></div>').join('') : '<p class="muted" style="margin-top:12px">该岗位仅浏览，不设目标路径。</p>'),
+    foot: isCur ? '<button class="btn btn-o" data-dclose>关闭</button><span class="chip chip-gold" style="align-self:center">' + IC('check') + '当前目标</span>' : canSet ? '<button class="btn btn-o" data-dclose>关闭</button><button class="btn btn-p" data-setjob="' + id + '">' + IC('target') + '设为目标</button>' : '<button class="btn btn-o" data-dclose>关闭</button>' });
+}
 /* v21：地图拖拽平移 + 滚轮缩放（指针捕获 / 点击与拖拽区分 / 边界钳制 / 视图状态跨重绘保留） */
 
 /* ---------- 成长档案 · 学生档案袋（参考教师档案袋：身份栏 + 维度球 + 维度卡） ---------- */
