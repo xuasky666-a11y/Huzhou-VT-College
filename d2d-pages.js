@@ -281,6 +281,7 @@
      cancel 后 computed transform 回到 none，光栅化路径与改动前完全一致。 */
   function moFreeze() {
     cvStop();
+    studyRollStop(true);
     heroFrozen = true; heroSet(false);
     moIdle.forEach(function (a) { try { a.cancel(); } catch (e) {} }); moIdle = [];
     moFx.forEach(function (a) { try { a.cancel(); } catch (e) {} }); moFx = [];
@@ -288,6 +289,7 @@
   }
   function moClean(keepCv) {
     if (!keepCv) cvStop();
+    studyRollStop(false);
     if (heroIO) { heroIO.disconnect(); heroIO = null; }
     heroFrozen = false;
     if (rvIO) { rvIO.disconnect(); rvIO = null; }
@@ -377,10 +379,8 @@
     if (!MO) return;
     moClean(true);   /* 入场编排不清流式回答计时器（conv 的打字机刚在 buildConv 启动） */
     S.app.classList.add('mo');
-    /* v35：学情数字滚轮须在 moClean 之后登记，否则刚建即被清 */
-    if (page === 'today') [].forEach.call(S.body.querySelectorAll('[data-odo]'), function (vr) {
-      odoRoll(vr, vr.firstElementChild, vr.getAttribute('data-odo'), +vr.getAttribute('data-si'));
-    });
+    /* v45：学情 Count-Up 须在 moClean 之后登记；遮罩存在时延迟到引导关闭再播 */
+    if (page === 'today') studyRollSetup(S);
     if (page === 'path') { var mp = S.body.querySelector('.tp-map'); if (mp) pathMotion(mp, st().ptView || 'gate'); }
     else if (page === 'career') { var pn = S.body.querySelector('.cm-pan'); if (pn) careerMotion(pn); }
     [].forEach.call(S.side.querySelectorAll('.d2d-nav'), function (n, i) { n.style.setProperty('--i', i); });
@@ -995,35 +995,58 @@
     ['检验记录的范围界定', 125, '掌握 53%', 54, '目标岗位 · 质量检验', '#F89B5E'],
     ['UML类图与系统建模', 126, '掌握率 56%', 64, '《软件需求工程》', '#F9CA65']
   ];
-  /* v35：我的学情数字间隔滚动（odometer）：逐位滚轮 + 逐统计项间隔 stagger，播完塌回纯文本保静帧一致 */
-  function odoRoll(vr, unit, value, si) {
-    var wrap = mk('div', 'd2d-odo', '', vr);
-    vr.insertBefore(wrap, unit);
-    var pending = 0;
-    function settle() {
-      pending--;
-      if (pending <= 0) {
-        wrap.remove();
-        vr.insertBefore(T(value, { flow: 1, s: 22, lh: 26.4, w: 700, c: 'dk', ny: 1 }, vr), unit);
-      }
-    }
-    value.split('').forEach(function (ch, di) {
-      if (ch < '0' || ch > '9') {
-        mk('span', 'd2d-odo-dot', ch, wrap);
-        return;
-      }
-      pending++;
-      var col = mk('div', 'd2d-odo-col', '', wrap);
-      var reel = mk('div', 'd2d-odo-reel', '', col);
-      for (var n = 0; n <= 9; n++) mk('span', '', String(n), reel);
-      var target = (+ch) * 26;
-      var a = moOne(reel, [{ transform: 'translateY(0px)' }, { transform: 'translateY(-' + target + 'px)' }],
-        { duration: 900, delay: si * 300 + di * 70, easing: 'cubic-bezier(.22,.9,.24,1)', fill: 'forwards' });
-      var prev = a.onfinish;
-      a.onfinish = function () { if (prev) prev(); settle(); };
-    });
-    if (pending === 0) settle();
+  /* v45：我的学情数字滚动复用 CXWebDesign-UIkit「Count-Up」(interactions/count-up.md / useRollNumber.ts)：
+     进入视口触发 1.4s easeOutCubic 递增、每 6s 重滚、离开视口暂停；按指标小数位格式化、项间 120ms 错峰。
+     触发须等引导/加载遮罩消失（否则滚轮被挡看不见）；capture/static/reduced 不启动，静帧即纯文本终值。 */
+  var studyCtl = null;
+  function studyRollStop(settleFinal) {
+    if (!studyCtl) return;
+    cancelAnimationFrame(studyCtl.raf);
+    if (studyCtl.timer) clearInterval(studyCtl.timer);
+    if (studyCtl.io) studyCtl.io.disconnect();
+    if (settleFinal) studyCtl.items.forEach(function (it) { it.node.textContent = it.target.toFixed(it.dec); });
+    studyCtl = null;
   }
+  function studyRollSetup(S) {
+    studyRollStop(false);
+    var sum = S.body.querySelector('.d2d-sum'); if (!sum) return;
+    var items = [].slice.call(S.body.querySelectorAll('[data-odo]')).map(function (vr) {
+      var raw = vr.getAttribute('data-odo');
+      var vt = vr.firstElementChild;
+      return { target: parseFloat(raw), dec: (raw.split('.')[1] || '').length, si: +vr.getAttribute('data-si'), node: vt ? vt.firstChild : null };
+    }).filter(function (x) { return x.node; });
+    if (!items.length) return;
+    var ctl = { raf: 0, timer: 0, io: null, inView: false, items: items };
+    studyCtl = ctl;
+    function overlay() { return document.querySelector('.wz2-mask') || document.querySelector('.pload'); }
+    function roll() {
+      cancelAnimationFrame(ctl.raf);
+      var t0 = performance.now();
+      (function step(t) {
+        var done = true;
+        items.forEach(function (it) {
+          var p = Math.min(1, Math.max(0, (t - t0 - it.si * 120) / 1400));
+          if (p < 1) done = false;
+          var e = 1 - Math.pow(1 - p, 3);   /* easeOutCubic，同 UI Kit */
+          it.node.textContent = (it.target * e).toFixed(it.dec);
+        });
+        if (!done) ctl.raf = requestAnimationFrame(step);
+      })(t0);
+    }
+    function stopTimer() { if (ctl.timer) { clearInterval(ctl.timer); ctl.timer = 0; } }
+    function start() { stopTimer(); roll(); ctl.timer = setInterval(function () { if (!overlay()) roll(); }, 6000); }
+    ctl.maybe = function () {
+      if (ctl.inView && !overlay()) start();
+      else { stopTimer(); cancelAnimationFrame(ctl.raf); }
+    };
+    ctl.io = new IntersectionObserver(function (es) {
+      ctl.inView = es.some(function (x) { return x.isIntersecting; });
+      ctl.maybe();
+    }, { threshold: 0.3 });
+    ctl.io.observe(sum);
+    ctl.maybe();
+  }
+  function studyRollRefresh() { if (studyCtl && studyCtl.maybe) studyCtl.maybe(); }
   function buildStudy(R) {
     var st = mod(R, 0, 344, 420, 462);
     secHead(st, 420, '我的学情');
@@ -1034,8 +1057,10 @@
       T(c[0], { flow: 1, s: 13, lh: 15.6, w: 400, c: 'lab', ny: 1 }, col);
       var vr = mk('div', '', 'height:26px;display:flex;align-items:flex-end;gap:4px', col);
       var unit = c[4] ? T(c[4], { flow: 1, s: 12, lh: 20.4, w: 400, c: 'unit', ny: 1 }, vr) : null;
+      /* v45：值节点恒装配（静帧=终值）；MO 档打标记交由 Count-Up 覆写递增 */
+      var vt = T(c[1], { flow: 1, s: 22, lh: 26.4, w: 700, c: 'dk', ny: 1 }, vr);
+      if (unit) vr.insertBefore(vt, unit);
       if (MO) { vr.setAttribute('data-odo', c[1]); vr.setAttribute('data-si', si); }
-      else { var vt = T(c[1], { flow: 1, s: 22, lh: 26.4, w: 700, c: 'dk', ny: 1 }, vr); if (unit) vr.insertBefore(vt, unit); }
     });
     T('毕业进度', { x: 21, y: 87.05, s: 13, lh: 16.9, w: 400, c: 'more' }, sum);
     var trk = box('d2d-trk bg-track', 81, 89.5, 236, 12, sum);
@@ -3161,5 +3186,5 @@
   }
 
   window.addEventListener('resize', fit);
-  window.D2D = { render: render, hide: hide, fit: fit, moFreeze: moFreeze, cmSync: function () { if (curPage === 'career' && cmSyncFn) cmSyncFn(true); }, get page() { return curPage; } };
+  window.D2D = { render: render, hide: hide, fit: fit, moFreeze: moFreeze, studyRoll: studyRollRefresh, cmSync: function () { if (curPage === 'career' && cmSyncFn) cmSyncFn(true); }, get page() { return curPage; } };
 })();

@@ -809,11 +809,7 @@ html.cap #d2dApp *{animation:none!important;transition:none!important}
 .d2d-chat-input{position:absolute;left:20px;top:14px;width:332px;height:56px;border:0;outline:0;resize:none;background:transparent;padding:0;margin:0;font:400 16px/25.6px var(--d-sans);color:#1A2920;overflow:hidden;caret-color:#009A44}
 .d2d-chat-input::placeholder{color:#7F7E8C;opacity:1}
 .d2d-chat-input:focus{outline:none}
-.d2d-odo{display:flex;align-items:flex-end;height:26px;overflow:hidden}
-.d2d-odo-col{width:13px;height:26px;overflow:hidden}
-.d2d-odo-reel{display:flex;flex-direction:column;will-change:transform}
-.d2d-odo-reel span{height:26px;line-height:26.4px;font-family:var(--d-serif);font-weight:700;font-size:22px;color:#0C1F1A;text-align:center}
-.d2d-odo-dot{height:26px;line-height:26.4px;font-family:var(--d-serif);font-weight:700;font-size:22px;color:#0C1F1A;width:6px;text-align:center}
+/* v45：逐位滚轮 .d2d-odo* 已删——学情数字改复用 UI Kit Count-Up（rAF 覆写值节点文本，无临时滚轮 DOM） */
 
 /* ============================================================
    v40 · 学校端（教师/教务）同壳规范：KPI/统计卡、行卡、表格、节点卡、

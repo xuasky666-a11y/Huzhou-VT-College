@@ -127,8 +127,8 @@ function enterRole(role) {
   startLoad(function () {
     if (role === 'student') {
       preloadWzRun();
-      /* v43：三步引导仅首次强制（wizardSeen 持久标记），之后刷新不再打扰；头像菜单「重走首次引导」可手动触发 */
-      if (!S.wizardSeen) { S.wizardSeen = true; save(); setTimeout(openWizard, 250); }
+      /* 汇报口径：演示项目每次进入/刷新都重走三步首次引导，不做首次限制 */
+      setTimeout(openWizard, 250);
     }
   });
 }
@@ -475,8 +475,8 @@ document.addEventListener('click', e => {
   if (hit('[data-replay]')) { closeDrop(); openWizard(); return; }
   if (hit('[data-logout]')) return logout();
   if (hit('.d2d-tb-user')) return toggleDrop();
-  if (hit('.mask') && t.classList.contains('mask')) return closeModal();
-  if (hit('.x[data-mclose]')) return closeModal();
+  if (hit('.mask') && t.classList.contains('mask')) { closeModal(); if (cur === 'today' && window.D2D && D2D.studyRoll) D2D.studyRoll(); return; }
+  if (hit('.x[data-mclose]')) { closeModal(); if (cur === 'today' && window.D2D && D2D.studyRoll) D2D.studyRoll(); return; }
   if (hit('[data-dclose]')) return closeDrawer();
   if (el = hit('[data-feed]')) { S.feed = el.dataset.feed; save(); return go('res'); }
   if (el = hit('[data-setjob]')) return setJob(el.dataset.setjob);
@@ -534,8 +534,8 @@ function init() {
     if (qs.get('d2d') === '1' && qs.get('page')) go(qs.get('page'));
     if (S.role === 'student') {
       preloadWzRun(); /* 进学生端即后台预载奔跑动画，弹窗期已缓存 */
-      /* v43：三步引导仅首次强制（wizardSeen），之后刷新不再自动弹出，头像菜单可手动重走 */
-      if (!S.wizardSeen) { S.wizardSeen = true; save(); setTimeout(openWizard, 400); }
+      /* 汇报口径：演示项目每次刷新都重走三步首次引导，不做首次限制 */
+      setTimeout(openWizard, 400);
     }
   } else if (S.loggedOut) {
     showGateOut();   /* v43：显式登出后停在中性入口态（d2d 视觉语言） */
