@@ -417,6 +417,8 @@ body.d2d-on #toast{z-index:240}
 .d2d-sbar:active .d2d-sbar-t{background-image:linear-gradient(var(--sb-l1a),var(--sb-l1a)),linear-gradient(var(--sb-l2),var(--sb-l2))}
 /* 键盘焦点：只在 focus-visible 时描边，鼠标点击不留痕 */
 #d2dApp :focus-visible{outline:2px solid #009A44;outline-offset:2px}
+/* v51：输入类控件的聚焦环由容器 focus-within 圆角环承担；排除全局直角 outline，修"圆环内套直角矩形"双描边 */
+#d2dApp input:focus-visible,#d2dApp textarea:focus-visible{outline:none}
 /* ============================================================
    动效层（v14）：档案星环 / 学伴 IP / 漂浮胶囊
    入场一次性 backwards；idle 循环全在 JS 侧走 WAAPI（可冻结归零）；
