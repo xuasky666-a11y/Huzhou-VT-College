@@ -1967,14 +1967,6 @@
   }
   var TP_CN = ['一', '二', '三', '四', '五', '六'];
   var TP_LV = ['认知', '了解', '掌握', '熟悉'];
-  function tpCheckBtn(key, tone, offTxt, onTxt, tip) {
-    var on = pt().main[key];
-    var b = mk('button', 'tp-btn ' + (on ? 'done' : tone), '', null);
-    b.textContent = on ? (onTxt || '已完成') : (offTxt || '标记完成');
-    b.title = tip || '自我确认完成，非教务成绩认定';
-    b.setAttribute('data-pcheck', key);
-    return b;
-  }
   function buildPathMain(mp) {
     var outer = box('tp-learn', 40, 126, 1496, 614, mp);
     var nav = mk('div', 'tp-nav', '', outer);
@@ -2018,7 +2010,6 @@
           var go = mk('button', 'tp-btn white', '', ac); go.textContent = '去学习';
           go.title = '跳转资源中心学习该课程';
           go.setAttribute('data-plearn-course', co.name);
-          ac.appendChild(tpCheckBtn('c' + sid + ':' + ki, 'green', '标记完成', '已完成', '课程完成自我确认；成绩与认定以教务口径为准'));
         });
         (PATH_BOOKS[sid] || []).forEach(function (b) {
           var it = mk('div', 'tp-item h65', '', list);
@@ -2032,21 +2023,20 @@
         });
       } else if (ci === 1) {
         PATH_CAPS[sid].forEach(function (cp, ki) {
-          var key = 'k' + sid + ':' + ki;
-          var on = pt().main[key];
-          var eff = Math.min(3, cp.lv + (on ? 1 : 0));
           var it = mk('div', 'tp-item h77', '', list);
           var tx = mk('div', 'tp-itxt g6', '', it);
           T(cp.name, { flow: 1, s: 14, lh: 16.8, w: 500, col: '#182820' }, tx);
           T(cp.dim, { flow: 1, s: 12, lh: 14.4, w: 400, col: '#66756C' }, tx);
           var pg = mk('div', 'tp-prog', '', tx);
-          pg.title = '自评掌握度 ' + TP_LV[eff] + '（' + (eff + 1) + '/4 档），随升档实时刷新；非考试成绩';
-          mk('i', '', 'width:' + Math.round(eff / 3 * 100) + '%', pg);
+          pg.title = '当前掌握度 ' + TP_LV[cp.lv] + '（' + (cp.lv + 1) + '/4 档）；非考试成绩';
+          mk('i', '', 'width:' + Math.round(cp.lv / 3 * 100) + '%', pg);
           var ac = mk('div', 'tp-acts', '', it);
           var chip = mk('span', 'tp-lvchip', '', ac);
-          chip.textContent = TP_LV[eff];
-          chip.title = '当前自评档位：' + TP_LV[eff];
-          ac.appendChild(tpCheckBtn(key, 'gold', '自评升档', '已升档', '自评掌握度升一档并留成长记录；非考试成绩'));
+          chip.textContent = TP_LV[cp.lv];
+          chip.title = '当前掌握档位：' + TP_LV[cp.lv];
+          var gb = mk('button', 'tp-btn white', '', ac); gb.textContent = '去提升';
+          gb.title = '查看该素养的提升路径与资源';
+          gb.setAttribute('data-act', 'ptcap'); gb.setAttribute('data-dsem', tab); gb.setAttribute('data-di', ki);
         });
       } else {
         PATH_DUTY[sid].forEach(function (d, ki) {
@@ -2058,7 +2048,6 @@
           var mb = mk('button', 'tp-btn white', '', ac); mb.textContent = '去实践';
           mb.title = '查看实践任务与证据要求';
           mb.setAttribute('data-act', 'ptduty'); mb.setAttribute('data-dsem', tab); mb.setAttribute('data-di', ki);
-          ac.appendChild(tpCheckBtn('d' + sid + ':' + ki, 'green', '提交证据', '已提交', '提交实践证据链留成长记录；认定以学院口径为准'));
         });
       }
     });
@@ -2430,6 +2419,7 @@
         var nv = a === 'ptgate' ? t.getAttribute('data-v') : 'gate';
         if (st().ptView === nv) return true;
         st().ptView = nv; save();
+        if (nv === 'main') { pt().tab = 0; save(); }
         var oldArt = document.querySelector('.tp-art');
         if (MO && oldArt) {
           moOne(oldArt, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.12)', opacity: 0 }], { duration: 190, easing: 'ease-in' });
@@ -2442,7 +2432,14 @@
       if (a === 'ptduty') {
         var dd = PATH_DUTY[SEMESTERS[+t.getAttribute('data-dsem')].id][+t.getAttribute('data-di')];
         openDrawer({ icon: 'target', tone: '', title: dd.name, sub: '主线实践 · 截止 ' + dd.due,
-          body: '<p class="jd-duty">证据要求：' + dd.ev + '。完成后在卡片点「提交证据」留成长记录；认定以学院口径为准。</p>',
+          body: '<p class="jd-duty">证据要求：' + dd.ev + '。完成后在成长档案留存证据链；认定以学院口径为准。</p>',
+          foot: '<button class="btn btn-o" data-dclose>关闭</button>' });
+        return true;
+      }
+      if (a === 'ptcap') {
+        var cp = PATH_CAPS[SEMESTERS[+t.getAttribute('data-dsem')].id][+t.getAttribute('data-di')];
+        openDrawer({ icon: 'spark', tone: '', title: cp.name, sub: '能力素养 · ' + cp.dim,
+          body: '<p class="jd-duty">当前掌握度：' + TP_LV[cp.lv] + '（' + (cp.lv + 1) + '/4 档）。提升路径：配套课程学习 → 实训/竞赛应用 → 成果证据沉淀；非考试成绩认定。</p>',
           foot: '<button class="btn btn-o" data-dclose>关闭</button>' });
         return true;
       }

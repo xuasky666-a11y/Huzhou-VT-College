@@ -727,7 +727,8 @@ body.d2d-on #toast{z-index:240}
 .tp-item.h63{height:63px}
 .tp-itxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
 .tp-itxt.g6{gap:6px}
-.tp-itxt .dt{position:static}
+.tp-itxt .dt{position:static;width:100%}
+.tp-itxt .dt i{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tp-prog{height:4px;border-radius:2px;background:#FAF4E6;margin-top:4px;overflow:hidden}
 .tp-prog i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#FFB300,#DBD400)}
 .tp-acts{display:flex;gap:8px;flex:none}
