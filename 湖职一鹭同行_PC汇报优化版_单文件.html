@@ -5137,8 +5137,11 @@ window.__D2D_ASSETS={"almanac-paint":"data:image/png;base64,iVBORw0KGgoAAAANSUhE
     [[String(allJobs().length), '在库岗位'], [String(CITIES.length), '覆盖城市'],
      [String(proN), '专业相关'], [st().city ? (CITIES.find(function (c) { return c.id === st().city; }) || {}).name || '全部' : '全部', '当前范围']].forEach(function (s2) {
       var cd = mk('div', 'cm-stat', '', stats);
-      T(s2[0], { x: 0, y: 16, s: 24, lh: 28.8, w: 700, f: 's', col: '#0C1F1A', wd: 252, al: 'center' }, cd);
-      T(s2[1], { x: 0, y: 48.8, s: 16, lh: 19.2, w: 400, col: '#596E5C', wd: 252, al: 'center' }, cd);
+      /* v52：卡宽 flex 自适应(≈286)，固定 wd252 左锚致中心偏左；改满宽居中 */
+      var sn = T(s2[0], { x: 0, y: 16, s: 24, lh: 28.8, w: 700, f: 's', col: '#0C1F1A', al: 'center' }, cd);
+      sn.style.width = '100%';
+      var sl = T(s2[1], { x: 0, y: 48.8, s: 16, lh: 19.2, w: 400, col: '#596E5C', al: 'center' }, cd);
+      sl.style.width = '100%';
     });
     var mapH = availH - 186;
     var map = box('cm-map', 0, 0, 1192, mapH, L);
