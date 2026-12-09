@@ -2590,7 +2590,7 @@
     var row = mk('div', 'cd-row', '', S.body);
     var L = box('cd-card cd-left', 0, 0, 1180, 1974, row);
     img('section-icon', 24, 24, 20, 20, L);
-    T('发展路径 · 从入职到五年后', { x: 52, y: 26.5, s: 20, lh: 24, w: 900, f: 's', c: 'dk' }, L);
+    T('发展路径 · 从入职到五年后', { x: 52, y: 21.5, s: 20, lh: 24, w: 900, f: 's', c: 'dk' }, L);
     /* 时间轴 */
     var tl = box('cd-tl', 24, 68, 20, 1882, L);
     mk('i', 'cd-tl-line', '', tl);
@@ -2666,14 +2666,14 @@
       var on = sel.indexOf(mi) >= 0;
       var chip = mk('div', 'cd-mchip' + (on ? ' on' : ''), 'left:410px;top:24.5px', hd);
       chip.setAttribute('data-act', 'cvmod'); chip.setAttribute('data-i', mi);
-      if (on) img('kb-ic-check', 12, 10, 16, 16, chip);
-      T(on ? '当前方向' : '设为方向', { x: on ? 32 : 16, y: 9, s: 14, lh: 18, w: 500, col: on ? '#009A44' : '#8A9488' }, chip);
+      if (on) img('kb-ic-check', 10, 8, 20, 20, chip);
+      T(on ? '当前方向' : '设为方向', { x: on ? 36 : 16, y: 9, s: 14, lh: 18, w: 500, col: on ? '#009A44' : '#8A9488' }, chip);
       var bd = mk('div', 'cd-mbd', '', c);
       [['涉及课程', m.co, 1], ['对应岗位', m.jb, 0]].forEach(function (cc, ci) {
         var cl = mk('div', 'cd-mcol', 'left:' + (24 + ci * 256) + 'px', bd);
         T(cc[0], { x: 0, y: 0, s: 14, lh: 17, w: 700, c: 'dk' }, cl);
         cc[1].forEach(function (it, ii) {
-          var ch = mk('div', 'cd-mchip2', 'left:0;top:' + (33 + ii * 40) + 'px', cl);
+          var ch = mk('div', 'cd-mchip2', 'left:0;top:' + (33 + ii * 44) + 'px', cl);
           T(cc[2] ? it[0] : it, { flow: 1, s: 13, lh: 17, w: 400, col: '#596E5C' }, ch);
           if (cc[2]) T(it[1] + ' 学分', { flow: 1, s: 13, lh: 17, w: 700, col: '#009A44' }, ch);
         });
@@ -2683,8 +2683,11 @@
     var R = box('cd-card cd-right', 1196, 0, 420, 856, row);
     var rib = mk('div', 'cd-ribbon', '', R);
     rib.setAttribute('data-act', 'cvchange');
-    T('更换岗位', { x: 74, y: 12, s: 13, lh: 17, w: 400, col: '#009A44', ls: .26 }, rib);
-    img('cd-arrow', 128, 15, 11, 11, rib);
+    mk('i', 'cd-rib-a', '', rib);
+    var rb = mk('div', 'cd-rib-b', '', rib);
+    T('更换岗位', { x: 24, y: 12, s: 13, lh: 17, w: 400, col: '#009A44', ls: .26 }, rb);
+    img('cd-arrow', 78, 15, 11, 11, rb);
+    mk('i', 'cd-rib-c', '', rib);
     T('当前目标岗位：', { x: 24, y: 24, s: 14, lh: 20, w: 400, col: '#C19A3D' }, R);
     T('汽车零部件质量检验员', { x: 24, y: 52, s: 24, lh: 34, w: 900, f: 's', c: 'dk', ls: .48 }, R);
     img('cd-person', 91.9, 115.8, 237.8, 572.7, R, 'cd-person');
@@ -2694,16 +2697,16 @@
     mo.setAttribute('data-act', 'cvinfo');
     T('更多', { x: 0, y: 0, s: 13, lh: 17, w: 400, col: '#009A44' }, mo);
     img('kb-ic-arrow16', 30, 2, 12, 12, mo);
-    [['推荐度：', '95', '（推荐度 = 匹配 82 × 权重 1.30）', 'cm-ic-heat'],
-     ['薪酬区间：', '5—6.5K', '（供参考）', 'cm-ic-company'],
-     ['企业名称：', '湖州某新能源汽车零部件企业', '', 'cm-ic-company'],
-     ['企业地点：', '浙江省湖州市南太湖新区', '', 'cm-ic-pin'],
-     ['企业规模：', '50—100 人', '', 'cm-ic-people']].forEach(function (r, ri) {
+    [['推荐度：', '95', '（推荐度 = 匹配 82 × 权重 1.30）', 'cd-i-hot'],
+     ['薪酬区间：', '5—6.5K', '（供参考）', 'cd-i-case2'],
+     ['企业名称：', '湖州某新能源汽车零部件企业', '', 'cd-i-biz'],
+     ['企业地点：', '浙江省湖州市南太湖新区', '', 'cd-i-pin'],
+     ['企业规模：', '50—100 人', '', 'cd-i-people']].forEach(function (r, ri) {
       var rr = mk('div', 'cd-irow', 'left:20px;top:' + (60 + ri * 30) + 'px', info);
-      img(r[3], 0, 3, 14, 14, rr);
-      T(r[0], { x: 22, y: 0, s: 14, lh: 20, w: 400, col: '#596E5C' }, rr);
-      T(r[1], { x: 22 + r[0].length * 14, y: 0, s: 14, lh: 20, w: 700, col: ri === 0 ? '#E53917' : '#182820' }, rr);
-      if (r[2]) T(r[2], { x: 22 + r[0].length * 14 + r[1].length * 8, y: 0, s: 12, lh: 20, w: 400, col: '#8A9488' }, rr);
+      img(r[3], 0, 1, 18, 18, rr);
+      T(r[0], { x: 26, y: 0, s: 14, lh: 20, w: 400, col: '#596E5C' }, rr);
+      T(r[1], { x: 26 + r[0].length * 14, y: 0, s: 14, lh: 20, w: 700, col: ri === 0 ? '#E53917' : '#182820' }, rr);
+      if (r[2]) T(r[2], { x: ri === 0 ? 110 : 26 + (r[0].length + r[1].length) * 14 + 4, y: 0, s: 14, lh: 20, w: 400, col: 'rgba(0,154,68,.3)' }, rr);
     });
     S.act = function (a, t) {
       if (a === 'cvtab') { st().cvTab = t.getAttribute('data-v'); save(); cvSync(); return true; }
