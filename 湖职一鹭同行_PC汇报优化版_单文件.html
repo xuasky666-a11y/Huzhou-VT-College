@@ -2178,6 +2178,9 @@ body.d2d-on .ditem.danger .icon{color:#A8402F}
 
 .d2d-grad{pointer-events:none}
 
+.d2d-tb-user{background:#F5F3EA}
+.d2d-tb-user{background:#F5F3EA;background-image:none}
+
 </style>
 </head>
 <body>
@@ -5328,6 +5331,7 @@ window.__D2D_ASSETS={"almanac-paint":"data:image/png;base64,iVBORw0KGgoAAAANSUhE
       var b = mk('div', 'cv-opt' + (on ? ' on' : ''), '', sw);
       b.setAttribute('data-act', 'cvtab'); b.setAttribute('data-v', o[0]);
       if (on) figLin(b, 128, 40, { h: [[.5, 1], [1, -.6385724], [1.3294984, 2.8552319]], s: [[0, 154, 68, 1, 0], [37, 219, 0, 1, 1]] });
+      if (on) mk('i', 'd2d-grad', 'position:absolute;left:0;top:0;width:128px;height:40px;background:rgba(0,0,0,.1);pointer-events:none', b);
       T(o[1], { flow: 1, s: 14, lh: 40, w: on ? 900 : 500, col: on ? '#FFFFFF' : '#474C59', wd: 128, al: 'center' }, b);
       if (i < 2) mk('i', 'cv-div', '', sw);
     });
@@ -5375,10 +5379,10 @@ window.__D2D_ASSETS={"almanac-paint":"data:image/png;base64,iVBORw0KGgoAAAANSUhE
       var hd = mk('div', 'cd-job-hd', '', c);
       img('cd-ic-case', 0, 0, 20, 20, hd, '', 'position:static;flex:none');
       T(stg.job, { flow: 1, s: 20, lh: 28, w: 700, c: 'dk' }, hd);
-      T(stg.sal, { flow: 1, s: 18, lh: 18, w: 700, f: 's', col: '#009A44' }, hd);
+      T(stg.sal, { flow: 1, s: 18, lh: 18, w: 700, f: 's', col: '#007B36' }, hd);
       var vm = mk('div', 'cd-more', '', hd);
       vm.setAttribute('data-act', 'cvstage'); vm.setAttribute('data-n', stg.n);
-      T('阶段详情', { flow: 1, s: 14, lh: 18, w: 400, col: '#C19A3D', ls: .28 }, vm);
+      T('阶段详情', { flow: 1, s: 14, lh: 18, w: 400, col: '#66542C', ls: .28 }, vm);
       img('cd-arrow', 0, 0, 11, 11, vm, '', 'position:static;flex:none');
       var bd = mk('div', 'cd-job-bd', '', c);
       var inner = mk('div', 'cd-3col', '', bd);
@@ -5388,7 +5392,7 @@ window.__D2D_ASSETS={"almanac-paint":"data:image/png;base64,iVBORw0KGgoAAAANSUhE
         var ls = mk('div', 'cd-list', 'left:24px;top:55px', cl);
         cc[1].forEach(function (it, ii) {
           var r = mk('div', 'cd-li', '', ls);
-          T(it, { flow: 1, s: 14, lh: 18, w: 400, col: '#596E5C' }, r);
+          T(it, { flow: 1, s: 14, lh: 18, w: 400, col: '#3F644C' }, r);
           if (cc[2]) img('cd-arrow', 0, 0, 11, 11, r, 'cd-li-ar', 'position:static;flex:none;margin-left:4px');
         });
         if (ci < 2) mk('i', 'cd-vdiv', 'left:' + (348 + ci * 356) + 'px', inner);
@@ -5406,14 +5410,14 @@ window.__D2D_ASSETS={"almanac-paint":"data:image/png;base64,iVBORw0KGgoAAAANSUhE
       T(b.t, { x: 56, y: 16.5, s: 20, lh: 24, w: 700, c: 'dk' }, hd);
       var vm = mk('div', 'cd-more', 'left:443px;top:19.5px', hd);
       vm.setAttribute('data-act', 'cvtarget'); vm.setAttribute('data-n', b.job);
-      T('设为目标', { x: 0, y: 0, s: 14, lh: 18, w: 400, col: '#C19A3D', ls: .28 }, vm);
+      T('设为目标', { x: 0, y: 0, s: 14, lh: 18, w: 400, col: '#66542C', ls: .28 }, vm);
       img('cd-arrow', 58, 3.5, 11, 11, vm);
       var bd = mk('div', 'cd-bbd', '', c);
       T(b.job, { x: 24, y: 24, s: 18, lh: 22, w: 700, c: 'dk' }, bd);
-      T(b.sal, { x: 165, y: 28.5, s: 18, lh: 18, w: 700, f: 's', col: '#009A44' }, bd);
+      T(b.sal, { x: 165, y: 28.5, s: 18, lh: 18, w: 700, f: 's', col: '#007B36' }, bd);
       b.chips.forEach(function (cp, ci) {
         var ch = mk('div', 'cd-chip', 'left:24px;top:' + (66 + ci * 44) + 'px', bd);
-        T(cp, { flow: 1, s: 14, lh: 18, w: 400, col: '#596E5C' }, ch);
+        T(cp, { flow: 1, s: 14, lh: 18, w: 400, col: '#3F644C' }, ch);
       });
     });
     y += 297;
@@ -5427,12 +5431,12 @@ window.__D2D_ASSETS={"almanac-paint":"data:image/png;base64,iVBORw0KGgoAAAANSUhE
       var c = box('cd-mcard', cx, cy, 536, 234, mg);
       var hd = mk('div', 'cd-mhd', '', c);
       T(m.t, { x: 24, y: 20, s: 18, lh: 22, w: 700, c: 'dk' }, hd);
-      T(m.d, { x: 24, y: 48, s: 12, lh: 17, w: 400, col: '#8A9488', wd: 370 }, hd);
+      T(m.d, { x: 24, y: 48, s: 12, lh: 17, w: 400, col: '#66705C', wd: 370 }, hd);
       var on = sel.indexOf(mi) >= 0;
       var chip = mk('div', 'cd-mchip' + (on ? ' on' : ''), 'left:410px;top:24.5px', hd);
       chip.setAttribute('data-act', 'cvmod'); chip.setAttribute('data-i', mi);
       if (on) img('kb-ic-check', 10, 8, 20, 20, chip);
-      T(on ? '当前方向' : '设为方向', { x: on ? 36 : 16, y: 9, s: 14, lh: 18, w: 500, col: on ? '#009A44' : '#8A9488' }, chip);
+      T(on ? '当前方向' : '设为方向', { x: on ? 36 : 16, y: 9, s: 14, lh: 18, w: 500, col: on ? '#3F6650' : '#66705C' }, chip);
       var bd = mk('div', 'cd-mbd', '', c);
       [['涉及课程', m.co, 1], ['对应岗位', m.jb, 0]].forEach(function (cc, ci) {
         var cl = mk('div', 'cd-mcol', 'left:' + (24 + ci * 256) + 'px', bd);
@@ -5449,14 +5453,14 @@ window.__D2D_ASSETS={"almanac-paint":"data:image/png;base64,iVBORw0KGgoAAAANSUhE
     var rib = mk('div', 'cd-ribbon', '', R);
     rib.setAttribute('data-act', 'cvchange');
     img('cd-ribbon', 0, 0, 163, 63, rib);
-    T('当前目标岗位：', { x: 24, y: 24, s: 14, lh: 20, w: 400, col: '#C19A3D' }, R);
+    T('当前目标岗位：', { x: 24, y: 24, s: 14, lh: 20, w: 400, col: '#998047' }, R);
     T('汽车零部件质量检验员', { x: 24, y: 52, s: 24, lh: 34, w: 900, f: 's', c: 'dk', ls: .48 }, R);
     img('cd-person', 91.9, 115.8, 237.8, 572.7, R, 'cd-person');
     var info = box('cd-info', 24, 612, 372, 220, R);
-    T('岗位信息', { x: 20, y: 20, s: 18, lh: 22, w: 700, c: 'dk', ls: .9 }, info);
+    T('岗位信息', { x: 20, y: 20, s: 18, lh: 22, w: 700, col: '#233C2E', ls: .9 }, info);
     var mo = mk('div', 'cd-more', 'left:310px;top:22.5px', info);
     mo.setAttribute('data-act', 'cvinfo');
-    T('更多', { x: 0, y: 0, s: 13, lh: 17, w: 400, col: '#009A44' }, mo);
+    T('更多', { x: 0, y: 0, s: 13, lh: 17, w: 400, col: '#779880' }, mo);
     img('kb-ic-arrow16', 30, 2, 12, 12, mo);
     [['推荐度：', '95', '（推荐度 = 匹配 82 × 权重 1.30）', 'cd-i-hot'],
      ['薪酬区间：', '5—6.5K', '（供参考）', 'cd-i-case2'],
@@ -5465,9 +5469,10 @@ window.__D2D_ASSETS={"almanac-paint":"data:image/png;base64,iVBORw0KGgoAAAANSUhE
      ['企业规模：', '50—100 人', '', 'cd-i-people']].forEach(function (r, ri) {
       var rr = mk('div', 'cd-irow', 'left:20px;top:' + (60 + ri * 30) + 'px', info);
       img(r[3], 0, 1, 18, 18, rr);
-      T(r[0], { x: 26, y: 0, s: 14, lh: 20, w: 400, col: '#596E5C' }, rr);
-      T(r[1], { x: 26 + r[0].length * 14, y: 0, s: 14, lh: 20, w: 700, col: ri === 0 ? '#E53917' : '#182820' }, rr);
-      if (r[2]) T(r[2], { x: ri === 0 ? 110 : 26 + (r[0].length + r[1].length) * 14 + 4, y: 0, s: 14, lh: 20, w: 400, col: 'rgba(0,154,68,.3)' }, rr);
+      T(r[0], { x: 26, y: 0, s: 14, lh: 20, w: 400, col: '#62826E' }, rr);
+      if (ri === 0) T(r[1], { x: 26 + r[0].length * 14, y: 0, s: 17, lh: 20, w: 700, col: '#E27516' }, rr);
+      else T(r[1], { x: 26 + r[0].length * 14, y: 0, s: 14, lh: 20, w: 400, col: '#62826E' }, rr);
+      if (r[2]) T(r[2], { x: ri === 0 ? 110 : 26 + (r[0].length + r[1].length) * 14 + 4, y: 0, s: 14, lh: 20, w: 400, col: '#62826E' }, rr);
     });
     S.act = function (a, t) {
       if (a === 'cvtab') { st().cvTab = t.getAttribute('data-v'); save(); cvSync(); return true; }
@@ -5504,7 +5509,7 @@ window.__D2D_ASSETS={"almanac-paint":"data:image/png;base64,iVBORw0KGgoAAAANSUhE
       T('让经历更好地被看见', { x: 24, y: 150, s: 18, lh: 22, w: 700, c: 'dk' }, L);
       T('当前求职方向：具身智能研发岗位', { x: 24, y: 182, s: 14, lh: 17, w: 400, col: '#596E5C' }, L);
       var done = mk('div', 'cr-pill', 'left:891px;top:150px', L);
-      T('已完成初步梳理', { flow: 1, s: 14, lh: 32, w: 400, col: '#009A44', wd: 125, al: 'center' }, done);
+      T('已完成初步梳理', { flow: 1, s: 14, lh: 32, w: 400, col: '#657266', wd: 125, al: 'center' }, done);
       [['1', '项目经历'], ['4', '证书与荣誉'], ['5', '已整理技能']].forEach(function (s2, i) {
         var c = box('cr-stat', 24 + i * 334.7, 223, 322.7, 87, L);
         T(s2[0], { x: 0, y: 16, s: 26, lh: 31, w: 700, f: 's', col: '#0C1F1A', wd: 322.7, al: 'center' }, c);
@@ -5512,11 +5517,11 @@ window.__D2D_ASSETS={"almanac-paint":"data:image/png;base64,iVBORw0KGgoAAAANSUhE
       });
       ROAM_ROWS.forEach(function (r, i) {
         var yy = 334 + i * 73;
-        T(r.t, { x: 24, y: yy, s: 16, lh: 22, w: 700, c: 'dk' }, L);
+        T(r.t, { x: 24, y: yy, s: 18, lh: 22, w: 700, c: 'dk' }, L);
         T(r.d, { x: 24, y: yy + 32, s: 14, lh: 17, w: 400, col: '#596E5C', wd: 860 }, L);
         var ch = mk('div', 'cr-pill' + (r.act ? ' act' : ''), 'right:24px;top:' + (yy + 8.5) + 'px', L);
         if (r.act) ch.setAttribute('data-act', 'cvpractice');
-        T(r.chip, { flow: 1, s: 14, lh: 32, w: 400, col: r.act ? '#009A44' : '#596E5C', wd: r.act ? 102 : (r.chip.length * 14 + 28), al: 'center' }, ch);
+        T(r.chip, { flow: 1, s: r.act ? 13 : 14, lh: 32, w: 400, col: r.act ? '#4D4126' : '#657266', wd: r.act ? 102 : (r.chip.length * 14 + 28), al: 'center' }, ch);
         if (r.act) img('kb-ic-arrow16', 84, 10, 12, 12, ch);
       });
       var gb = mk('button', 'cr-go', 'left:24px;top:626px', L);
@@ -5551,7 +5556,7 @@ window.__D2D_ASSETS={"almanac-paint":"data:image/png;base64,iVBORw0KGgoAAAANSUhE
     img('cr-mascot', 57.1, -16, 70, 112, R, 'cr-mascot');
     var kt = mk('div', 'cr-ktitle', 'left:154px;top:24px', R);
     kt.innerHTML = '用自然语言进行智能 <span>岗位检索</span>';
-    T('按关键词、地区与薪资检索高职起点可投岗位', { x: 154, y: 58, s: 15, lh: 18, w: 400, col: '#596E5C' }, R);
+    T('按关键词、地区与薪资检索高职起点可投岗位', { x: 154, y: 58, s: 15, lh: 18, w: 400, col: '#798668' }, R);
     var sb = box('cr-sbar', 24, 96, 512, 52, R);
     img('kb-ic-search', 18, 16, 20, 20, sb);
     var inp = mk('input', 'cr-input', '', sb);
@@ -5589,17 +5594,17 @@ window.__D2D_ASSETS={"almanac-paint":"data:image/png;base64,iVBORw0KGgoAAAANSUhE
         T(j.t, { x: 24, y: 18, s: 18, lh: 23, w: 700, c: 'dk' }, hd);
         T(j.sub, { x: 24, y: 49, s: 14, lh: 17, w: 400, col: '#596E5C' }, hd);
         var tag = mk('div', 'cr-tag', 'left:440px;top:18px', hd);
-        T('高职', { flow: 1, s: 14, lh: 26, w: 500, col: '#009A44', wd: 48, al: 'center' }, tag);
+        T('高职', { flow: 1, s: 14, lh: 26, w: 500, col: '#3F6650', wd: 48, al: 'center' }, tag);
         var bd = mk('div', 'cr-art-bd', '', c);
         j.chips.forEach(function (cp, ci) {
           var ch = mk('div', 'cr-chip', 'left:' + (20 + ci * 94) + 'px;top:20px', bd);
           T(cp, { flow: 1, s: 13, lh: 27, w: 400, col: '#596E5C', wd: 82, al: 'center' }, ch);
         });
-        T(j.d, { x: 20, y: 59, s: 14, lh: 22, w: 400, col: '#596E5C', wd: 472, k: 'cr-desc' }, bd);
-        T(j.req + '项要求可结合已有经历准备', { x: 20, y: 143, s: 14, lh: 18, w: 400, col: '#C19A3D' }, bd);
+        T(j.d, { x: 20, y: 59, s: 14, lh: 22, w: 400, col: '#33312E', wd: 472, k: 'cr-desc' }, bd);
+        T(j.req + '项要求可结合已有经历准备', { x: 20, y: 143, s: 14, lh: 18, w: 400, col: '#7F7866' }, bd);
         var vb = mk('div', 'cr-view', 'left:373px;top:137px', bd);
         vb.setAttribute('data-act', 'cvcompare'); vb.setAttribute('data-n', j.t);
-        T('查看岗位对照', { x: 16, y: 6, s: 13, lh: 18, w: 400, col: '#C19A3D' }, vb);
+        T('查看岗位对照', { x: 16, y: 6, s: 13, lh: 18, w: 400, col: '#E5A100' }, vb);
         img('cd-arrow', 97, 9, 12, 12, vb);
       });
     }
