@@ -390,7 +390,7 @@
     else if (page === 'conv') units = [].slice.call(b.querySelectorAll('.d2d-cv-menu,.d2d-cv-col>*,.d2d-cv-in'))
       .filter(function (e) { return !/d2dCvSrc|d2dCvCard|d2dCvFq|d2dCvAns/.test(e.id) && !e.classList.contains('d2d-cv-bub'); });
     else if (page === 'path') units = [].slice.call(b.querySelectorAll('.tp-head,.tp-pill,.tp-semcard,.tp-col,.tp-scol,.tp-row')).slice(0, 12);
-    else if (page === 'career') units = [].slice.call(b.querySelectorAll('.cm-head,.cm-stat,.cm-glass,.cm-job')).slice(0, 12);
+    else if (page === 'career') units = [].slice.call(b.querySelectorAll('.cm-head,.cm-stat,.cm-glass,.cm-job,.cd-card,.cr-card,.cd-job,.cd-bcard,.cd-mcard,.cr-art')).slice(0, 12);
     else if (page === 'kb') units = [].slice.call(b.querySelectorAll('.kb-search,.kb-graphcard,.kb-stat,.kb-table'));
     else if (page === 'archive') units = [].slice.call(b.children);
     else {
@@ -781,6 +781,7 @@
     /* 顶栏（34:5063 与首页 19:2893 逐像素同位：title 16/10、crumb 随题宽 +20、bell 1454、user 1510/1） */
     T(M.t, { x: 16, y: 10, s: 20, lh: 24, w: 900, f: 's', c: 'dk' }, top);
     T(M.c, { x: 36 + M.t.length * 20, y: 13.6, s: 14, lh: 16.8, w: 400, c: 'sub4' }, top);
+    if (page === 'career' && cvTab() !== 'map') top.querySelectorAll('.dt')[1].style.display = 'none';
     var msg = mk('div', 'd2d-tb-msg bg-g96', '', top);
     msg.setAttribute('data-act', 'bell');
     img('topbar-bell', 13, 13, 18, 18, msg);   // 两页实例均为「线性/铃铛」（首页 I19:2897;19:2819 / 学伴 I22:5074;19:2819）
@@ -2507,7 +2508,355 @@
     if (SH.bar) SH.bar.sync();
   }
 
+  /* ============================================================
+     v53 · 岗位探索三档：岗位地图(map) / 发展路径(dev) / 岗位漫游(roam)
+     设计稿 118:3485(dev) / 118:6519(roam)；坐标相对内容卡。
+     ============================================================ */
+  var DEV_STAGES = [
+    { n: '01', t: '入职起步（持续时间：0—1 年）', job: '来料 / 过程检验员', sal: '5—6.5K',
+      ab: ['照检验单核对尺寸与电性能', '量具读数与记录规范', '不合格品标识与上报', '5S 与安全规程'],
+      co: ['电工与电子技术', '机械基础', '传感器与检测技术'], ce: ['低压电工操作证', '质量检验员岗位培训'] },
+    { n: '02', t: '骨干成长（1—3 年）', job: '电池质量检验骨干', sal: '6.5—8K',
+      ab: ['电芯电性能与外观全项检验', '批次追溯与根因分析', '独立编写检验记录方案', '带教新人'],
+      co: ['动力电池检测技术', '动力电池系统诊断与维修', '岗位综合实践'], ce: ['新能源汽车维修工（高级）'] },
+    { n: '04', t: '专家 / 主管（5 年+）', job: '质量专家 / 质量主管', sal: '10—15K',
+      ab: ['工厂级质量体系搭建', '重大质量问题决策', '客户审核应对'],
+      co: ['毕业实习', '毕业设计'], ce: ['高级质量工程师', '质量经理（行业参考）'] }
+  ];
+  var DEV_BRANCH = [
+    { t: '方向一：技术深耕', job: '电池质量工程师', sal: '5.5—7K', chips: ['质量体系与过程审核', '供应商质量管理'] },
+    { t: '方向二：管理转身', job: '检验班组长', sal: '8—10K', chips: ['班组排班与人员培养', '质量月报与改善推进'] }
+  ];
+  var DEV_MODULES = [
+    { t: '电池安全', d: '电池安全边界与检测验证，对应质量检验与试制试验方向。', co: [['动力电池安全技术', 2], ['动力电池检测技术', 3]], jb: ['汽车零部件质量检验员', '试制试验技术员'] },
+    { t: '续航里程', d: '轻量化车身与电池管理，对应装调与测试方向。', co: [['车身集成化与轻量化技术', 2], ['动力电池管理技术', 3]], jb: ['汽车零部件装调员', '试制试验技术员'] },
+    { t: '梯次利用', d: '电池全生命周期与再制造，对应检验与售后服务方向。', co: [['储能电池梯次利用技术', 2], ['新能源汽车再制造技术', 3]], jb: ['汽车零部件质量检验员', '售后服务顾问'] },
+    { t: '智能制造', d: '工业网络与智能产线装调，对应装调与试制方向。', co: [['工业网络与组态技术', 2], ['智能产线安装与调试', 3]], jb: ['汽车零部件装调员', '试制试验技术员'] }
+  ];
+  var ROAM_JOBS = [
+    { t: '自动化', sub: '通信/电子 · 硬件开发 · 硬件开发', chips: ['通信/电子', '硬件开发'], req: 95,
+      d: '自动化是专门从事硬件生产流程优化和智能化改造的专业人员。该职位的核心目标是通过设计、实施和维护自动化系统，提升硬件制造效率和质量。在日常工作中，需要进行自动化设备选型、PLC编程调试、生产线效能评估及持续改进。' },
+    { t: '电气自动化工程师', sub: '生产制造 · 工程/机械 · 工程/机械', chips: ['生产制造', '工程/机械'], req: 91,
+      d: '电气自动化工程师是专门从事工业电气控制系统设计与实施的专业技术人才。该职位的核心目标是通过开发电气控制系统，实现生产流程的高效自动化。在日常工作中，需要进行PLC编程调试、电气图纸设计、设备选型配置以及现场调试维护。' },
+    { t: '3C设备工程师', sub: '生产制造 · 工程/机械 · 工程/机械', chips: ['生产制造', '工程/机械'], req: 88,
+      d: '3C设备工程师专注于消费电子制造设备的导入、维护与优化。该职位的核心目标是保障产线设备稳定运行并提升稼动率。在日常工作中，需要进行设备点检保养、故障诊断排除、治具改良与备件管理。' },
+    { t: '质量检验员', sub: '生产制造 · 质量/安全 · 质量/安全', chips: ['生产制造', '质量/安全'], req: 96,
+      d: '质量检验员负责来料、过程与成品的质量把关。该职位的核心目标是依据检验标准判定合格与否并推动不合格品闭环。在日常工作中，需要进行量具检测、记录填写、不合格标识上报与批次追溯。' },
+    { t: '动力电池测试员', sub: '生产制造 · 能源/化工 · 能源/化工', chips: ['生产制造', '能源/化工'], req: 90,
+      d: '动力电池测试员负责电芯与电池包的性能与安全测试。该职位的核心目标是按测试规程输出可靠数据并识别异常。在日常工作中，需要进行充放电测试、环境试验、数据记录与测试设备日常点检。' }
+  ];
+  var ROAM_ROWS = [
+    { t: '职业方向', d: '已明确具身智能研发岗位方向，简历标题与自我介绍可保持一致。', chip: '已具备' },
+    { t: '个人贡献', d: '把“参与项目”展开为本人承担的任务、采取的行动与形成的成果。', chip: '建议完善' },
+    { t: '成果支撑', d: '选择一份与目标岗位相关的作品、实训记录或项目材料，和简历一起展示。', chip: '可继续补充' },
+    { t: '面试准备', d: '围绕真实经历准备自我介绍，并练习说明关键问题的处理过程。', chip: '开始练习', act: 1 }
+  ];
+  function cvTab() { return st().cvTab || 'map'; }
+  /* 三档切换控件挂在壳顶栏；壳复用时不重建 buildShell，故在 buildCareer 内确保存在 */
+  function cvSwitch(top) {
+    if (!top || top.querySelector('.cv-switch')) return;
+    var sw = mk('div', 'cv-switch', 'left:612px;top:-1px', top);
+    [['map', '岗位地图'], ['dev', '发展路径'], ['roam', '岗位漫游']].forEach(function (o, i) {
+      var on = cvTab() === o[0];
+      var b = mk('div', 'cv-opt' + (on ? ' on' : ''), '', sw);
+      b.setAttribute('data-act', 'cvtab'); b.setAttribute('data-v', o[0]);
+      T(o[1], { flow: 1, s: 14, lh: 40, w: on ? 900 : 500, col: on ? '#FFFFFF' : '#474C59', wd: 128, al: 'center' }, b);
+      if (i < 2) mk('i', 'cv-div', '', sw);
+    });
+  }
+  function cvSync() {
+    if (!SH) return;
+    var scr = SH.scr, top = scr.scrollTop;
+    moClean(true);
+    SH.body.innerHTML = '';
+    buildCareer(SH);
+    if (MO) enterMotion(SH, 'career');
+    fit();
+    /* 切换态与面包屑随视图同步（壳顶栏不重建） */
+    var tab = cvTab();
+    [].forEach.call(SH.top.querySelectorAll('.cv-opt'), function (o) {
+      var on = o.getAttribute('data-v') === tab;
+      o.classList.toggle('on', on);
+      var d = o.querySelector('.dt'); if (d) { d.style.fontWeight = on ? 900 : 500; d.style.color = on ? '#FFFFFF' : '#474C59'; var ti = d.querySelector('i'); if (ti) ti.style.color = on ? '#FFFFFF' : '#474C59'; }
+    });
+    var crumb = SH.top.querySelectorAll('.dt')[1];
+    if (crumb) crumb.style.display = (tab === 'map') ? '' : 'none';
+    scr.scrollTop = top;
+    if (SH.bar) SH.bar.sync();
+  }
+  function buildCareerDev(S) {
+    S.body.style.margin = '76px 24px 24px';
+    S.body.style.height = CAP ? '1974px' : 'auto';
+    var row = mk('div', 'cd-row', '', S.body);
+    var L = box('cd-card cd-left', 0, 0, 1180, 1974, row);
+    img('section-icon', 24, 24, 20, 20, L);
+    T('发展路径 · 从入职到五年后', { x: 52, y: 26.5, s: 20, lh: 24, w: 900, f: 's', c: 'dk' }, L);
+    /* 时间轴 */
+    var tl = box('cd-tl', 24, 68, 20, 1882, L);
+    mk('i', 'cd-tl-line', '', tl);
+    [101, 411, 721, 1025, 1305].forEach(function (y, i) {
+      img(i < 2 ? 'cd-lock' : 'cd-lockopen', 0, y, 20, 20, tl);
+    });
+    var col = box('cd-col', 64, 68, 1092, 1882, L);
+    var y = 0;
+    function head(n, t, par, yy) {
+      var bd = mk('div', 'cd-badge', 'left:0;top:' + yy + 'px', par);
+      T(n, { flow: 1, s: 16, lh: 32, w: 700, f: 's', col: '#FFFFFF', wd: 32, al: 'center' }, bd);
+      T(t, { x: 44, y: yy + 3, s: 20, lh: 26, w: 500, c: 'dk' }, par);
+    }
+    function jobCard(stg, yy) {
+      head(stg.n, stg.t, col, yy);
+      var c = box('cd-job', 0, yy + 52, 1092, 281, col);
+      var hd = mk('div', 'cd-job-hd', '', c);
+      img('cd-ic-case', 0, 0, 20, 20, hd, '', 'position:static;flex:none');
+      T(stg.job, { flow: 1, s: 20, lh: 28, w: 700, c: 'dk' }, hd);
+      T(stg.sal, { flow: 1, s: 18, lh: 18, w: 700, f: 's', col: '#009A44' }, hd);
+      var vm = mk('div', 'cd-more', '', hd);
+      vm.setAttribute('data-act', 'cvstage'); vm.setAttribute('data-n', stg.n);
+      T('阶段详情', { x: 0, y: 0, s: 14, lh: 18, w: 400, col: '#C19A3D', ls: .28 }, vm);
+      img('cd-arrow', 58, 3.5, 11, 11, vm);
+      var bd = mk('div', 'cd-job-bd', '', c);
+      var inner = mk('div', 'cd-3col', '', bd);
+      [['所需能力', stg.ab, 0], ['涉及课程', stg.co, 1], ['岗位相关证书', stg.ce, 1]].forEach(function (cc, ci) {
+        var cl = mk('div', 'cd-3c', '', inner);
+        T(cc[0], { x: 24, y: 24, s: 16, lh: 19, w: 700, c: 'dk' }, cl);
+        var ls = mk('div', 'cd-list', 'left:24px;top:55px', cl);
+        cc[1].forEach(function (it, ii) {
+          var r = mk('div', 'cd-li', '', ls);
+          T(it, { flow: 1, s: 14, lh: 18, w: 400, col: '#596E5C' }, r);
+          if (cc[2]) img('cd-arrow', 0, 3, 11, 11, r, 'cd-li-ar');
+        });
+        if (ci < 2) mk('i', 'cd-vdiv', 'left:' + (348 + ci * 356) + 'px', inner);
+      });
+    }
+    jobCard(DEV_STAGES[0], y); y += 357;
+    jobCard(DEV_STAGES[1], y); y += 357;
+    /* 03 分叉 */
+    head('03', '分叉路口（3—5 年）', col, y);
+    var br = box('cd-branch', 0, y + 52, 1092, 221, col);
+    DEV_BRANCH.forEach(function (b, bi) {
+      var c = box('cd-bcard', bi * 556, 0, 536, 221, br);
+      var hd = mk('div', 'cd-bhd', '', c);
+      img('cd-ic-dir', 24, 18.5, 20, 20, hd);
+      T(b.t, { x: 56, y: 16.5, s: 20, lh: 24, w: 700, c: 'dk' }, hd);
+      var vm = mk('div', 'cd-more', 'left:443px;top:19.5px', hd);
+      vm.setAttribute('data-act', 'cvtarget'); vm.setAttribute('data-n', b.job);
+      T('设为目标', { x: 0, y: 0, s: 14, lh: 18, w: 400, col: '#C19A3D', ls: .28 }, vm);
+      img('cd-arrow', 58, 3.5, 11, 11, vm);
+      var bd = mk('div', 'cd-bbd', '', c);
+      T(b.job, { x: 24, y: 24, s: 18, lh: 22, w: 700, c: 'dk' }, bd);
+      T(b.sal, { x: 165, y: 28.5, s: 18, lh: 18, w: 700, f: 's', col: '#009A44' }, bd);
+      b.chips.forEach(function (cp, ci) {
+        var ch = mk('div', 'cd-chip', 'left:24px;top:' + (66 + ci * 44) + 'px', bd);
+        T(cp, { flow: 1, s: 14, lh: 18, w: 400, col: '#596E5C' }, ch);
+      });
+    });
+    y += 297;
+    jobCard(DEV_STAGES[2], y); y += 331;
+    /* 05 模块 */
+    head('05', '在校岔口一 · 第 3 学期专业限选（四模块选二）', col, y);
+    var mg = box('cd-mods', 0, y + 52, 1092, 488, col);
+    var sel = st().cvMods || [0, 1];
+    DEV_MODULES.forEach(function (m, mi) {
+      var cx = (mi % 2) * 556, cy = Math.floor(mi / 2) * 254;
+      var c = box('cd-mcard', cx, cy, 536, 234, mg);
+      var hd = mk('div', 'cd-mhd', '', c);
+      T(m.t, { x: 24, y: 20, s: 18, lh: 22, w: 700, c: 'dk' }, hd);
+      T(m.d, { x: 24, y: 48, s: 12, lh: 17, w: 400, col: '#8A9488', wd: 370 }, hd);
+      var on = sel.indexOf(mi) >= 0;
+      var chip = mk('div', 'cd-mchip' + (on ? ' on' : ''), 'left:410px;top:24.5px', hd);
+      chip.setAttribute('data-act', 'cvmod'); chip.setAttribute('data-i', mi);
+      if (on) img('kb-ic-check', 12, 10, 16, 16, chip);
+      T(on ? '当前方向' : '设为方向', { x: on ? 32 : 16, y: 9, s: 14, lh: 18, w: 500, col: on ? '#009A44' : '#8A9488' }, chip);
+      var bd = mk('div', 'cd-mbd', '', c);
+      [['涉及课程', m.co, 1], ['对应岗位', m.jb, 0]].forEach(function (cc, ci) {
+        var cl = mk('div', 'cd-mcol', 'left:' + (24 + ci * 256) + 'px', bd);
+        T(cc[0], { x: 0, y: 0, s: 14, lh: 17, w: 700, c: 'dk' }, cl);
+        cc[1].forEach(function (it, ii) {
+          var ch = mk('div', 'cd-mchip2', 'left:0;top:' + (33 + ii * 40) + 'px', cl);
+          T(cc[2] ? it[0] : it, { flow: 1, s: 13, lh: 17, w: 400, col: '#596E5C' }, ch);
+          if (cc[2]) T(it[1] + ' 学分', { flow: 1, s: 13, lh: 17, w: 700, col: '#009A44' }, ch);
+        });
+      });
+    });
+    /* 右：目标岗位 */
+    var R = box('cd-card cd-right', 1196, 0, 420, 856, row);
+    var rib = mk('div', 'cd-ribbon', '', R);
+    rib.setAttribute('data-act', 'cvchange');
+    T('更换岗位', { x: 74, y: 12, s: 13, lh: 17, w: 400, col: '#009A44', ls: .26 }, rib);
+    img('cd-arrow', 128, 15, 11, 11, rib);
+    T('当前目标岗位：', { x: 24, y: 24, s: 14, lh: 20, w: 400, col: '#C19A3D' }, R);
+    T('汽车零部件质量检验员', { x: 24, y: 52, s: 24, lh: 34, w: 900, f: 's', c: 'dk', ls: .48 }, R);
+    img('cd-person', 91.9, 115.8, 237.8, 572.7, R);
+    var info = box('cd-info', 24, 612, 372, 220, R);
+    T('岗位信息', { x: 20, y: 20, s: 18, lh: 22, w: 700, c: 'dk', ls: .9 }, info);
+    var mo = mk('div', 'cd-more', 'left:310px;top:22.5px', info);
+    mo.setAttribute('data-act', 'cvinfo');
+    T('更多', { x: 0, y: 0, s: 13, lh: 17, w: 400, col: '#009A44' }, mo);
+    img('kb-ic-arrow16', 30, 2, 12, 12, mo);
+    [['推荐度：', '95', '（推荐度 = 匹配 82 × 权重 1.30）', 'cm-ic-heat'],
+     ['薪酬区间：', '5—6.5K', '（供参考）', 'cm-ic-company'],
+     ['企业名称：', '湖州某新能源汽车零部件企业', '', 'cm-ic-company'],
+     ['企业地点：', '浙江省湖州市南太湖新区', '', 'cm-ic-pin'],
+     ['企业规模：', '50—100 人', '', 'cm-ic-people']].forEach(function (r, ri) {
+      var rr = mk('div', 'cd-irow', 'left:20px;top:' + (60 + ri * 30) + 'px', info);
+      img(r[3], 0, 3, 14, 14, rr);
+      T(r[0], { x: 22, y: 0, s: 14, lh: 20, w: 400, col: '#596E5C' }, rr);
+      T(r[1], { x: 22 + r[0].length * 14, y: 0, s: 14, lh: 20, w: 700, col: ri === 0 ? '#E53917' : '#182820' }, rr);
+      if (r[2]) T(r[2], { x: 22 + r[0].length * 14 + r[1].length * 8, y: 0, s: 12, lh: 20, w: 400, col: '#8A9488' }, rr);
+    });
+    S.act = function (a, t) {
+      if (a === 'cvtab') { st().cvTab = t.getAttribute('data-v'); save(); cvSync(); return true; }
+      if (a === 'cvstage') { openDrawer({ icon: 'target', tone: '', title: '阶段 ' + t.getAttribute('data-n'), sub: '发展路径 · 阶段详情', body: '<p class="jd-duty">本阶段聚焦岗位进阶要求与能力要求：完成对应课程与证书后，可进入下一阶段；认定以学院与企业合作口径为准。</p>', foot: '<button class="btn btn-o" data-dclose>关闭</button>' }); return true; }
+      if (a === 'cvtarget') { st().cvTarget = t.getAttribute('data-n'); save(); toast('已设为目标：' + t.getAttribute('data-n'), 'ok'); return true; }
+      if (a === 'cvmod') {
+        var sel = (st().cvMods || [0, 1]).slice();
+        var i = +t.getAttribute('data-i');
+        if (sel.indexOf(i) >= 0) sel = sel.filter(function (x) { return x !== i; });
+        else { if (sel.length >= 2) sel.shift(); sel.push(i); }
+        st().cvMods = sel; save(); cvSync(); return true;
+      }
+      if (a === 'cvchange') { toast('更换目标岗位（演示）', 'info'); return true; }
+      if (a === 'cvinfo') { toast('岗位信息更多（演示）', 'info'); return true; }
+      return false;
+    };
+    if (CAP) setH(2098);
+  }
+  function buildCareerRoam(S) {
+    S.body.style.margin = '76px 24px 24px';
+    S.body.style.height = CAP ? '956px' : 'auto';
+    var row = mk('div', 'cr-row', '', S.body);
+    var L = box('cr-card cr-left', 0, 0, 1040, 956, row);
+    img('section-icon', 24, 24, 20, 20, L);
+    T('求职准备工作台', { x: 52, y: 26.5, s: 20, lh: 24, w: 900, f: 's', c: 'dk' }, L);
+    var wt = st().cvWork || 0;
+    var tabs = mk('div', 'cr-tabs', 'left:24px;top:68px', L);
+    ['简历诊断', '简历优化', '面试训练'].forEach(function (t, i) {
+      var b = mk('div', 'cr-tab' + (i === wt ? ' on' : ''), '', tabs);
+      b.setAttribute('data-act', 'cvwork'); b.setAttribute('data-i', i);
+      T(t, { flow: 1, s: 14, lh: 58, w: i === wt ? 700 : 400, col: i === wt ? '#FFFFFF' : '#494759', wd: 322.7, al: 'center' }, b);
+    });
+    if (wt === 0) {
+      T('让经历更好地被看见', { x: 24, y: 150, s: 18, lh: 22, w: 700, c: 'dk' }, L);
+      T('当前求职方向：具身智能研发岗位', { x: 24, y: 182, s: 14, lh: 17, w: 400, col: '#596E5C' }, L);
+      var done = mk('div', 'cr-pill', 'left:891px;top:150px', L);
+      T('已完成初步梳理', { flow: 1, s: 14, lh: 32, w: 400, col: '#009A44', wd: 125, al: 'center' }, done);
+      [['1', '项目经历'], ['4', '证书与荣誉'], ['5', '已整理技能']].forEach(function (s2, i) {
+        var c = box('cr-stat', 24 + i * 334.7, 223, 322.7, 87, L);
+        T(s2[0], { x: 0, y: 16, s: 26, lh: 31, w: 700, f: 's', col: '#0C1F1A', wd: 322.7, al: 'center' }, c);
+        T(s2[1], { x: 0, y: 57, s: 12, lh: 14, w: 400, col: '#596E5C', wd: 322.7, al: 'center' }, c);
+      });
+      ROAM_ROWS.forEach(function (r, i) {
+        var yy = 334 + i * 73;
+        T(r.t, { x: 24, y: yy, s: 16, lh: 22, w: 700, c: 'dk' }, L);
+        T(r.d, { x: 24, y: yy + 32, s: 14, lh: 17, w: 400, col: '#596E5C', wd: 860 }, L);
+        var ch = mk('div', 'cr-pill' + (r.act ? ' act' : ''), 'left:' + (r.act ? 890 : 922 - (r.chip.length * 14 - 70)) + 'px;top:' + (yy + 8.5) + 'px', L);
+        if (r.act) ch.setAttribute('data-act', 'cvpractice');
+        T(r.chip, { flow: 1, s: 14, lh: 32, w: 400, col: r.act ? '#009A44' : '#596E5C', wd: r.act ? 102 : (r.chip.length * 14 + 28), al: 'center' }, ch);
+        if (r.act) img('kb-ic-arrow16', 84, 10, 12, 12, ch);
+      });
+      var gb = mk('button', 'cr-go', 'left:24px;top:626px', L);
+      gb.setAttribute('data-act', 'cvopt');
+      T('针对目标岗位优化简历 →', { flow: 1, s: 12, lh: 38, w: 400, col: '#FFFFFF', wd: 992, al: 'center' }, gb);
+    } else if (wt === 1) {
+      T('简历优化 · 逐段打磨', { x: 24, y: 150, s: 18, lh: 22, w: 700, c: 'dk' }, L);
+      T('选择一段经历，AI 给出改写建议与量化表达', { x: 24, y: 182, s: 14, lh: 17, w: 400, col: '#596E5C' }, L);
+      ['项目经历：校园咖啡品牌策划', '实训经历：电池包下线检测', '证书荣誉：红十字急救员'].forEach(function (t, i) {
+        var c = box('cr-opt', 24, 223 + i * 120, 992, 100, L);
+        T(t, { x: 24, y: 20, s: 16, lh: 22, w: 700, c: 'dk' }, c);
+        T('原句偏叙述，建议改为「动作 + 方法 + 结果」并补量化数据。', { x: 24, y: 52, s: 14, lh: 20, w: 400, col: '#596E5C', wd: 800 }, c);
+        var b = mk('div', 'cr-pill act', 'left:860px;top:34px', c);
+        b.setAttribute('data-act', 'cvrewrite'); b.setAttribute('data-i', i);
+        T('AI 改写', { flow: 1, s: 14, lh: 32, w: 500, col: '#009A44', wd: 102, al: 'center' }, b);
+      });
+    } else {
+      T('面试训练 · 模拟问答', { x: 24, y: 150, s: 18, lh: 22, w: 700, c: 'dk' }, L);
+      T('围绕目标岗位高频问题练习，录音回放并给出改进点', { x: 24, y: 182, s: 14, lh: 17, w: 400, col: '#596E5C' }, L);
+      ['请做一段 1 分钟自我介绍', '讲一次你发现并解决质量问题的经历', '为什么选择质量检验方向'].forEach(function (t, i) {
+        var c = box('cr-opt', 24, 223 + i * 120, 992, 100, L);
+        T('Q' + (i + 1) + ' · ' + t, { x: 24, y: 20, s: 16, lh: 22, w: 700, c: 'dk' }, c);
+        T('建议用 STAR 结构：情境 → 任务 → 行动 → 结果，控制在 90 秒。', { x: 24, y: 52, s: 14, lh: 20, w: 400, col: '#596E5C', wd: 800 }, c);
+        var b = mk('div', 'cr-pill act', 'left:860px;top:34px', c);
+        b.setAttribute('data-act', 'cvmock'); b.setAttribute('data-i', i);
+        T('开始练习', { flow: 1, s: 14, lh: 32, w: 500, col: '#009A44', wd: 102, al: 'center' }, b);
+      });
+    }
+    /* 右：智能岗位检索 */
+    var R = box('cr-card cr-right', 1056, 0, 560, 956, row);
+    img('cr-mascot', 57.1, -16, 70, 112, R);
+    var kt = mk('div', 'cr-ktitle', 'left:154px;top:24px', R);
+    kt.innerHTML = '用自然语言进行智能 <span>岗位检索</span>';
+    T('按关键词、地区与薪资检索高职起点可投岗位', { x: 154, y: 58, s: 15, lh: 18, w: 400, col: '#596E5C' }, R);
+    var sb = box('cr-sbar', 24, 96, 512, 52, R);
+    img('kb-ic-search', 18, 16, 20, 20, sb);
+    var inp = mk('input', 'cr-input', '', sb);
+    inp.type = 'text'; inp.placeholder = '搜索岗位关键词...';
+    var send = box('cr-send', 466, 6, 40, 40, sb);
+    send.setAttribute('data-act', 'cvsearch');
+    img('kb-ic-send', 10, 10, 20, 20, send);
+    var fm = mk('div', 'cr-form', 'left:24px;top:168px', R);
+    [['岗位地区', 'cvregion', ['不限地区', '湖州', '杭州', '嘉兴', '绍兴']], ['岗位薪资', 'cvsalary', ['不限薪资', '5K 以下', '5—8K', '8—12K', '12K 以上']]].forEach(function (f, fi) {
+      var lb = mk('div', 'cr-label', '', fm);
+      T(f[0], { x: 0, y: 10, s: 14, lh: 18, w: 400, col: '#596E5C' }, lb);
+      var sel = mk('select', 'cr-select', '', lb);
+      sel.setAttribute('data-act', f[1]);
+      f[2].forEach(function (o) { var op = document.createElement('option'); op.textContent = o; sel.appendChild(op); });
+      sel.value = (st().cvFilter || {})[f[1]] || f[2][0];
+    });
+    img('section-icon', 24, 242, 20, 20, R);
+    T('适合关注的岗位方向', { x: 52, y: 244.5, s: 20, lh: 24, w: 900, f: 's', c: 'dk' }, R);
+    var list = box('cr-list', 24, 282, 512, 650, R);
+    function renderJobs() {
+      list.innerHTML = '';
+      var q = (inp.value || '').trim();
+      var fl = st().cvFilter || {};
+      var arr = ROAM_JOBS.filter(function (j) {
+        if (q && (j.t + j.sub + j.d).indexOf(q) < 0) return false;
+        if (fl.cvsalary && fl.cvsalary !== '不限薪资') {
+          var sal = parseInt(j.sal || '0', 10);
+        }
+        return true;
+      });
+      arr.forEach(function (j) {
+        var c = box('cr-art', 0, 0, 512, 269, list);
+        c.style.position = 'relative'; c.style.marginBottom = '18px';
+        var hd = mk('div', 'cr-art-hd', '', c);
+        T(j.t, { x: 24, y: 18, s: 18, lh: 23, w: 700, c: 'dk' }, hd);
+        T(j.sub, { x: 24, y: 49, s: 14, lh: 17, w: 400, col: '#596E5C' }, hd);
+        var tag = mk('div', 'cr-tag', 'left:440px;top:18px', hd);
+        T('高职', { flow: 1, s: 14, lh: 26, w: 500, col: '#009A44', wd: 48, al: 'center' }, tag);
+        var bd = mk('div', 'cr-art-bd', '', c);
+        j.chips.forEach(function (cp, ci) {
+          var ch = mk('div', 'cr-chip', 'left:' + (20 + ci * 94) + 'px;top:20px', bd);
+          T(cp, { flow: 1, s: 13, lh: 27, w: 400, col: '#596E5C', wd: 82, al: 'center' }, ch);
+        });
+        T(j.d, { x: 20, y: 59, s: 14, lh: 22, w: 400, col: '#596E5C', wd: 472, k: 'cr-desc' }, bd);
+        T(j.req + '项要求可结合已有经历准备', { x: 20, y: 143, s: 14, lh: 18, w: 400, col: '#C19A3D' }, bd);
+        var vb = mk('div', 'cr-view', 'left:373px;top:137px', bd);
+        vb.setAttribute('data-act', 'cvcompare'); vb.setAttribute('data-n', j.t);
+        T('查看岗位对照', { x: 16, y: 6, s: 13, lh: 18, w: 400, col: '#C19A3D' }, vb);
+        img('cd-arrow', 97, 9, 12, 12, vb);
+      });
+    }
+    renderJobs();
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') renderJobs(); });
+    S.act = function (a, t) {
+      if (a === 'cvtab') { st().cvTab = t.getAttribute('data-v'); save(); cvSync(); return true; }
+      if (a === 'cvsearch') { renderJobs(); toast(inp.value.trim() ? '已检索：' + inp.value.trim() : '请输入关键词', 'info'); return true; }
+      if (a === 'cvregion' || a === 'cvsalary') { st().cvFilter = st().cvFilter || {}; st().cvFilter[a] = t.value; save(); renderJobs(); return true; }
+      if (a === 'cvcompare') { openDrawer({ icon: 'target', tone: '', title: t.getAttribute('data-n'), sub: '岗位对照 · 高职起点', body: '<p class="jd-duty">对照结论：该岗位核心要求与你的实训 / 证书经历匹配度较高，建议补齐「PLC 编程调试」与「检验记录规范」两项后投递。</p>', foot: '<button class="btn btn-o" data-dclose>关闭</button>' }); return true; }
+      if (a === 'cvwork') { st().cvWork = +t.getAttribute('data-i'); save(); cvSync(); return true; }
+      if (a === 'cvpractice' || a === 'cvmock') { toast('模拟面试练习（演示）', 'spark'); return true; }
+      if (a === 'cvopt' || a === 'cvrewrite') { toast('AI 简历优化（演示）', 'spark'); return true; }
+      return false;
+    };
+    if (CAP) setH(1080);
+  }
   function buildCareer(S) {
+    cvSwitch(SH.top);
+    var tab = cvTab();
+    if (tab === 'dev') return buildCareerDev(S);
+    if (tab === 'roam') return buildCareerRoam(S);
     st().mapLayers = st().mapLayers || { jobs: true, ind: true, route: true, label: true };
     var availH = CAP ? 844 : S.scr.clientHeight - 100;
     S.body.style.margin = '76px 24px 24px';
@@ -2643,6 +2992,7 @@
       apply();
     };
     S.act = function (a, t) {
+      if (a === 'cvtab') { st().cvTab = t.getAttribute('data-v'); save(); cvSync(); return true; }
       if (a === 'cmcity') {
         if (map.__suppress) return true;
         var id = t.getAttribute('data-id');
@@ -3094,7 +3444,10 @@
     if (dts[1] && dts[1].querySelector('i')) {
       dts[1].querySelector('i').textContent = M.c;
       dts[1].style.left = (36 + M.t.length * 20) + 'px';
+      dts[1].style.display = '';
     }
+    /* v53：离开岗位探索时移除三档切换控件 */
+    if (page !== 'career') { var sw0 = SH.top.querySelector('.cv-switch'); if (sw0) sw0.remove(); }
   }
   function buildBody(page, S, ask) {
     /* v41：nofx（档案页不滚动）须按页收回 —— v36 壳复用保留同一 .d2d-body，
