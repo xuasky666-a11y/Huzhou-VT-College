@@ -2159,6 +2159,7 @@
     var card = box('kb-card', 0, 0, 1616, H, S.body);
     /* ---- 左上：自然语言搜索卡 ---- */
     var a1 = box('kb-search', 20, 20, 840, 226, card);
+    figRads(a1, 840, 226);
     img('kb-mascot', 34, -7.4, 115, 140.2, a1);
     var kt = mk('div', 'kb-title', '', a1);
     kt.innerHTML = '用自然语言搜索 <span class="g">文件</span> 与 <span class="gr">灵感</span>';
@@ -2551,6 +2552,31 @@
     { t: '成果支撑', d: '选择一份与目标岗位相关的作品、实训记录或项目材料，和简历一起展示。', chip: '可继续补充' },
     { t: '面试准备', d: '围绕真实经历准备自我介绍，并练习说明关键问题的处理过程。', chip: '开始练习', act: 1 }
   ];
+  /* v57：Figma 径向渐变仿射精确复现（handles→matrix），替代 CSS 近似 */
+  var FIG_RAD = [
+    { o: .42, h: [[.1054697, 0], [.1054697, 1], [-3.0455862, 0]], s: [[255, 179, 0, 1, 0], [255, 255, 255, 0, .3197058]] },
+    { o: .22, h: [[.5667873, 0], [.5667873, 1], [-1.3387, 0]], s: [[219, 212, 0, 1, 0], [255, 255, 255, 0, .2130043]] },
+    { o: .10, h: [[.9455631, 0], [.9455631, 1], [-1.7496545, 0]], s: [[0, 154, 68, 1, 0], [255, 255, 255, 0, .2130043]] }
+  ];
+  function figLin(par, W, H, f) {
+    var d = mk('i', 'd2d-grad', '', par);
+    var ax = (f.h[1][0] - f.h[0][0]) * W, ay = (f.h[1][1] - f.h[0][1]) * H;
+    var bx = (f.h[2][0] - f.h[0][0]) * W, by = (f.h[2][1] - f.h[0][1]) * H;
+    var c0 = f.s[0], c1 = f.s[f.s.length - 1];
+    var st = 'rgba(' + c0[0] + ',' + c0[1] + ',' + c0[2] + ',' + c0[3] + ') 0%,' + f.s.map(function (c) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + c[3] + ') ' + (33.333 + c[4] * 33.333) + '%'; }).join(',') + ',rgba(' + c1[0] + ',' + c1[1] + ',' + c1[2] + ',' + c1[3] + ') 100%';
+    d.style.cssText = 'position:absolute;left:-1px;top:-2px;width:3px;height:4px;transform-origin:1px 2px;pointer-events:none;' +
+      'transform:matrix(' + ax + ',' + ay + ',' + bx + ',' + by + ',' + (f.h[0][0] * W) + ',' + (f.h[0][1] * H) + ');background:linear-gradient(to right,' + st + ')';
+  }
+  function figRads(par, W, H) {
+    FIG_RAD.forEach(function (f) {
+      var d = mk('i', 'd2d-grad', '', par);
+      var ax = (f.h[2][0] - f.h[0][0]) * W, ay = (f.h[2][1] - f.h[0][1]) * H;
+      var bx = (f.h[1][0] - f.h[0][0]) * W, by = (f.h[1][1] - f.h[0][1]) * H;
+      var st = f.s.map(function (c) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + c[3] + ') ' + (c[4] * 100) + '%'; }).join(',');
+      d.style.cssText = 'position:absolute;left:0;top:0;width:2px;height:2px;transform-origin:0 0;pointer-events:none;opacity:' + f.o +
+        ';transform:matrix(' + ax + ',' + ay + ',' + bx + ',' + by + ',' + (f.h[0][0] * W) + ',' + (f.h[0][1] * H) + ');background:radial-gradient(circle closest-side,' + st + ')';
+    });
+  }
   function cvTab() { return st().cvTab || 'map'; }
   /* 三档切换控件挂在壳顶栏；壳复用时不重建 buildShell，故在 buildCareer 内确保存在 */
   function cvSwitch(top) {
@@ -2560,6 +2586,7 @@
       var on = cvTab() === o[0];
       var b = mk('div', 'cv-opt' + (on ? ' on' : ''), '', sw);
       b.setAttribute('data-act', 'cvtab'); b.setAttribute('data-v', o[0]);
+      if (on) figLin(b, 128, 40, { h: [[.5, 1], [1, -.6385724], [1.3294984, 2.8552319]], s: [[0, 154, 68, 1, 0], [37, 219, 0, 1, 1]] });
       T(o[1], { flow: 1, s: 14, lh: 40, w: on ? 900 : 500, col: on ? '#FFFFFF' : '#474C59', wd: 128, al: 'center' }, b);
       if (i < 2) mk('i', 'cv-div', '', sw);
     });
@@ -2574,11 +2601,8 @@
     fit();
     /* 切换态与面包屑随视图同步（壳顶栏不重建） */
     var tab = cvTab();
-    [].forEach.call(SH.top.querySelectorAll('.cv-opt'), function (o) {
-      var on = o.getAttribute('data-v') === tab;
-      o.classList.toggle('on', on);
-      var d = o.querySelector('.dt'); if (d) { d.style.fontWeight = on ? 900 : 500; d.style.color = on ? '#FFFFFF' : '#474C59'; var ti = d.querySelector('i'); if (ti) ti.style.color = on ? '#FFFFFF' : '#474C59'; }
-    });
+    var sw0 = SH.top.querySelector('.cv-switch'); if (sw0) sw0.remove();
+    cvSwitch(SH.top);
     var crumb = SH.top.querySelectorAll('.dt')[1];
     if (crumb) crumb.style.display = (tab === 'map') ? '' : 'none';
     scr.scrollTop = top;
@@ -2683,11 +2707,7 @@
     var R = box('cd-card cd-right', 1196, 0, 420, 856, row);
     var rib = mk('div', 'cd-ribbon', '', R);
     rib.setAttribute('data-act', 'cvchange');
-    mk('i', 'cd-rib-a', '', rib);
-    var rb = mk('div', 'cd-rib-b', '', rib);
-    T('更换岗位', { x: 24, y: 12, s: 13, lh: 17, w: 400, col: '#009A44', ls: .26 }, rb);
-    img('cd-arrow', 78, 15, 11, 11, rb);
-    mk('i', 'cd-rib-c', '', rib);
+    img('cd-ribbon', 0, 0, 163, 63, rib);
     T('当前目标岗位：', { x: 24, y: 24, s: 14, lh: 20, w: 400, col: '#C19A3D' }, R);
     T('汽车零部件质量检验员', { x: 24, y: 52, s: 24, lh: 34, w: 900, f: 's', c: 'dk', ls: .48 }, R);
     img('cd-person', 91.9, 115.8, 237.8, 572.7, R, 'cd-person');
@@ -2786,6 +2806,7 @@
     }
     /* 右：智能岗位检索 */
     var R = box('cr-card cr-right', 1056, 0, 560, 956, row);
+    figRads(R, 560, 956);
     img('cr-mascot', 57.1, -16, 70, 112, R, 'cr-mascot');
     var kt = mk('div', 'cr-ktitle', 'left:154px;top:24px', R);
     kt.innerHTML = '用自然语言进行智能 <span>岗位检索</span>';
