@@ -2099,7 +2099,7 @@ body.d2d-on .ditem.danger .icon{color:#A8402F}
 .cv-opt{position:relative;overflow:hidden}
 .cv-opt.on{background:none}
 .cv-div{display:none}
-.cd-row,.cr-row{position:relative;display:flex;gap:16px;width:1616px}
+.cd-row,.cr-row{position:relative;display:flex;gap:16px;width:1616px;align-items:flex-start}
 .cd-card,.cr-card{position:relative;background:#FFFDF6;border-radius:24px;box-shadow:inset 0 0 0 1px #F7F0DF;box-sizing:border-box}
 .cd-left{width:1180px;height:1974px;flex:none}
 .cd-right{width:420px;height:856px;flex:none;overflow:hidden;background-color:var(--d-gold);background-image:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.97))}
@@ -5360,6 +5360,7 @@ window.__D2D_ASSETS={"almanac-paint":"data:image/png;base64,iVBORw0KGgoAAAANSUhE
     S.body.style.margin = '76px 24px 24px';
     var row = mk('div', 'cd-row', '', S.body);
     var L = box('cd-card cd-left', 0, 0, 1180, 100, row);
+    L.style.position = 'relative'; L.style.left = 'auto'; L.style.top = 'auto';
     img('section-icon', 24, 24, 20, 20, L);
     T('发展路径 · 从入职到五年后', { x: 52, y: 21.5, s: 20, lh: 24, w: 900, f: 's', c: 'dk' }, L);
     var col = box('cd-col', 64, 68, 1092, 100, L);
@@ -5471,13 +5472,30 @@ window.__D2D_ASSETS={"almanac-paint":"data:image/png;base64,iVBORw0KGgoAAAANSUhE
     S.body.style.height = CAP ? leftH + 'px' : 'auto';
     /* 右：目标岗位 */
     var R = box('cd-card cd-right', 1196, 0, 420, 856, row);
+    /* v66：右卡填充可视高且 sticky 不随滚轮；仅左卡路径内容滚动 */
+    var personEl = null, infoEl = null;
+    function fitRight() {
+      var ah = CAP ? 856 : Math.max(600, SH.scr.clientHeight - 100);
+      R.style.height = ah + 'px';
+      if (infoEl) infoEl.style.top = (ah - 244) + 'px';
+      if (personEl) {
+        var ph = ah - 283.8, pw = ph * 0.4152;
+        personEl.style.height = ph + 'px'; personEl.style.width = pw + 'px';
+        personEl.style.left = ((420 - pw) / 2) + 'px';
+      }
+    }
+    if (!CAP) {
+      R.style.position = 'sticky'; R.style.left = 'auto'; R.style.top = '76px'; R.style.alignSelf = 'flex-start';
+      SH.onH = fitRight;
+    }
     var rib = mk('div', 'cd-ribbon', '', R);
     rib.setAttribute('data-act', 'cvchange');
     img('cd-ribbon', 0, 0, 163, 63, rib);
     T('当前目标岗位：', { x: 24, y: 24, s: 14, lh: 20, w: 400, col: '#998047' }, R);
     T('汽车零部件质量检验员', { x: 24, y: 52, s: 24, lh: 34, w: 900, f: 's', c: 'dk', ls: .48 }, R);
-    img('cd-person', 91.9, 115.8, 237.8, 572.7, R, 'cd-person');
+    personEl = img('cd-person', 91.9, 115.8, 237.8, 572.7, R, 'cd-person');
     var info = box('cd-info', 24, 612, 372, 220, R);
+    infoEl = info;
     T('岗位信息', { x: 20, y: 20, s: 18, lh: 22, w: 700, col: '#233C2E', ls: .9 }, info);
     var mo = mk('div', 'cd-more', 'left:310px;top:22.5px', info);
     mo.setAttribute('data-act', 'cvinfo');
@@ -5510,6 +5528,7 @@ window.__D2D_ASSETS={"almanac-paint":"data:image/png;base64,iVBORw0KGgoAAAANSUhE
       if (a === 'cvinfo') { toast('岗位信息更多（演示）', 'info'); return true; }
       return false;
     };
+    fitRight();
     if (CAP) setH(leftH + 124);
   }
   function buildCareerRoam(S) {
