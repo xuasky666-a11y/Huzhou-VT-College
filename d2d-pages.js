@@ -2611,27 +2611,25 @@
   }
   function buildCareerDev(S) {
     S.body.style.margin = '76px 24px 24px';
-    S.body.style.height = CAP ? '1974px' : 'auto';
     var row = mk('div', 'cd-row', '', S.body);
-    var L = box('cd-card cd-left', 0, 0, 1180, 1974, row);
+    var L = box('cd-card cd-left', 0, 0, 1180, 100, row);
     img('section-icon', 24, 24, 20, 20, L);
     T('发展路径 · 从入职到五年后', { x: 52, y: 21.5, s: 20, lh: 24, w: 900, f: 's', c: 'dk' }, L);
-    /* 时间轴 */
-    var tl = box('cd-tl', 24, 68, 20, 1882, L);
-    mk('i', 'cd-tl-line', '', tl);
-    [6, 363, 720, 1017, 1348].forEach(function (y, i) {
-      img(i < 2 ? 'cd-lock' : 'cd-lockopen', 0, y, 20, 20, tl);
-    });
-    var col = box('cd-col', 64, 68, 1092, 1882, L);
-    var y = 0;
-    function head(n, t, par, yy) {
-      var bd = mk('div', 'cd-badge', 'left:0;top:' + yy + 'px', par);
+    var col = box('cd-col', 64, 68, 1092, 100, L);
+    var y = 0, locks = [];
+    function head(n, t, yy) {
+      var bd = mk('div', 'cd-badge', 'left:0;top:' + yy + 'px', col);
       T(n, { flow: 1, s: 16, lh: 32, w: 700, f: 's', col: '#FFFFFF', wd: 32, al: 'center' }, bd);
-      T(t, { x: 44, y: yy + 3, s: 20, lh: 26, w: 500, c: 'dk' }, par);
+      T(t, { x: 44, y: yy + 3, s: 20, lh: 26, w: 500, c: 'dk' }, col);
+      locks.push(yy + 6);
     }
+    /* 高度自适应：内盒高 = pad + 标题 + gap + 行数×行高 + 行距 */
     function jobCard(stg, yy) {
-      head(stg.n, stg.t, col, yy);
-      var c = box('cd-job', 0, yy + 52, 1092, 281, col);
+      head(stg.n, stg.t, yy);
+      var rows = Math.max(stg.ab.length, stg.co.length, stg.ce.length);
+      var innerH = 48 + 19 + 12 + (rows * 18 + (rows - 1) * 8);
+      var bodyH = 40 + innerH, cardH = 66 + bodyH;
+      var c = box('cd-job', 0, yy + 52, 1092, cardH, col);
       var hd = mk('div', 'cd-job-hd', '', c);
       img('cd-ic-case', 0, 0, 20, 20, hd, '', 'position:static;flex:none');
       T(stg.job, { flow: 1, s: 20, lh: 28, w: 700, c: 'dk' }, hd);
@@ -2640,51 +2638,62 @@
       vm.setAttribute('data-act', 'cvstage'); vm.setAttribute('data-n', stg.n);
       T('阶段详情', { flow: 1, s: 14, lh: 18, w: 400, col: '#66542C', ls: .28 }, vm);
       img('cd-arrow', 0, 0, 11, 11, vm, '', 'position:static;flex:none');
-      var bd = mk('div', 'cd-job-bd', '', c);
-      var inner = mk('div', 'cd-3col', '', bd);
+      var bd = mk('div', 'cd-job-bd', 'height:' + bodyH + 'px', c);
+      var inner = mk('div', 'cd-3col', 'height:' + innerH + 'px', bd);
       [['所需能力', stg.ab, 0], ['涉及课程', stg.co, 1], ['岗位相关证书', stg.ce, 1]].forEach(function (cc, ci) {
         var cl = mk('div', 'cd-3c', '', inner);
         T(cc[0], { x: 24, y: 24, s: 16, lh: 19, w: 700, c: 'dk' }, cl);
         var ls = mk('div', 'cd-list', 'left:24px;top:55px', cl);
-        cc[1].forEach(function (it, ii) {
+        cc[1].forEach(function (it) {
           var r = mk('div', 'cd-li', '', ls);
           T(it, { flow: 1, s: 14, lh: 18, w: 400, col: '#3F644C' }, r);
           if (cc[2]) img('cd-arrow', 0, 0, 11, 11, r, 'cd-li-ar', 'position:static;flex:none;margin-left:4px');
         });
         if (ci < 2) mk('i', 'cd-vdiv', 'left:' + (348 + ci * 356) + 'px', inner);
       });
+      return cardH;
     }
-    jobCard(DEV_STAGES[0], y); y += 357;
-    jobCard(DEV_STAGES[1], y); y += 357;
-    /* 03 分叉 */
-    head('03', '分叉路口（3—5 年）', col, y);
-    var br = box('cd-branch', 0, y + 52, 1092, 221, col);
+    var h1 = jobCard(DEV_STAGES[0], y); y += 52 + h1 + 24;
+    var h2 = jobCard(DEV_STAGES[1], y); y += 52 + h2 + 24;
+    /* 03 分叉：名+薪酬 flex 居中 gap16，高度随 chips 数自适应 */
+    head('03', '分叉路口（3—5 年）', y);
+    var bH = 0;
+    DEV_BRANCH.forEach(function (b) { bH = Math.max(bH, 55 + 48 + 22 + 20 + (b.chips.length * 32 + (b.chips.length - 1) * 12)); });
+    var br = box('cd-branch', 0, y + 52, 1092, bH, col);
     DEV_BRANCH.forEach(function (b, bi) {
-      var c = box('cd-bcard', bi * 556, 0, 536, 221, br);
+      var bodyH = 48 + 22 + 20 + (b.chips.length * 32 + (b.chips.length - 1) * 12);
+      var c = box('cd-bcard', bi * 556, 0, 536, 55 + bodyH, br);
       var hd = mk('div', 'cd-bhd', '', c);
-      img('cd-ic-dir', 24, 18.5, 20, 20, hd);
-      T(b.t, { x: 56, y: 16.5, s: 20, lh: 24, w: 700, c: 'dk' }, hd);
-      var vm = mk('div', 'cd-more', 'left:443px;top:19.5px', hd);
+      img('cd-ic-dir', 0, 0, 20, 20, hd, '', 'position:static;flex:none');
+      T(b.t, { flow: 1, s: 20, lh: 24, w: 700, c: 'dk' }, hd);
+      var vm = mk('div', 'cd-more', '', hd);
       vm.setAttribute('data-act', 'cvtarget'); vm.setAttribute('data-n', b.job);
-      T('设为目标', { x: 0, y: 0, s: 14, lh: 18, w: 400, col: '#66542C', ls: .28 }, vm);
-      img('cd-arrow', 58, 3.5, 11, 11, vm);
+      T('设为目标', { flow: 1, s: 14, lh: 18, w: 400, col: '#66542C', ls: .28 }, vm);
+      img('cd-arrow', 0, 0, 11, 11, vm, '', 'position:static;flex:none');
       var bd = mk('div', 'cd-bbd', '', c);
-      T(b.job, { x: 24, y: 24, s: 18, lh: 22, w: 700, c: 'dk' }, bd);
-      T(b.sal, { x: 165, y: 28.5, s: 18, lh: 18, w: 700, f: 's', col: '#007B36' }, bd);
+      var nr = mk('div', 'cd-bname', '', bd);
+      T(b.job, { flow: 1, s: 18, lh: 22, w: 700, c: 'dk' }, nr);
+      T(b.sal, { flow: 1, s: 18, lh: 18, w: 700, f: 's', col: '#007B36' }, nr);
       b.chips.forEach(function (cp, ci) {
         var ch = mk('div', 'cd-chip', 'left:24px;top:' + (66 + ci * 44) + 'px', bd);
         T(cp, { flow: 1, s: 14, lh: 18, w: 400, col: '#3F644C' }, ch);
       });
     });
-    y += 297;
-    jobCard(DEV_STAGES[2], y); y += 331;
-    /* 05 模块 */
-    head('05', '在校岔口一 · 第 3 学期专业限选（四模块选二）', col, y);
-    var mg = box('cd-mods', 0, y + 52, 1092, 488, col);
+    y += 52 + bH + 24;
+    var h4 = jobCard(DEV_STAGES[2], y); y += 52 + h4 + 24;
+    /* 05 模块：高度随每列 chips 数自适应 */
+    head('05', '在校岔口一 · 第 3 学期专业限选（四模块选二）', y);
+    function modH(m) {
+      var n = Math.max(m.co.length, m.jb.length);
+      return 83 + 40 + (25 + 16 + (n * 27 + (n - 1) * 16));
+    }
+    var r1H = Math.max(modH(DEV_MODULES[0]), modH(DEV_MODULES[1]));
+    var r2H = Math.max(modH(DEV_MODULES[2]), modH(DEV_MODULES[3]));
+    var mg = box('cd-mods', 0, y + 52, 1092, r1H + 20 + r2H, col);
     var sel = st().cvMods || [0, 1];
     DEV_MODULES.forEach(function (m, mi) {
-      var cx = (mi % 2) * 556, cy = Math.floor(mi / 2) * 254;
-      var c = box('cd-mcard', cx, cy, 536, 234, mg);
+      var cx = (mi % 2) * 556, cy = mi < 2 ? 0 : r1H + 20;
+      var c = box('cd-mcard', cx, cy, 536, modH(m), mg);
       var hd = mk('div', 'cd-mhd', '', c);
       T(m.t, { x: 24, y: 20, s: 18, lh: 22, w: 700, c: 'dk' }, hd);
       T(m.d, { x: 24, y: 48, s: 12, lh: 17, w: 400, col: '#66705C', wd: 370 }, hd);
@@ -2696,14 +2705,23 @@
       var bd = mk('div', 'cd-mbd', '', c);
       [['涉及课程', m.co, 1], ['对应岗位', m.jb, 0]].forEach(function (cc, ci) {
         var cl = mk('div', 'cd-mcol', 'left:' + (24 + ci * 256) + 'px', bd);
-        T(cc[0], { x: 0, y: 0, s: 14, lh: 17, w: 700, c: 'dk' }, cl);
+        T(cc[0], { x: 0, y: 0, s: 14, lh: 25, w: 700, c: 'dk' }, cl);
         cc[1].forEach(function (it, ii) {
-          var ch = mk('div', 'cd-mchip2', 'left:0;top:' + (33 + ii * 44) + 'px', cl);
-          T(cc[2] ? it[0] : it, { flow: 1, s: 13, lh: 17, w: 400, col: '#596E5C' }, ch);
+          var ch = mk('div', 'cd-mchip2', 'left:0;top:' + (41 + ii * 43) + 'px', cl);
+          T(cc[2] ? it[0] : it, { flow: 1, s: 13, lh: 17, w: 400, col: '#3F644C' }, ch);
           if (cc[2]) T(it[1] + ' 学分', { flow: 1, s: 13, lh: 17, w: 700, col: '#009A44' }, ch);
         });
       });
     });
+    y += 52 + r1H + 20 + r2H;
+    /* 时间轴与左卡高度随内容自适应 */
+    var tl = box('cd-tl', 24, 68, 20, y, L);
+    mk('i', 'cd-tl-line', '', tl);
+    locks.forEach(function (ly, i) { img(i < 2 ? 'cd-lock' : 'cd-lockopen', 0, ly, 20, 20, tl); });
+    col.style.height = y + 'px';
+    var leftH = 24 + 20 + 24 + y + 24;
+    L.style.height = leftH + 'px';
+    S.body.style.height = CAP ? leftH + 'px' : 'auto';
     /* 右：目标岗位 */
     var R = box('cd-card cd-right', 1196, 0, 420, 856, row);
     var rib = mk('div', 'cd-ribbon', '', R);
@@ -2735,17 +2753,17 @@
       if (a === 'cvstage') { openDrawer({ icon: 'target', tone: '', title: '阶段 ' + t.getAttribute('data-n'), sub: '发展路径 · 阶段详情', body: '<p class="jd-duty">本阶段聚焦岗位进阶要求与能力要求：完成对应课程与证书后，可进入下一阶段；认定以学院与企业合作口径为准。</p>', foot: '<button class="btn btn-o" data-dclose>关闭</button>' }); return true; }
       if (a === 'cvtarget') { st().cvTarget = t.getAttribute('data-n'); save(); toast('已设为目标：' + t.getAttribute('data-n'), 'ok'); return true; }
       if (a === 'cvmod') {
-        var sel = (st().cvMods || [0, 1]).slice();
+        var sel2 = (st().cvMods || [0, 1]).slice();
         var i = +t.getAttribute('data-i');
-        if (sel.indexOf(i) >= 0) sel = sel.filter(function (x) { return x !== i; });
-        else { if (sel.length >= 2) sel.shift(); sel.push(i); }
-        st().cvMods = sel; save(); cvSync(); return true;
+        if (sel2.indexOf(i) >= 0) sel2 = sel2.filter(function (x) { return x !== i; });
+        else { if (sel2.length >= 2) sel2.shift(); sel2.push(i); }
+        st().cvMods = sel2; save(); cvSync(); return true;
       }
       if (a === 'cvchange') { toast('更换目标岗位（演示）', 'info'); return true; }
       if (a === 'cvinfo') { toast('岗位信息更多（演示）', 'info'); return true; }
       return false;
     };
-    if (CAP) setH(2098);
+    if (CAP) setH(leftH + 124);
   }
   function buildCareerRoam(S) {
     S.body.style.margin = '76px 24px 24px';

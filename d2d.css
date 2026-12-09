@@ -1004,7 +1004,9 @@ body.d2d-on .ditem.danger .icon{color:#A8402F}
 .cd-vdiv{position:absolute;top:0;bottom:0;width:0;border-left:1px solid #E3DDCB}
 .cd-branch{position:absolute;display:flex;gap:20px}
 .cd-bcard{position:absolute;border-radius:20px;overflow:hidden;box-shadow:inset 0 0 0 1px #F7F0DF;background-color:var(--d-gold);background-image:linear-gradient(180deg,rgba(255,255,255,.90),rgba(255,255,255,.76))}
-.cd-bhd{position:relative;height:55px}
+.cd-bhd{position:relative;height:55px;display:flex;align-items:center;gap:12px;padding:0 24px;box-sizing:border-box}
+.cd-bhd .cd-more{position:static;margin-left:auto;flex:none;display:flex;align-items:center;gap:2px}
+.cd-bname{position:absolute;left:24px;top:24px;display:flex;align-items:center;gap:16px}
 .cd-bbd{position:absolute;left:0;top:55px;right:0;bottom:0;border-radius:20px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #F7F0DF}
 .cd-chip{position:absolute;height:32px;border-radius:32px;background:#F7F0DF;display:flex;align-items:center;padding:0 16px;box-sizing:border-box}
 .cd-mods{position:absolute}
