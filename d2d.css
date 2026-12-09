@@ -989,32 +989,32 @@ body.d2d-on .ditem.danger .icon{color:#A8402F}
 .cd-tl-line{position:absolute;left:9px;top:0;bottom:0;border-left:1px dashed #E3DDCB}
 .cd-col{position:absolute}
 .cd-badge{position:absolute;width:32px;height:32px;border-radius:30px;background:linear-gradient(180deg,#00A84E 0%,#009A44 55%);display:flex;align-items:center;justify-content:center}
-.cd-job{position:absolute;border-radius:20px;overflow:hidden;background-color:var(--d-gold);background-image:linear-gradient(180deg,rgba(255,255,255,.90),rgba(255,255,255,.76))}
+.cd-job{position:absolute;border-radius:20px;overflow:hidden;box-shadow:inset 0 0 0 1px #F7F0DF;background-color:var(--d-gold);background-image:linear-gradient(180deg,rgba(255,255,255,.90),rgba(255,255,255,.76))}
 .cd-job-hd{position:relative;height:66px;display:flex;align-items:center;gap:10px;padding:2px 24px 0;box-sizing:border-box}
 .cd-job-hd .dt:nth-of-type(2){margin-left:6px}
 .cd-more{position:absolute;display:flex;gap:2px;cursor:pointer;transition:filter .15s}
 .cd-job-hd .cd-more{position:relative;margin-left:auto;flex:none;display:flex;align-items:center;gap:2px}
 .cd-more:hover{filter:brightness(.8)}
-.cd-job-bd{position:absolute;left:0;top:66px;width:100%;height:215px;box-sizing:border-box;padding:20px;background:#FFFFFF}
-.cd-3col{position:relative;width:1052px;height:175px;border-radius:16px;background:#FBF7EC;display:flex;gap:16px}
+.cd-job-bd{position:absolute;left:0;top:66px;width:100%;height:215px;box-sizing:border-box;padding:20px;background:#FFFFFF;border-radius:20px;box-shadow:inset 0 0 0 1px #F7F0DF}
+.cd-3col{position:relative;width:1052px;height:175px;border-radius:16px;background:#FBF7EC;display:flex;gap:16px;box-shadow:inset 0 0 0 1px #F0E6D2}
 .cd-3c{position:relative;width:340px;flex:none}
 .cd-list{position:absolute;display:flex;flex-direction:column;gap:8px}
 .cd-li{position:relative;display:flex;align-items:center;gap:4px}
 .cd-li-ar{flex:none}
 .cd-vdiv{position:absolute;top:0;bottom:0;width:0;border-left:1px solid #E3DDCB}
 .cd-branch{position:absolute;display:flex;gap:20px}
-.cd-bcard{position:absolute;border-radius:20px;overflow:hidden;background-color:var(--d-gold);background-image:linear-gradient(180deg,rgba(255,255,255,.90),rgba(255,255,255,.76))}
+.cd-bcard{position:absolute;border-radius:20px;overflow:hidden;box-shadow:inset 0 0 0 1px #F7F0DF;background-color:var(--d-gold);background-image:linear-gradient(180deg,rgba(255,255,255,.90),rgba(255,255,255,.76))}
 .cd-bhd{position:relative;height:55px}
-.cd-bbd{position:absolute;left:0;top:55px;right:0;bottom:0;border-radius:20px;background:#FFFFFF}
+.cd-bbd{position:absolute;left:0;top:55px;right:0;bottom:0;border-radius:20px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #F7F0DF}
 .cd-chip{position:absolute;height:32px;border-radius:32px;background:#F7F0DF;display:flex;align-items:center;padding:0 16px;box-sizing:border-box}
 .cd-mods{position:absolute}
-.cd-mcard{position:absolute;border-radius:20px;overflow:hidden;background-color:var(--d-gold);background-image:linear-gradient(180deg,rgba(255,255,255,.90),rgba(255,255,255,.76))}
+.cd-mcard{position:absolute;border-radius:20px;overflow:hidden;box-shadow:inset 0 0 0 1px #F7F0DF;background-color:var(--d-gold);background-image:linear-gradient(180deg,rgba(255,255,255,.90),rgba(255,255,255,.76))}
 .cd-mhd{position:relative;height:83px}
-.cd-mchip{position:absolute;height:36px;border-radius:26px;background:#FFFFFF;display:flex;align-items:center;gap:6px;padding:0 12px;box-sizing:border-box;cursor:pointer;transition:opacity .15s,filter .15s}
+.cd-mchip{position:absolute;width:102px;height:36px;border-radius:26px;background:#FFFFFF;display:flex;align-items:center;justify-content:flex-start;gap:4px;padding:0 12px;box-sizing:border-box;cursor:pointer;transition:opacity .15s,filter .15s}
 .cd-mchip:not(.on){opacity:0}
 .cd-mcard:hover .cd-mchip:not(.on){opacity:1}
 .cd-mchip:hover{filter:brightness(.96)}
-.cd-mbd{position:absolute;left:0;top:83px;right:0;bottom:0;border-radius:20px;background:#FFFEFC}
+.cd-mbd{position:absolute;left:0;top:83px;right:0;bottom:0;border-radius:20px;background:#FFFEFC;box-shadow:inset 0 0 0 1px #F7F0DF}
 .cd-mcol{position:absolute;width:232px;top:20px}
 .cd-mchip2{position:absolute;height:27px;border-radius:32px;background:#F7F0DF;box-shadow:inset 0 0 0 1px #F0E6D2;display:flex;align-items:center;gap:6px;padding:0 12px;box-sizing:border-box}
 .cd-ribbon{position:absolute;right:0;top:0;width:163px;height:63px;cursor:pointer}

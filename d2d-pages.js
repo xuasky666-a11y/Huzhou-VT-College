@@ -2619,7 +2619,7 @@
     /* 时间轴 */
     var tl = box('cd-tl', 24, 68, 20, 1882, L);
     mk('i', 'cd-tl-line', '', tl);
-    [25, 335, 645, 949, 1229].forEach(function (y, i) {
+    [6, 363, 720, 1017, 1348].forEach(function (y, i) {
       img(i < 2 ? 'cd-lock' : 'cd-lockopen', 0, y, 20, 20, tl);
     });
     var col = box('cd-col', 64, 68, 1092, 1882, L);
@@ -2691,8 +2691,8 @@
       var on = sel.indexOf(mi) >= 0;
       var chip = mk('div', 'cd-mchip' + (on ? ' on' : ''), 'left:410px;top:24.5px', hd);
       chip.setAttribute('data-act', 'cvmod'); chip.setAttribute('data-i', mi);
-      if (on) img('kb-ic-check', 10, 8, 20, 20, chip);
-      T(on ? '当前方向' : '设为方向', { x: on ? 36 : 16, y: 9, s: 14, lh: 18, w: 500, col: on ? '#3F6650' : '#66705C' }, chip);
+      if (on) img('kb-ic-check', 0, 0, 18, 18, chip, '', 'position:static;flex:none');
+      T(on ? '当前方向' : '设为方向', { flow: 1, s: 14, lh: 18, w: 500, col: on ? '#3F6650' : '#66705C' }, chip);
       var bd = mk('div', 'cd-mbd', '', c);
       [['涉及课程', m.co, 1], ['对应岗位', m.jb, 0]].forEach(function (cc, ci) {
         var cl = mk('div', 'cd-mcol', 'left:' + (24 + ci * 256) + 'px', bd);
@@ -2717,7 +2717,7 @@
     var mo = mk('div', 'cd-more', 'left:310px;top:22.5px', info);
     mo.setAttribute('data-act', 'cvinfo');
     T('更多', { x: 0, y: 0, s: 13, lh: 17, w: 400, col: '#779880' }, mo);
-    img('kb-ic-arrow16', 30, 2, 12, 12, mo);
+    img('cd-arrow-more', 30, 3, 11, 11, mo);
     [['推荐度：', '95', '（推荐度 = 匹配 82 × 权重 1.30）', 'cd-i-hot'],
      ['薪酬区间：', '5—6.5K', '（供参考）', 'cd-i-case2'],
      ['企业名称：', '湖州某新能源汽车零部件企业', '', 'cd-i-biz'],
