@@ -2594,7 +2594,7 @@
     /* 时间轴 */
     var tl = box('cd-tl', 24, 68, 20, 1882, L);
     mk('i', 'cd-tl-line', '', tl);
-    [101, 411, 721, 1025, 1305].forEach(function (y, i) {
+    [25, 335, 645, 949, 1229].forEach(function (y, i) {
       img(i < 2 ? 'cd-lock' : 'cd-lockopen', 0, y, 20, 20, tl);
     });
     var col = box('cd-col', 64, 68, 1092, 1882, L);
@@ -2613,8 +2613,8 @@
       T(stg.sal, { flow: 1, s: 18, lh: 18, w: 700, f: 's', col: '#009A44' }, hd);
       var vm = mk('div', 'cd-more', '', hd);
       vm.setAttribute('data-act', 'cvstage'); vm.setAttribute('data-n', stg.n);
-      T('阶段详情', { x: 0, y: 0, s: 14, lh: 18, w: 400, col: '#C19A3D', ls: .28 }, vm);
-      img('cd-arrow', 58, 3.5, 11, 11, vm);
+      T('阶段详情', { flow: 1, s: 14, lh: 18, w: 400, col: '#C19A3D', ls: .28 }, vm);
+      img('cd-arrow', 0, 0, 11, 11, vm, '', 'position:static;flex:none');
       var bd = mk('div', 'cd-job-bd', '', c);
       var inner = mk('div', 'cd-3col', '', bd);
       [['所需能力', stg.ab, 0], ['涉及课程', stg.co, 1], ['岗位相关证书', stg.ce, 1]].forEach(function (cc, ci) {
@@ -2624,7 +2624,7 @@
         cc[1].forEach(function (it, ii) {
           var r = mk('div', 'cd-li', '', ls);
           T(it, { flow: 1, s: 14, lh: 18, w: 400, col: '#596E5C' }, r);
-          if (cc[2]) img('cd-arrow', 0, 3, 11, 11, r, 'cd-li-ar');
+          if (cc[2]) img('cd-arrow', 0, 0, 11, 11, r, 'cd-li-ar', 'position:static;flex:none;margin-left:4px');
         });
         if (ci < 2) mk('i', 'cd-vdiv', 'left:' + (348 + ci * 356) + 'px', inner);
       });
@@ -2687,7 +2687,7 @@
     img('cd-arrow', 128, 15, 11, 11, rib);
     T('当前目标岗位：', { x: 24, y: 24, s: 14, lh: 20, w: 400, col: '#C19A3D' }, R);
     T('汽车零部件质量检验员', { x: 24, y: 52, s: 24, lh: 34, w: 900, f: 's', c: 'dk', ls: .48 }, R);
-    img('cd-person', 91.9, 115.8, 237.8, 572.7, R);
+    img('cd-person', 91.9, 115.8, 237.8, 572.7, R, 'cd-person');
     var info = box('cd-info', 24, 612, 372, 220, R);
     T('岗位信息', { x: 20, y: 20, s: 18, lh: 22, w: 700, c: 'dk', ls: .9 }, info);
     var mo = mk('div', 'cd-more', 'left:310px;top:22.5px', info);
@@ -2750,7 +2750,7 @@
         var yy = 334 + i * 73;
         T(r.t, { x: 24, y: yy, s: 16, lh: 22, w: 700, c: 'dk' }, L);
         T(r.d, { x: 24, y: yy + 32, s: 14, lh: 17, w: 400, col: '#596E5C', wd: 860 }, L);
-        var ch = mk('div', 'cr-pill' + (r.act ? ' act' : ''), 'left:' + (r.act ? 890 : 922 - (r.chip.length * 14 - 70)) + 'px;top:' + (yy + 8.5) + 'px', L);
+        var ch = mk('div', 'cr-pill' + (r.act ? ' act' : ''), 'right:24px;top:' + (yy + 8.5) + 'px', L);
         if (r.act) ch.setAttribute('data-act', 'cvpractice');
         T(r.chip, { flow: 1, s: 14, lh: 32, w: 400, col: r.act ? '#009A44' : '#596E5C', wd: r.act ? 102 : (r.chip.length * 14 + 28), al: 'center' }, ch);
         if (r.act) img('kb-ic-arrow16', 84, 10, 12, 12, ch);
@@ -2783,7 +2783,7 @@
     }
     /* 右：智能岗位检索 */
     var R = box('cr-card cr-right', 1056, 0, 560, 956, row);
-    img('cr-mascot', 57.1, -16, 70, 112, R);
+    img('cr-mascot', 57.1, -16, 70, 112, R, 'cr-mascot');
     var kt = mk('div', 'cr-ktitle', 'left:154px;top:24px', R);
     kt.innerHTML = '用自然语言进行智能 <span>岗位检索</span>';
     T('按关键词、地区与薪资检索高职起点可投岗位', { x: 154, y: 58, s: 15, lh: 18, w: 400, col: '#596E5C' }, R);
