@@ -852,25 +852,27 @@
   }
 
   /* 资源与工具 52:7003（724×268）：3×2 六格，顺序按稿面行优先 */
+  /* v69：资源与工具按用户 14:13 设计截图替换（棱镜AI/AI 绘画/AI陪练/超星翻译/AI 课件/AIGC检测）；
+     课件 Icon 自该版 Figma 渲染裁切（节点已被后续编辑移除），其余五枚直连切图 */
   var TILES = [
-    ['超星汇雅电子书', '一键发布作业，便捷收集批改，助力学习闭环管理', 1],
-    ['泛雅课程平台', '一键发布作业，便捷收集批改，助力学习闭环管理', 2],
-    ['中国大学 MOOC', '一键发布作业，便捷收集批改，助力学习闭环管理', 4],
-    ['虚拟仿真实验共享平台', '一键发布作业，便捷收集批改，助力学习闭环管理', 5],
-    ['Kimi 智能助手', '月之暗面', 6],
-    ['绿色素养实践地图', '学工办 · 环保协会', 8]
+    ['棱镜AI', '多模型智能问答', 'ai-lengjing'],
+    ['AI 绘画', '文生图海报生成', 'ai-huihua'],
+    ['AI陪练', '情景对话陪练', 'ai-peilian'],
+    ['超星翻译', '文档级保格式翻译', 'ai-fanyi'],
+    ['AI 课件', '一键生成 PPT', 'ai-kejian'],
+    ['AIGC检测', 'AI 内容检测', 'ai-jiance']
   ];
   function buildRes(L) {
-    var res = mod(L, 456, 0, 724, 268);
+    var res = mod(L, 456, 0, 724, 260);
     secHead(res, 724, '资源与工具');
     TILES.forEach(function (t, i) {
-      var x = [24, 253.3, 482.7][i % 3], y = 66 + Math.floor(i / 3) * 96;
-      var tl = box('d2d-tile bg-y99', x, y, 217.3, 84, res);
+      var x = [24, 253.3, 482.7][i % 3], y = 62 + Math.floor(i / 3) * 94;
+      var tl = box('d2d-tile', x, y, 217.3, 82, res);
       tl.setAttribute('data-act', 'tile'); tl.setAttribute('data-name', t[0]);
-      img('res-' + t[2], 17, 21, 42, 42, tl, 'ic');
-      T(t[0], { x: 71, y: 22, s: 15, lh: 18, w: 700, c: 'dk', wd: 109.3, clip: 1, k: 'nm' }, tl);
-      T(t[1], { x: 71, y: 47.8, s: 12, lh: 14.4, w: 400, c: 'sub', wd: 109.3, clip: 1, k: 'sb' }, tl);
-      img('arrow12-tile', 192.3, 36, 12, 12, tl, 'ar');
+      img(t[2], 13, 21, 40, 40, tl, 'ic');
+      T(t[0], { x: 63, y: 21, s: 15, lh: 18, w: 700, c: 'dk', wd: 119.3, clip: 1, k: 'nm' }, tl);
+      T(t[1], { x: 63, y: 47, s: 12, lh: 14, w: 400, c: 'sub', wd: 119.3, clip: 1, k: 'sb' }, tl);
+      img('arrow12-tile', 192.4, 35, 12, 12, tl, 'ar');
     });
   }
 
