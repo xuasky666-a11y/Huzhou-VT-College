@@ -3902,6 +3902,8 @@
   function render(page, ask) {
     var app = document.getElementById('d2dApp');
     if (!app) return;
+    /* v68.1：从他页进入岗位探索（含首载）一律回第一页签；页内切档走 cvSync 不受影响 */
+    if (page === 'career' && curPage !== 'career') { st().cvTab = 'map'; save(); }
     moClean();   /* 换页先断 IO / 清计时器，避免旧舞台的揭示回调落到新节点上 */
     /* cap 类必须先挂：旧原型内滚区的放开规则依赖它，否则舞台高会按未放开的内容算 */
     if (CAP) { app.classList.add('cap'); document.documentElement.classList.add('cap'); }
