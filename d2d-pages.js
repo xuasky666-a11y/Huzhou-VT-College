@@ -205,7 +205,7 @@
 
   /* 页面元信息：顶栏大标题 / 副标 / 设计稿高（capture 截图用设计高，运行时用视口高） */
   var META = {
-    today: { t: '学习首页', c: '学习工作台', H: 1269 },
+    today: { t: '学习首页', c: '学习工作台', H: 1322 },
     path: { t: '学业探索', c: '课程地图与目标岗位', H: 1465 },
     career: { t: '岗位探索', c: '环太湖机会与匹配度', H: 968 },
     res: { t: '资源中心', c: '超星资源与学习工具', H: 980 },
@@ -877,24 +877,30 @@
   }
 
   var PLANS = [
-    { t: '交掉电工实验报告第 2 次', d: '按指导书模板补齐读数与单位两栏，课上交给李工。', pw: 97, pf: '泛雅课程平台' },
-    { t: '看一节电池检测对照课', d: '中国大学 MOOC 动力电池检测第 3 讲，对照课堂笔记看差异。', pw: 111, pf: '中国大学 MOOC' },
-    { t: '虚拟仿真预练：高压断电流程', d: '在 ilab-x 把断电与验电顺序走一遍，再进实训室动手。', pw: 141, pf: '虚拟仿真实验共享平台' }
+    { cov: 'course', t: '课堂案例：助眠经济背后的决策路径', d: '在 ilab-x 把断电与验电顺序走一遍，再进实训室动手。', tag: '电工与电子技术' },
+    { cov: 'video', t: '消费者决策过程（五阶段）', d: '按指导书模板补齐读数与单位两栏，课上交给李工。', tag: '电工与电子技术' },
+    { cov: 'test', t: '课前预习小测', d: '中国大学 MOOC 动力电池检测第 3 讲，对照课堂笔记看差异。', tag: '新能源汽车构造' },
+    { cov: 'word', t: '第三章预习提纲与思考题', d: '按指导书模板补齐读数与单位两栏，课上交给李工。', tag: '电工与电子技术' }
   ];
-  var PCOURSE = ['电工与电子技术', '电工与电子技术', '新能源汽车构造'];
-  var PTIME = ['25 分钟', '30 分钟', '20 分钟'];
   function buildPlan(L) {
-    var plan = mod(L, 0, 284, 1180, 483);
+    var plan = mod(L, 0, 284, 1180, 536);
     secHead(plan, 1180, '本周学习方案');
     PLANS.forEach(function (p, i) {
-      var row = box('d2d-prow bg-y99', 24, 66 + i * 137, 1132, 121, plan);
+      var row = box('d2d-prow bg-y99', 24, 62 + i * 116, 1132, 104, plan, 'border-radius:20px');
       row.setAttribute('data-act', 'plan'); row.setAttribute('data-name', p.t);
-      T(p.t, { x: 21, y: 17.2, s: 18, lh: 21.6, w: 700, c: 'dk' }, row);
-      T(p.d, { x: 21, y: 48.1, s: 14, lh: 16.8, w: 400, c: 'sub' }, row);
-      chip(row, 21, 80, 108, 'bg-chip sk-f0', 'chip-course', PCOURSE[i], 'gold');
-      chip(row, 137, 80, 70, 'bg-gtag sk-c0', 'chip-time', PTIME[i], 'sub', 24, 0.5);
-      chip(row, 215, 80, p.pw, 'bg-chip sk-f0', 'chip-platform', p.pf, 'gold', 24, i ? 0.5 : 0);
-      acts(row, 969, 43.5, 34, null, 'skc-cf', 1, 14, 30);
+      img('plan-cov-' + p.cov, 21, 17, 70, 70, row, 'cov');
+      T(p.t, { x: 107, y: 26.5, s: 18, lh: 22, w: 700, c: 'dk' }, row);
+      var tg = box('d2d-ptag', 107 + p.t.length * 18 + 12, 26.5, 112, 22, row);
+      img('chip-course', 9, 4, 14, 14, tg);
+      T(p.tag, { x: 27, y: 4, s: 11, lh: 14, w: 400, c: 'gold' }, tg);
+      T(p.d, { x: 107, y: 60.5, s: 14, lh: 17, w: 400, c: 'sub', wd: 846, clip: 1 }, row);
+      var ig = box('d2d-btn bg-white skc-cf', 969, 35, 52, 34, row);
+      ig.setAttribute('data-act', 'ignore'); ig.setAttribute('data-name', p.t);
+      T('忽略', { flow: 1, s: 14, lh: 20, w: 500, col: '#1C1B26' }, ig);
+      var go = box('d2d-btn bg-go', 1035, 35, 80, 34, row);
+      go.setAttribute('data-act', 'go');
+      T('去学习', { flow: 1, s: 14, lh: 20, w: 500, col: '#009A44' }, go);
+      img('arrow10-green', 0, 0, 10, 10, go);
     });
   }
 
@@ -909,7 +915,7 @@
       info: [['course-time', '时间：14:00—15:35'], ['course-loc', '教室：图书馆报告厅'], ['course-teacher', '教师：学工办 · 环保协会']] }
   ];
   function buildCourses(L) {
-    var co = mod(L, 0, 783, 796, 362);
+    var co = mod(L, 0, 836, 796, 362);
     secHead(co, 796, '今日课程');
     COURSES.forEach(function (c) {
       var card = box('d2d-cc bg-y99', c.x, 66, 238.67, 274, co);
@@ -1112,7 +1118,7 @@
       u: '智能制造学院', uw: 101, gx: 121, tm: '12-10 截止', gw: 88 }
   ];
   function buildFeed(L) {
-    var fd = mod(L, 812, 783, 368, 358);
+    var fd = mod(L, 812, 836, 368, 358);
     secHead(fd, 368, '产业与校园');
     FEED.forEach(function (f, i) {
       var row = box('d2d-frow bg-y99', 24, 66 + i * 94, 320, 82, fd);
