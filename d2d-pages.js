@@ -2841,8 +2841,9 @@
     var availH = CAP ? 956 : S.scr.clientHeight - 100;
     S.body.style.height = availH + 'px';
     var C = mk('div', 'rm-card', '', S.body);
-    img('rm-deco-l', 307.1, 17.5, 114, 155.1, C, '', 'position:absolute;pointer-events:none');
-    img('rm-deco-r', 1202.3, 17.5, 161.9, 159.4, C, '', 'position:absolute;pointer-events:none');
+    img('rm-ill-hero', 355.7, -171.9, 814.5, 511, C, '', 'position:absolute;pointer-events:none');
+    img('rm-deco-l', 298, 23.6, 131.9, 153.1, C, '', 'position:absolute;pointer-events:none');
+    img('rm-deco-r', 1184.3, 21.4, 158.9, 155.6, C, '', 'position:absolute;pointer-events:none');
     /* 主视觉：标题 run（AI / 岗位检索 900 合成色，智能 900 纯绿）+ 副标 + 检索条 */
     var hero = mk('div', 'rm-hero', '', C);
     var ht = mk('div', 'rm-htitle', '', hero);
