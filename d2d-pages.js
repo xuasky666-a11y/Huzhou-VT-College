@@ -3243,7 +3243,7 @@
         pos = (pos + 1) % (n + 1);
         apply(true);
         if (pos === n) paceWrapT = setTimeout(function () { if (track.isConnected) { pos = 0; apply(false); } }, 700);
-      }, 4000);
+      }, 3200);   /* v69.1：用户要求轮播间隔快 20%（4s→3.2s） */
     }
     list.addEventListener('pointerenter', function () { hover = true; });
     list.addEventListener('pointerleave', function () { hover = false; });
