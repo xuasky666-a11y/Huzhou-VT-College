@@ -2981,6 +2981,22 @@
       path: [['大一', '完成机械基础与电工课程，加入教师产线改造项目'], ['大二', '承担项目中的 PLC 编程调试，沉淀完整调试记录'], ['大三', '在智能装备企业实习，由检验岗转调试岗'], ['毕业', '入职杭州某智能装备公司，任自动化调试工程师']],
       material: '产线改造项目报告（脱敏）', borrow: '项目经历写法' }
   ];
+  var PACE_TOOLBIG_RAD = [
+    { o: 1, h: [[0, 1], [1, 0], [1.2773, 2.386]], s: [[255, 241, 204, 1, 0], [217, 252, 227, 1, .71], [212, 255, 243, 1, 1]] },
+    { o: 1, h: [[0, -.1885], [.6975, .6469], [-2.6324, 2.1965]], s: [[255, 214, 118, 1, 0], [255, 255, 255, 0, 1]] },
+    { o: .22, h: [[1, 0], [.8309, .7351], [-.4007, -.3496]], s: [[219, 212, 0, 1, 0], [255, 255, 255, 0, 1]] },
+    { o: .10, h: [[.9456, 0], [.9456, 1], [-1.7497, 0]], s: [[0, 210, 93, 1, 0], [255, 255, 255, 0, .21]] }
+  ];
+  function figRadsP(par, W, H, arr) {
+    arr.forEach(function (f) {
+      var d = mk('i', 'd2d-grad', '', par);
+      var ax = (f.h[2][0] - f.h[0][0]) * W, ay = (f.h[2][1] - f.h[0][1]) * H;
+      var bx = (f.h[1][0] - f.h[0][0]) * W, by = (f.h[1][1] - f.h[0][1]) * H;
+      var st2 = f.s.map(function (c) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + c[3] + ') ' + (c[4] * 100) + '%'; }).join(',');
+      d.style.cssText = 'position:absolute;left:0;top:0;width:2px;height:2px;transform-origin:0 0;pointer-events:none;opacity:' + f.o +
+        ';transform:matrix(' + ax + ',' + ay + ',' + bx + ',' + by + ',' + (f.h[0][0] * W) + ',' + (f.h[0][1] * H) + ');background:radial-gradient(circle closest-side,' + st2 + ')';
+    });
+  }
   function paceTasks() {
     var extra = (st().paceExtra || []).map(function (ci) {
       var c = PACE_CASES[ci];
@@ -3028,7 +3044,14 @@
       }
     });
   }
+  /* v68.2 竖向轮播生命周期（复用 UIkit banner-card 契约：4s interval + 环形索引 + 卸载清理） */
+  var paceCarouselTimer = null, paceWrapT = null;
+  function paceCarouselStop() {
+    if (paceCarouselTimer) { clearInterval(paceCarouselTimer); paceCarouselTimer = null; }
+    if (paceWrapT) { clearTimeout(paceWrapT); paceWrapT = null; }
+  }
   function buildCareerPace(S) {
+    paceCarouselStop();
     S.body.style.margin = '76px 24px 24px';
     S.body.style.height = 'auto';
     var row = mk('div', 'cp-row', '', S.body);
@@ -3163,10 +3186,14 @@
       T(f[1], { flow: 1, s: 14, lh: 18.2, w: fv === f[0] ? 900 : 400, col: fv === f[0] ? '#FFFFFF' : '#494759' }, b);
     });
     var list = mk('div', 'cp-list', '', ac);
-    PACE_CASES.forEach(function (c, i) {
-      if (fv === 'same' && !c.same) return;
-      if (fv !== 'all' && fv !== 'same' && c.tag !== fv) return;
-      var card = mk('div', 'cp-case', '', list);
+    var track = mk('div', 'cp-track', '', list);
+    var shown = PACE_CASES.filter(function (c) {
+      if (fv === 'same') return !!c.same;
+      if (fv !== 'all' && fv !== 'same') return c.tag === fv;
+      return true;
+    });
+    function caseCard(c, i) {
+      var card = mk('div', 'cp-case', '');
       var chd2 = mk('div', 'cp-case-hd', '', card);
       img(c.ava, 0, 0, 40, 40, chd2, 'cp-cava');
       var cc = mk('div', 'cp-ccol', '', chd2);
@@ -3174,13 +3201,13 @@
       T(c.dest, { flow: 1, s: 13, lh: 18, w: 400, c: 'half' }, cc);
       var vb = mk('div', 'cp-view', '', chd2);
       vb.setAttribute('data-act', 'pacecase'); vb.setAttribute('data-i', i);
-      T('观摩路径', { flow: 1, s: 14, lh: 18.2, w: 400, c: 'half' }, vb);
+      T('观摩路径', { flow: 1, s: 14, lh: 18, w: 400, c: 'half' }, vb);
       img('pc-ar-green', 0, 0, 12, 12, vb, '', 'position:static;flex:none');
       var cbd = mk('div', 'cp-case-bd', '', card);
       var ex = mk('div', 'cp-exp', '', cbd);
       img('pc-exp', 0, 0, 75, 22, ex, '', 'position:static;flex:none');
-      T(c.insight, { flow: 1, s: 16, lh: 22, w: 500, c: 'ins7', k: 'wrap' }, ex);
-      var ft = mk('div', 'cp-cfoot' + (c.borrowPill ? ' tall' : ''), '', cbd);
+      T(c.insight, { flow: 1, s: 16, lh: 22, w: 500, c: 'ins7', k: 'cp-ins' }, ex);
+      var ft = mk('div', 'cp-cfoot', '', cbd);
       var cps = mk('div', 'cp-cchips', '', ft);
       c.chips.forEach(function (cp) {
         var chp = mk('div', 'cp-chipg', '', cps);
@@ -3195,9 +3222,29 @@
       } else {
         var tag = mk('div', 'cp-ctag', '', ft);
         img(c.tic, 0, 0, 12, 12, tag, '', 'position:static;flex:none');
-        T(c.tag, { flow: 1, s: 11, lh: 14.3, w: 400, c: 'half6' }, tag);
+        T(c.tag, { flow: 1, s: 11, lh: 14, w: 400, c: 'half6' }, tag);
       }
-    });
+      return card;
+    }
+    shown.forEach(function (c, i) { track.appendChild(caseCard(c, i)); });
+    /* 双份轨道供无缝回环；视口恒 3 卡（680=3×216+2×16） */
+    if (shown.length > 1) shown.forEach(function (c, i) { track.appendChild(caseCard(c, i)); });
+    var pos = 0, n = shown.length, stride = 232, hover = false;
+    function apply(anim) {
+      track.style.transition = anim ? 'transform .62s cubic-bezier(.22,.9,.3,1)' : 'none';
+      track.style.transform = 'translateY(' + (-pos * stride) + 'px)';
+    }
+    apply(false);
+    if (MO && n > 1) {
+      paceCarouselTimer = setInterval(function () {
+        if (hover || document.hidden || !track.isConnected) return;
+        pos = (pos + 1) % (n + 1);
+        apply(true);
+        if (pos === n) paceWrapT = setTimeout(function () { if (track.isConnected) { pos = 0; apply(false); } }, 700);
+      }, 4000);
+    }
+    list.addEventListener('pointerenter', function () { hover = true; });
+    list.addEventListener('pointerleave', function () { hover = false; });
     /* ---- 抽屉 ---- */
     function paceTool(i) {
       if (i === 0) openDrawer({ icon: 'idcard', tone: '', title: 'AI 简历优化诊断', sub: '让经历更具体更好地被看见',
@@ -3904,6 +3951,7 @@
     if (!app) return;
     /* v68.1：从他页进入岗位探索（含首载）一律回第一页签；页内切档走 cvSync 不受影响 */
     if (page === 'career' && curPage !== 'career') { st().cvTab = 'map'; save(); }
+    if (page !== 'career') paceCarouselStop();
     moClean();   /* 换页先断 IO / 清计时器，避免旧舞台的揭示回调落到新节点上 */
     /* cap 类必须先挂：旧原型内滚区的放开规则依赖它，否则舞台高会按未放开的内容算 */
     if (CAP) { app.classList.add('cap'); document.documentElement.classList.add('cap'); }
