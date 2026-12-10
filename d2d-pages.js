@@ -2606,14 +2606,19 @@
   function cvSwitch(top) {
     if (!top || top.querySelector('.cv-switch')) return;
     var sw = mk('div', 'cv-switch', 'left:547px;top:-1px', top);
-    [['map', '岗位地图'], ['roam', '岗位匹配'], ['dev', '发展路径'], ['pace', '求职工具']].forEach(function (o, i) {
+    var opts = [['map', '岗位地图'], ['roam', '岗位匹配'], ['dev', '发展路径'], ['pace', '求职工具']];
+    opts.forEach(function (o, i) {
       var on = cvTab() === o[0];
       var b = mk('div', 'cv-opt' + (on ? ' on' : ''), '', sw);
       b.setAttribute('data-act', 'cvtab'); b.setAttribute('data-v', o[0]);
       if (on) figLin(b, 128, 40, { h: [[.5, 1], [1, -.6385724], [1.3294984, 2.8552319]], s: [[0, 154, 68, 1, 0], [37, 219, 0, 1, 1]] });
       if (on) mk('i', 'd2d-grad', 'position:absolute;left:0;top:0;width:128px;height:40px;background:rgba(0,0,0,.1);pointer-events:none', b);
       T(o[1], { flow: 1, s: 14, lh: 40, w: on ? 900 : 500, col: on ? '#FFFFFF' : '#474C59', wd: 128, al: 'center' }, b);
-      if (i < 3) mk('i', 'cv-div', '', sw);
+      /* 分隔线仅存于相邻两未选中项之间；与选中项相邻者隐藏（保留 2px 占位维持 522 几何） */
+      if (i < 3) {
+        var dv = mk('i', 'cv-div', '', sw);
+        if (on || cvTab() === opts[i + 1][0]) dv.style.visibility = 'hidden';
+      }
     });
   }
   function cvSync() {
@@ -2841,9 +2846,10 @@
     var availH = CAP ? 956 : S.scr.clientHeight - 100;
     S.body.style.height = availH + 'px';
     var C = mk('div', 'rm-card', '', S.body);
-    img('rm-ill-hero', 355.7, -171.9, 814.5, 511, C, '', 'position:absolute;pointer-events:none');
-    img('rm-deco-l', 298, 23.6, 131.9, 153.1, C, '', 'position:absolute;pointer-events:none');
-    img('rm-deco-r', 1184.3, 21.4, 158.9, 155.6, C, '', 'position:absolute;pointer-events:none');
+    /* v69：背景视觉纹理改用用户直切整图 rm-ill-bg（1743×714 @2x），单层等比装配不拉伸：
+       设计组 134:11512 bbox(375.4,-12,871.1,299)；k=871.1/1731(内容宽) → 渲染 877.2×359.3，
+       偏移按内容 bbox 左上对齐 (372.9,-12)，替代旧 rm-ill-hero/deco-l/deco-r 三层拼贴（旧拼贴有变形） */
+    img('rm-ill-bg', 372.9, -12, 877.2, 359.3, C, '', 'position:absolute;pointer-events:none');
     /* 主视觉：标题 run（AI / 岗位检索 900 合成色，智能 900 纯绿）+ 副标 + 检索条 */
     var hero = mk('div', 'rm-hero', '', C);
     var ht = mk('div', 'rm-htitle', '', hero);
