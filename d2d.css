@@ -100,9 +100,9 @@
 .d2d-page-tex{position:absolute;left:0;top:0;width:1920px;background-image:url("assets/d2d/texture-page.png");background-repeat:repeat;pointer-events:none}
 
 /* ---------- 顶栏 19:2893 / 22:5074 ---------- */
-.d2d-tb-msg{position:absolute;left:1454px;top:0;width:44px;height:44px;border-radius:12px;cursor:pointer;box-shadow:inset 0 0 0 1px #E5D8B8}
+.d2d-tb-msg{position:absolute;left:1452px;top:0;width:44px;height:44px;border-radius:12px;cursor:pointer;box-shadow:inset 0 0 0 1px #E5D8B8}
 .d2d-tb-dot{position:absolute;left:28px;top:11px;width:5px;height:5px;border-radius:13.5px;background:#E53917}
-.d2d-tb-user{position:absolute;left:1510px;top:1px;width:106px;height:42px;border-radius:12px;cursor:pointer;box-shadow:inset 0 0 0 1px #E5D8B8}
+.d2d-tb-user{position:absolute;left:1508px;top:0;width:108px;height:44px;border-radius:12px;cursor:pointer;box-shadow:inset 0 0 0 1px #E5D8B8}
 
 /* ---------- Section 大标题（19:2170 组件，v16：h24、无分隔线、查看更多透明弱化） ---------- */
 .d2d-sh-more{position:absolute;top:22px;width:80px;height:24px;border-radius:40px;cursor:pointer}
@@ -1208,6 +1208,3 @@ body.d2d-on .ditem.danger .icon{color:#A8402F}
 .cp-ctag{margin-left:auto;display:flex;align-items:center;gap:4px;height:24px;border-radius:7px;background:#E6F2EB;box-shadow:inset 0 0 0 1px #BFDCCD;padding:0 6px;flex:none}
 .cp-cfoot .cp-view{margin-left:auto;height:24px}.d2d-grad{pointer-events:none}
 
-.d2d-tb-user{background:#F5F3EA}
-.d2d-tb-user{background:#F5F3EA;background-image:none}
-#d2dApp .d2d-tb-user{background:#F5F3EA;background-image:none}

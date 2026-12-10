@@ -788,8 +788,8 @@
     var top = mk('div', 'd2d-top', '', scroll);
 
     /* 顶栏（34:5063 与首页 19:2893 逐像素同位：title 16/10、crumb 随题宽 +20、bell 1454、user 1510/1） */
-    T(M.t, { x: 16, y: 10, s: 20, lh: 24, w: 900, f: 's', c: 'dk' }, top);
-    T(M.c, { x: 36 + M.t.length * 20, y: 13.6, s: 14, lh: 16.8, w: 400, c: 'sub4' }, top);
+    T(M.t, { x: 16, y: 9.5, s: 20, lh: 24, w: 900, f: 's', c: 'dk' }, top);
+    T(M.c, { x: 36 + M.t.length * 20, y: 14.6, s: 14, lh: 16.8, w: 400, c: 'sub4' }, top);
     if (page === 'career' && cvTab() !== 'map') top.querySelectorAll('.dt')[1].style.display = 'none';
     var msg = mk('div', 'd2d-tb-msg bg-g96', '', top);
     msg.setAttribute('data-act', 'bell');
@@ -799,14 +799,14 @@
     usr.setAttribute('data-act', 'user');
     /* v40：头像组件同规范 —— 学生用稿面照片切图；教师/教务用同尺寸圆角色牌 + 宋体姓（稿面未出角色照片） */
     if (role === 'student') {
-      img('avatar-user', 8, 8, 26, 26, usr, '', 'border-radius:8px');
-      T('林知远', { x: 42, y: 11.2, s: 14, lh: 19.6, w: 600, c: 'dk' }, usr);
+      img('avatar-user', 8, 8, 28, 28, usr, '', 'border-radius:8px');
+      T('林知远', { x: 44, y: 12, s: 14, lh: 19.6, w: 600, c: 'dk' }, usr);
     } else {
       var av = mk('div', 'd2d-tb-ava ' + role, 'left:8px;top:8px', usr);
       T(role === 'mentor' ? '陈' : '教', { x: 0, y: 0, wd: 26, al: 'center', s: 12, lh: 26, w: 900, f: 's', col: role === 'mentor' ? '#166349' : '#8C6200' }, av);
       T((typeof ROLES !== 'undefined' && ROLES[role] ? ROLES[role].name : ''), { x: 42, y: 11.2, s: 14, lh: 19.6, w: 600, c: 'dk' }, usr);
     }
-    img('chev-down', 86, 15, 12, 12, usr);
+    img('chev-down', 88, 16, 12, 12, usr);
 
     SH = { app: app, wrap: wrap, stage: stage, tex: tex, side: side, l2: l2, term: term,
       scroll: scroll, scr: scr, band: band, top: top, body: body, page: page, M: M, H: H, bar: null, onH: null, role: role };
@@ -855,12 +855,12 @@
   /* v69：资源与工具按用户 14:13 设计截图替换（棱镜AI/AI 绘画/AI陪练/超星翻译/AI 课件/AIGC检测）；
      课件 Icon 自该版 Figma 渲染裁切（节点已被后续编辑移除），其余五枚直连切图 */
   var TILES = [
+    ['AIGC检测', 'AI 内容检测', 'ai-jiance'],
     ['棱镜AI', '多模型智能问答', 'ai-lengjing'],
     ['AI 绘画', '文生图海报生成', 'ai-huihua'],
     ['AI陪练', '情景对话陪练', 'ai-peilian'],
-    ['超星翻译', '文档级保格式翻译', 'ai-fanyi'],
-    ['AI 课件', '一键生成 PPT', 'ai-kejian'],
-    ['AIGC检测', 'AI 内容检测', 'ai-jiance']
+    ['视频理解', '视频要点智能提取', 'ai-shipin'],
+    ['超星翻译', '文档级保格式翻译', 'ai-fanyi']
   ];
   function buildRes(L) {
     var res = mod(L, 456, 0, 724, 260);
