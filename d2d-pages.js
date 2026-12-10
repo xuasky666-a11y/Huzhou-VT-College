@@ -1368,6 +1368,15 @@
       k: [['bg-kp-g', '交付进度'], ['bg-kp-y', '读数与单位'], ['bg-kp-o', '有效数字'], ['bg-kp-b', '批阅意见闭环']],
       f: ['第 5、6 次实验分别在哪一周？', '报告模板在哪里下载？', '怎么把批阅意见写进档案？']
     },
+    '环太湖有哪些适合我的岗位？': {
+      a: [[20, 600, '一、 环太湖当前可投的岗位清单'],
+        [16, 400, '按你的过程控制与自动化技术专业匹配，环太湖在招的高职起点岗位有 13 个：仪表运维、PLC 编程调试、设备点检、SMT 设备工程、3C 设备工程等，其中 9 个标注“环太湖”，薪资集中在 5—8K 与 8—12K 两档。'],
+        [18, 600, '1. 你现在的卡点'],
+        [16, 400, '匹配度最高的“自动化”岗要求 95 项能力证据，你已具备 61 项；缺口集中在“实验报告读数与单位规范”和“低压电工操作证”两处，其余都可由已有课程经历覆盖。'],
+        [16, 400, '建议：今天先用 15 分钟把第 2 次实验报告的量纲栏补齐，再在岗位匹配页点“查看岗位对照”核对剩余缺口，我会把闭环记进成长档案。']],
+      k: [['bg-kp-g', '环太湖岗位'], ['bg-kp-y', '能力缺口'], ['bg-kp-o', '薪资档位'], ['bg-kp-b', '证据闭环']],
+      f: ['自动化岗的 95 项要求具体是什么？', '低压电工操作证什么时候报名？', '帮我把缺口写进本周方案？']
+    },
     '识别图片中的文字并整理成表格？': {
       a: [[20, 600, '一、 可以，按“识别—校对—成表”三步走'],
         [16, 400, '点击输入框右侧的图片按钮上传实训记录照片（支持 JPG / PNG，单张不超过 10 MB）。我会先做文字识别，再按仪表位号、量程、读数、单位四列整理成表格，最后标出识别置信度低的单元格供你人工校对。'],
@@ -2873,7 +2882,7 @@
     var fm = mk('div', 'rm-form', '', hero);
     [['岗位地区', 'rmregion', ['不限地区', '湖州', '杭州', '嘉兴', '绍兴']],
      ['岗位薪资', 'rmsalary', ['不限薪资', '5K 以下', '5—8K', '8—12K', '12K 以上']],
-     ['岗位类别', 'rmcat', ['不限类别', '质量检验', '测试试验', '装调制造', '设备运维', '售后服务', '研发辅助']]].forEach(function (f) {
+     ['岗位薪资', 'rmsalary2', ['不限薪资', '5K 以下', '5—8K', '8—12K', '12K 以上']]].forEach(function (f) {
       var lb = mk('div', 'rm-label', '', fm);
       T(f[0], { flow: 1, s: 14, lh: 16.8, w: 400, c: 'sub4' }, lb);
       var dd = mk('div', 'rm-dd', '', lb);
@@ -2884,10 +2893,18 @@
       sel.addEventListener('change', function () {
         st().rmFilter = st().rmFilter || {};
         st().rmFilter[f[1] === 'rmsalary2' ? 'rmsalary' : f[1]] = sel.value;
+        /* 稿面双薪资筛选共享同一状态：两 select 显示值同步 */
+        if (f[1] === 'rmsalary' || f[1] === 'rmsalary2') document.querySelectorAll('.rm-select[data-act="rmsalary"],.rm-select[data-act="rmsalary2"]').forEach(function (o) { o.value = sel.value; });
         save(); renderJobs();
       });
       img('rm-ar-down', 0, 0, 14, 14, dd, 'rm-dd-ar', 'position:absolute;left:auto;right:12px;top:12px');
     });
+    /* v70：小鹭岗位助手 = AI 智能体对话跳转入口（搜索条右侧，稿面 134:11556 @(1393,82) 103×104，gap -16） */
+    var as = mk('div', 'rm-assist', '', C);
+    as.setAttribute('data-act', 'rmassist');
+    img('rm-assist-ava', 0, 0, 90, 90, as, 'rm-assist-ava');
+    var apl = mk('div', 'rm-assist-pill', '', as);
+    T('小鹭岗位助手', { flow: 1, s: 14, lh: 18.2, w: 900, col: '#FFFFFF' }, apl);
     /* 列表区：标题 + 排序胶囊 + 双列内滚 */
     var lw = mk('div', 'rm-listwrap', '', C);
     var hd = mk('div', 'rm-head', '', lw);
@@ -2899,7 +2916,7 @@
     ROAM_SORTS.forEach(function (s2) {
       var b = mk('div', 'rm-chip' + (sv === s2[0] ? ' on' : ''), '', chips);
       b.setAttribute('data-act', 'rmsort'); b.setAttribute('data-v', s2[0]);
-      T(s2[1], { flow: 1, s: 14, lh: 18.2, w: sv === s2[0] ? 700 : 400, col: sv === s2[0] ? '#FFFFFF' : '#494759' }, b);
+      T(s2[1], { flow: 1, s: 14, lh: sv === s2[0] ? 16.8 : 18.2, w: sv === s2[0] ? 700 : 400, col: sv === s2[0] ? '#FFFFFF' : '#494759' }, b);
     });
     var grid = mk('div', 'rm-grid', '', lw);
     function renderJobs() {
@@ -2930,8 +2947,8 @@
           var c = mk('div', 'rm-art', '', col);
           var ah = mk('div', 'rm-art-hd', '', c);
           var tc = mk('div', 'rm-art-tc', '', ah);
-          T(j.t, { flow: 1, s: 18, lh: 23, w: 700, c: 'dk' }, tc);
-          T(j.sub, { flow: 1, s: 14, lh: 17, w: 400, c: 'sub4' }, tc);
+          T(j.t, { flow: 1, s: 18, lh: 23.4, w: 700, c: 'dk' }, tc);
+          T(j.sub, { flow: 1, s: 14, lh: 16.8, w: 400, c: 'sub4' }, tc);
           var tag = mk('div', 'rm-tag', '', ah);
           T('高职', { flow: 1, s: 14, lh: 18.2, w: 500, c: 'half', wd: 28, al: 'center' }, tag);
           var bd = mk('div', 'rm-art-bd', '', c);
@@ -2940,7 +2957,7 @@
             var ch = mk('div', 'rm-cchip', '', cr);
             T(cp, { flow: 1, s: 13, lh: 16.9, w: 400, c: 'sub4' }, ch);
           });
-          T(j.d, { flow: 1, s: 14, lh: 22, w: 400, c: 'desc8', k: 'rm-desc' }, bd);
+          T(j.d, { flow: 1, s: 14, lh: 22.4, w: 400, c: 'desc8', k: 'rm-desc' }, bd);
           var ft = mk('div', 'rm-ft', '', bd);
           T(j.req + '项要求可结合已有经历准备', { flow: 1, s: 14, lh: 18.2, w: 400, c: 'gold' }, ft);
           var vb = mk('div', 'rm-view' + (j.bs ? ' bs' : ''), '', ft);
@@ -2956,6 +2973,7 @@
     S.act = function (a, t) {
       if (a === 'cvtab') { st().cvTab = t.getAttribute('data-v'); save(); cvSync(); return true; }
       if (a === 'rmsearch') { renderJobs(); toast(inp.value.trim() ? '已检索：' + inp.value.trim() : '已按当前筛选刷新岗位', 'info'); return true; }
+      if (a === 'rmassist') { window.go('chat'); render('conv', '环太湖有哪些适合我的岗位？'); return true; }
       if (a === 'rmregion' || a === 'rmsalary' || a === 'rmcat') {
         st().rmFilter = st().rmFilter || {};
         st().rmFilter[a] = t.value;
