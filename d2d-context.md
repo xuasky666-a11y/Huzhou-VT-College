@@ -585,3 +585,10 @@
 - **根因**：v78 恢复的 figRads 径向渐变以**子元素**仿射装配（2×2 盒 matrix 放大，椭圆 rx≈2647/ry=226），覆盖域远超宿主盒；Figma fills 裁于节点自身几何，CSS 子元素不受父背景盒裁切；`.kb-search` 又不能 overflow:hidden（吉祥物草帽故意溢出卡顶 7.4px）→ 椭圆上半溢到父 kb-card 顶带/左带/卡间。
 - **修复**：figRads 内先建 `.d2d-gradclip`（position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none）裁切层，渐变子元素改挂其下；宿主溢出语义不变。图谱卡 a2 自身已有 overflow:hidden，裁切层冗余但无害。
 - **验收**：v78diff 增父级三区 cardtop/cardleft/cardgap → sim 99.80/99.91/99.92（溢出归零）；卡内 search 99.12 保持；草帽卡顶溢出像素与稿同；并排目视 `shot/v79-clip-sbs.png` 光晕锁卡内、父带干净；fontcheck 0；单文件 27001KB；**push dd0450e**。
+## 37. v80 岗位匹配视觉增强：裁切 + 背景律动 + 标题打字机 + 主视觉入场（12-11，用户诉求）
+
+- **裁切**：rm-ill-bg 装配 y=-12（对齐设计组原点）但 .rm-card 旧无 overflow → 背景光斑溢到顶带（用户红框）；.rm-card 加 overflow:hidden（卡内无故意溢出元素，rm-assist 在卡内），与 Figma clipsContent 语义对齐。
+- **背景律动**：img() 第七参补类名 'rm-ill-bg'（旧 cls='' 致选择器落空）；enterMotion career roam 分支 moFloat(ill,5,4,9000,0,0) 整层 9s 缓慢漂移（Icon 磁片随层律动），idle 登记 moReg → capture/static/moFreeze 取消后 transform 回 none。
+- **打字机**：rmTypewriter(ht) 把标题 run 拆逐字 <i class=rm-tw-ch>（继承 run 内联色），arm 类隐藏未揭示字（visibility 占位不回流），rvT 计时 260ms 起 60ms/字 + 绿 caret 闪烁跟随，播完摘 arm/caret 塌回全显；moClean 增 arm/caret 兜底清理；静帧/capture 不 arm 不拆字。
+- **主视觉入场**：career units 前置 '.rm-htitle,.rm-sbar,.rm-form,.rm-assist,.rm-head'；casSel career 增 '.rm-chip,.rm-cchip,.rm-select' 级联；cvSync 切页签重跑 enterMotion 故打字机每次进入重播。
+- **验收**：v80roam.py 静帧 overflow=hidden/标题全显/caret0/arm0/running0、卡顶上方 8px 与 30px 同色(245,243,234)=溢出归零；MO 早帧 sbar/htitle opacity 0（入场覆盖主视觉）、中段 5/10 字+caret、终帧 10/10+caret0+arm0+ill transform matrix(…3.38,−2.70) 律动在跑；roam 卡对稿 sim 97.17% 与 v70 基线 97.24% 同档（残差=数据驱动列表+用户切图微差，既定归因）；v68check 40 项 FAILS 0；fontcheck 0；单文件 27003KB；**push 82ba425**。

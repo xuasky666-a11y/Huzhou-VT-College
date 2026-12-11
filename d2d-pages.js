@@ -402,7 +402,11 @@
     var caret = mk('i', 'rm-tw-caret', '', dt);
     ht.classList.add('rm-tw-arm');
     chars.forEach(function (s, i) {
-      rvT.push(setTimeout(function () { s.classList.add('on'); }, 260 + i * 60));
+      rvT.push(setTimeout(function () {
+        s.classList.add('on');
+        /* v81：caret 脱流后跟随末个已揭示字右缘，避免行盒/宽度随 caret 变化 */
+        caret.style.left = (s.offsetLeft + s.offsetWidth) + 'px';
+      }, 260 + i * 60));
     });
     rvT.push(setTimeout(function () {
       ht.classList.remove('rm-tw-arm'); caret.remove();
