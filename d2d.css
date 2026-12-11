@@ -1217,6 +1217,8 @@ body.d2d-on .ditem.danger .icon{color:#A8402F}
 .cp-chipg{height:24px;border-radius:7px;background:#FAF4E6;box-shadow:inset 0 0 0 1px #F0E1C0;display:flex;align-items:center;gap:4px;padding:0 6px}
 .cp-ctag{margin-left:auto;display:flex;align-items:center;gap:4px;height:24px;border-radius:7px;background:#E6F2EB;box-shadow:inset 0 0 0 1px #BFDCCD;padding:0 6px;flex:none}
 .cp-cfoot .cp-view{margin-left:auto;height:24px}.d2d-grad{pointer-events:none}
+/* v79：figRads 裁切层——与宿主同盒同圆角，兜住仿射渐变溢出（宿主自身需保留吉祥物溢出，不可 overflow:hidden） */
+.d2d-gradclip{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
 
 
 .d2d-prow .cov{border-radius:10.5px}

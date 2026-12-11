@@ -2625,8 +2625,11 @@
       'transform:matrix(' + ax + ',' + ay + ',' + bx + ',' + by + ',' + (f.h[0][0] * W) + ',' + (f.h[0][1] * H) + ');background:linear-gradient(to right,' + st + ')';
   }
   function figRads(par, W, H, table) {
+    /* v79：渐变以子元素仿射装配，椭圆覆盖域远超宿主盒；Figma fills 裁于节点自身几何而 CSS 子元素不裁，
+       且宿主不能 overflow:hidden（吉祥物草帽故意溢出卡顶）→ 加 inset:0 同圆角裁切层兜住光晕，防溢到父级 */
+    var clip = mk('i', 'd2d-gradclip', '', par);
     (table || FIG_RAD).forEach(function (f) {
-      var d = mk('i', 'd2d-grad', '', par);
+      var d = mk('i', 'd2d-grad', '', clip);
       var ax = (f.h[2][0] - f.h[0][0]) * W, ay = (f.h[2][1] - f.h[0][1]) * H;
       var bx = (f.h[1][0] - f.h[0][0]) * W, by = (f.h[1][1] - f.h[0][1]) * H;
       var st = f.s.map(function (c) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + c[3] + ') ' + (c[4] * 100) + '%'; }).join(',');
