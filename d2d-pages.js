@@ -315,6 +315,9 @@
       e.classList.remove('d2d-ringin', 'd2d-orbin', 'd2d-abubin', 'd2d-capin', 'd2d-heroin');
       e.style.removeProperty('--i'); e.style.removeProperty('--sx'); e.style.animationDelay = '';
     });
+    /* v80：打字机中断兜底——摘 arm 即全显，caret 移除 */
+    [].forEach.call(document.querySelectorAll('.rm-tw-arm'), function (e) { e.classList.remove('rm-tw-arm'); });
+    [].forEach.call(document.querySelectorAll('.rm-tw-caret'), function (e) { e.remove(); });
   }
   /* 级联叶卡选择器：旧原型列表卡 + 舞台内的 tile / row / 课程卡 / 技能卡 / 胶囊 / 档案气泡 */
   var CAS = '.jobcard,.res-card,.trail2-card,.d2d-tile,.d2d-prow,.d2d-cc,.d2d-frow,.d2d-wkcard,.d2d-sk,.d2d-cap,.d2d-abub,.d2d-cv-hist,.d2d-cv-q,.d2d-cv-cover,.d2d-cv-kp,.cm-job,.cp-task,.cp-ask,.cp-fil';
@@ -380,6 +383,31 @@
       if (!el.classList.contains('cm-route-fly')) moEnter(el, [{ opacity: 0 }, { opacity: 1 }], 380, 300 + i * 60);
     });
   }
+  /* v80：roam 大标题打字机——run 拆逐字 <i>（继承 run 内联色），arm 后 60ms/字揭示 + 绿色 caret 跟随，
+     播完摘 arm/ caret 塌回全显；计时挂 rvT 由 moClean 统一清；静帧/capture 不 arm 不拆字恒全显 */
+  function rmTypewriter(ht) {
+    ht.classList.remove('rm-tw-arm');
+    [].forEach.call(ht.querySelectorAll('.rm-tw-caret'), function (c) { c.remove(); });
+    var dt = ht.querySelector('.dt'); if (!dt) return;
+    var chars = [];
+    [].forEach.call([].slice.call(dt.children), function (run) {
+      var frag = document.createDocumentFragment();
+      Array.from(run.textContent).forEach(function (ch) {
+        var s = document.createElement('i');
+        s.className = 'rm-tw-ch'; s.style.cssText = run.style.cssText; s.textContent = ch;
+        frag.appendChild(s); chars.push(s);
+      });
+      dt.replaceChild(frag, run);
+    });
+    var caret = mk('i', 'rm-tw-caret', '', dt);
+    ht.classList.add('rm-tw-arm');
+    chars.forEach(function (s, i) {
+      rvT.push(setTimeout(function () { s.classList.add('on'); }, 260 + i * 60));
+    });
+    rvT.push(setTimeout(function () {
+      ht.classList.remove('rm-tw-arm'); caret.remove();
+    }, 260 + chars.length * 60 + 420));
+  }
   function enterMotion(S, page) {
     /* 弱动效偏好下连 SMIL（路径 now 节点脉冲）也一并暂停，CSS 媒体查询管不到它 */
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -391,7 +419,14 @@
     /* v45：学情 Count-Up 须在 moClean 之后登记；遮罩存在时延迟到引导关闭再播；v78：kb 三统计同复用 */
     if (page === 'today' || page === 'kb') studyRollSetup(S); else studyRollStop(true);
     if (page === 'path') { var mp = S.body.querySelector('.tp-map'); if (mp) pathMotion(mp, st().ptView || 'gate'); }
-    else if (page === 'career') { var pn = S.body.querySelector('.cm-pan'); if (pn) careerMotion(pn); }
+    else if (page === 'career') {
+      var pn = S.body.querySelector('.cm-pan'); if (pn) careerMotion(pn);
+      /* v80：roam 背景整层缓慢律动（Icon 磁片随层漂移，裁切层兜边）+ 大标题打字机 */
+      if (cvTab() === 'roam') {
+        var ill = S.body.querySelector('.rm-ill-bg'); if (ill) moFloat(ill, 5, 4, 9000, 0, 0);
+        var htw = S.body.querySelector('.rm-htitle'); if (htw) rmTypewriter(htw);
+      }
+    }
     [].forEach.call(S.side.querySelectorAll('.d2d-nav'), function (n, i) { n.style.setProperty('--i', i); });
     var b = S.body, units = [];
     if (page === 'today') units = [].slice.call(b.querySelectorAll(':scope > div > *'));
@@ -399,7 +434,7 @@
     else if (page === 'conv') units = [].slice.call(b.querySelectorAll('.d2d-cv-menu,.d2d-cv-col>*,.d2d-cv-in'))
       .filter(function (e) { return !/d2dCvSrc|d2dCvCard|d2dCvFq|d2dCvAns/.test(e.id) && !e.classList.contains('d2d-cv-bub'); });
     else if (page === 'path') units = [].slice.call(b.querySelectorAll('.tp-head,.tp-pill,.tp-semcard,.tp-col,.tp-scol,.tp-row')).slice(0, 12);
-    else if (page === 'career') units = [].slice.call(b.querySelectorAll('.cm-head,.cm-stat,.cm-glass,.cm-job,.cd-card,.cr-card,.cd-job,.cd-bcard,.cd-mcard,.rm-art,.cp-card,.cp-board,.cp-conv,.cp-toolbig,.cp-toolsmall,.cp-case')).slice(0, 12);
+    else if (page === 'career') units = [].slice.call(b.querySelectorAll('.rm-htitle,.rm-sbar,.rm-form,.rm-assist,.rm-head,.cm-head,.cm-stat,.cm-glass,.cm-job,.cd-card,.cr-card,.cd-job,.cd-bcard,.cd-mcard,.rm-art,.cp-card,.cp-board,.cp-conv,.cp-toolbig,.cp-toolsmall,.cp-case')).slice(0, 12);
     else if (page === 'kb') units = [].slice.call(b.querySelectorAll('.kb-search,.kb-graphcard,.kb-stat,.kb-table'));
     else if (page === 'archive') units = [].slice.call(b.children);
     else {
@@ -419,7 +454,8 @@
     /* 档案气泡 / 学伴胶囊改用 v14 专属入场（环上 pop / 侧向滑入），不再走通用级联 */
     var casSel = page === 'archive' ? CAS.replace(',.d2d-abub', '')
       : page === 'chat' ? CAS.replace(',.d2d-cap', '')
-      : page === 'kb' ? '.kb-row,.kb-chip,.kb-pill' : CAS;
+      : page === 'kb' ? '.kb-row,.kb-chip,.kb-pill'
+      : page === 'career' ? CAS + ',.rm-chip,.rm-cchip,.rm-select' : CAS;
     /* 首屏判定：只要有一像素落在视口内就走入场，绝不把「已可见的卡」藏起来等滚动 */
     var sr = S.scr.getBoundingClientRect(), fold = sr.top + sr.height - 1, n = 0;
     rvIO = new IntersectionObserver(function (es) {
@@ -2887,7 +2923,7 @@
     /* v69：背景视觉纹理改用用户直切整图 rm-ill-bg（1743×714 @2x），单层等比装配不拉伸：
        设计组 134:11512 bbox(375.4,-12,871.1,299)；k=871.1/1731(内容宽) → 渲染 877.2×359.3，
        偏移按内容 bbox 左上对齐 (372.9,-12)，替代旧 rm-ill-hero/deco-l/deco-r 三层拼贴（旧拼贴有变形） */
-    img('rm-ill-bg', 372.9, -12, 877.2, 359.3, C, '', 'position:absolute;pointer-events:none');
+    img('rm-ill-bg', 372.9, -12, 877.2, 359.3, C, 'rm-ill-bg', 'position:absolute;pointer-events:none');
     /* 主视觉：标题 run（AI / 岗位检索 900 合成色，智能 900 纯绿）+ 副标 + 检索条 */
     var hero = mk('div', 'rm-hero', '', C);
     var ht = mk('div', 'rm-htitle', '', hero);
