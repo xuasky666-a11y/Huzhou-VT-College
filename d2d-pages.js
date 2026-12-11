@@ -2561,33 +2561,35 @@
     { t: '智能制造', d: '工业网络与智能产线装调，对应装调与试制方向。', co: [['工业网络与组态技术', 2], ['智能产线安装与调试', 3]], jb: ['汽车零部件装调员', '试制试验技术员'] }
   ];
   /* v70：岗位库扩至 13 卡，企业/产业带取湖州真实产业（天能/超威·启智储能/吉利长兴/旺能环保/国网浙江电动汽车，
-     来源：发改委湖州新能源汽车产业报道、长兴新能源小镇报道、超威启智储能项目公告）；第三筛选改「岗位类别」不再与薪资重复 */
+     来源：发改委湖州新能源汽车产业报道、长兴新能源小镇报道、超威启智储能项目公告）；
+     v77：第三筛选改「经验要求」rmexp（稿面槽位图层名 Experience，原「岗位薪资」文案系占位复制，经用户确认修正），
+     每卡补 exp 字段（不限经验/应届可投/1年以内/1—3年）并接真实筛选，经验桶与薪资/地区正交 */
   var ROAM_JOBS = [
-    { t: '自动化', co: '天能集团', cat: '设备运维', sub: '通信/电子 · 硬件开发 · 硬件开发', chips: ['通信/电子', '硬件开发'], req: 95, city: '湖州', sal: '5—8K', lake: 1, cross: 1,
+    { t: '自动化', co: '天能集团', cat: '设备运维', sub: '通信/电子 · 硬件开发 · 硬件开发', chips: ['通信/电子', '硬件开发'], req: 95, city: '湖州', sal: '5—8K', exp: '1—3年', lake: 1, cross: 1,
       d: '自动化是专门从事硬件生产流程优化和智能化改造的专业人员。该职位的核心目标是通过设计、实施和维护自动化系统，提升硬件制造效率和质量。在日常工作中，需要进行自动化设备选型、PLC编程调试、生产线效能评估及持续优化等工作。' },
-    { t: 'SMT设备工程师', co: '长兴新能源小镇', cat: '设备运维', sub: '生产制造 · 工程/机械 · 工程/机械', chips: ['生产制造', '半导体/芯片'], req: 83, city: '湖州', sal: '8—12K', lake: 1, cross: 1, bs: 0,
+    { t: 'SMT设备工程师', co: '长兴新能源小镇', cat: '设备运维', sub: '生产制造 · 工程/机械 · 工程/机械', chips: ['生产制造', '半导体/芯片'], req: 83, city: '湖州', sal: '8—12K', exp: '1—3年', lake: 1, cross: 1, bs: 0,
       d: 'SMT设备工程师是专门从事表面贴装技术设备维护与优化的专业人员。该职位的核心目标是通过确保设备高效稳定运行，保障半导体芯片生产的良率与效率。在日常工作中，需要进行设备日常维护、故障诊断排除、工艺参数优化以及新设备导入调试等工作。' },
-    { t: '储能电气工程师', co: '浙江启智储能', cat: '研发辅助', sub: '能源/环保/化工 · 能源 · 能源', chips: ['能源/环保/化工', '能源'], req: 79, city: '湖州', sal: '8—12K', lake: 1, cross: 0, bs: 1,
+    { t: '储能电气工程师', co: '浙江启智储能', cat: '研发辅助', sub: '能源/环保/化工 · 能源 · 能源', chips: ['能源/环保/化工', '能源'], req: 79, city: '湖州', sal: '8—12K', exp: '1年以内', lake: 1, cross: 0, bs: 1,
       d: '储能电气工程师是专门从事储能系统电气设计与优化的专业人员。该职位的核心目标是通过设计高效可靠的电气系统，提升储能设备的性能与安全性。在日常工作中，需要进行电气方案设计、设备选型调试、系统故障分析及能效优化等工作。' },
-    { t: '电气自动化工程师', co: '浙江旺能环保', cat: '设备运维', sub: '生产制造 · 工程/机械 · 工程/机械', chips: ['生产制造', '工程/机械'], req: 91, city: '湖州', sal: '8—12K', lake: 1, cross: 0, bs: 1,
+    { t: '电气自动化工程师', co: '浙江旺能环保', cat: '设备运维', sub: '生产制造 · 工程/机械 · 工程/机械', chips: ['生产制造', '工程/机械'], req: 91, city: '湖州', sal: '8—12K', exp: '1—3年', lake: 1, cross: 0, bs: 1,
       d: '电气自动化工程师是专门从事工业自动化系统设计与实施的专业技术人才。该职位的核心目标是通过开发优化电气控制系统，实现生产流程的高效自动化。在日常工作中，需要进行PLC编程调试、电气图纸设计、设备选型配置以及系统维护升级等工作。' },
-    { t: '3C设备工程师', co: '吉利长兴基地', cat: '设备运维', sub: '生产制造 · 工程/机械 · 工程/机械', chips: ['生产制造', '工程/机械'], req: 87, city: '湖州', sal: '8—12K', lake: 1, cross: 1, bs: 1,
+    { t: '3C设备工程师', co: '吉利长兴基地', cat: '设备运维', sub: '生产制造 · 工程/机械 · 工程/机械', chips: ['生产制造', '工程/机械'], req: 87, city: '湖州', sal: '8—12K', exp: '1年以内', lake: 1, cross: 1, bs: 1,
       d: '3C设备工程师是专门从事计算机、通信和消费电子设备研发与维护的专业人员。该职位的核心目标是通过优化设备性能与可靠性，保障产品高效稳定运行。在日常工作中，需要进行设备调试、故障诊断、技术改进及生产流程优化等工作。' },
-    { t: '动力电池质量检验员', co: '天能集团', cat: '质量检验', sub: '能源/化工 · 质量/安全 · 质量/安全', chips: ['能源/化工', '质量/安全'], req: 96, city: '湖州', sal: '5—8K', lake: 1, cross: 0,
+    { t: '动力电池质量检验员', co: '天能集团', cat: '质量检验', sub: '能源/化工 · 质量/安全 · 质量/安全', chips: ['能源/化工', '质量/安全'], req: 96, city: '湖州', sal: '5—8K', exp: '应届可投', lake: 1, cross: 0,
       d: '动力电池质量检验员负责电芯与模组来料、过程及成品的质量把关。该职位的核心目标是依据检验标准判定合格与否并推动不合格品闭环。在日常工作中，需要进行量具检测、电性能抽测、记录填写与批次追溯等工作。' },
-    { t: '电池包测试技术员', co: '天能集团', cat: '测试试验', sub: '能源/化工 · 测试/验证 · 测试/验证', chips: ['能源/化工', '测试/验证'], req: 90, city: '湖州', sal: '5—8K', lake: 1, cross: 0,
+    { t: '电池包测试技术员', co: '天能集团', cat: '测试试验', sub: '能源/化工 · 测试/验证 · 测试/验证', chips: ['能源/化工', '测试/验证'], req: 90, city: '湖州', sal: '5—8K', exp: '应届可投', lake: 1, cross: 0,
       d: '电池包测试技术员负责电池包充放电、环境与安全试验的执行与数据记录。该职位的核心目标是按测试规程输出可靠数据并识别异常。在日常工作中，需要进行充放电测试、环境试验、数据记录与测试设备日常点检等工作。' },
-    { t: '电芯工艺助理工程师', co: '超威集团', cat: '研发辅助', sub: '能源/化工 · 工艺/制程 · 工艺/制程', chips: ['能源/化工', '工艺/制程'], req: 82, city: '湖州', sal: '6—10K', lake: 1, cross: 0,
+    { t: '电芯工艺助理工程师', co: '超威集团', cat: '研发辅助', sub: '能源/化工 · 工艺/制程 · 工艺/制程', chips: ['能源/化工', '工艺/制程'], req: 82, city: '湖州', sal: '6—10K', exp: '1年以内', lake: 1, cross: 0,
       d: '电芯工艺助理工程师协助工艺工程师维护涂布、辊压、分容等工序参数。该职位的核心目标是保障制程稳定并推动良率改善。在日常工作中，需要进行参数点检、异常记录、工艺试验与改善提案整理等工作。' },
-    { t: '新能源汽车装调工', co: '吉利汽车长兴基地', cat: '装调制造', sub: '生产制造 · 装调/总装 · 装调/总装', chips: ['生产制造', '装调/总装'], req: 88, city: '湖州', sal: '6—9K', lake: 1, cross: 0,
+    { t: '新能源汽车装调工', co: '吉利汽车长兴基地', cat: '装调制造', sub: '生产制造 · 装调/总装 · 装调/总装', chips: ['生产制造', '装调/总装'], req: 88, city: '湖州', sal: '6—9K', exp: '不限经验', lake: 1, cross: 0,
       d: '新能源汽车装调工负责整车高压系统、底盘与内饰的装配与调试。该职位的核心目标是按工艺节拍完成装配并保证一次下线合格率。在日常工作中，需要进行高压断电验电、扭矩紧固、下线检测与异常上报等工作。' },
-    { t: '整车质量检验员', co: '吉利汽车长兴基地', cat: '质量检验', sub: '生产制造 · 质量/安全 · 质量/安全', chips: ['生产制造', '质量/安全'], req: 92, city: '湖州', sal: '6—9K', lake: 1, cross: 0,
+    { t: '整车质量检验员', co: '吉利汽车长兴基地', cat: '质量检验', sub: '生产制造 · 质量/安全 · 质量/安全', chips: ['生产制造', '质量/安全'], req: 92, city: '湖州', sal: '6—9K', exp: '应届可投', lake: 1, cross: 0,
       d: '整车质量检验员负责整车下线后的外观、功能与路试前检查。该职位的核心目标是依据检查表判定车辆合格并推动缺陷闭环。在日常工作中，需要进行淋雨检查、灯光与电控功能核验、缺陷记录与返修确认等工作。' },
-    { t: '充电桩运维技术员', co: '国网浙江电动汽车', cat: '设备运维', sub: '能源/电力 · 运维/检修 · 运维/检修', chips: ['能源/电力', '运维/检修'], req: 84, city: '湖州', sal: '5—8K', lake: 1, cross: 1,
+    { t: '充电桩运维技术员', co: '国网浙江电动汽车', cat: '设备运维', sub: '能源/电力 · 运维/检修 · 运维/检修', chips: ['能源/电力', '运维/检修'], req: 84, city: '湖州', sal: '5—8K', exp: '不限经验', lake: 1, cross: 1,
       d: '充电桩运维技术员负责公共充电场站的日常巡检、故障处理与保养。该职位的核心目标是保障充电设施可用率与充电安全。在日常工作中，需要进行桩体巡检、模块更换、绝缘检测与工单记录等工作。' },
-    { t: '新能源汽修技师', co: '湖州新能源汽修企业', cat: '售后服务', sub: '汽车服务 · 维修/保养 · 维修/保养', chips: ['汽车服务', '维修/保养'], req: 86, city: '湖州', sal: '5—9K', lake: 1, cross: 1,
+    { t: '新能源汽修技师', co: '湖州新能源汽修企业', cat: '售后服务', sub: '汽车服务 · 维修/保养 · 维修/保养', chips: ['汽车服务', '维修/保养'], req: 86, city: '湖州', sal: '5—9K', exp: '1年以内', lake: 1, cross: 1,
       d: '新能源汽修技师负责新能源汽车三电系统检测、维修与保养。该职位的核心目标是按诊断流程定位故障并恢复车辆性能。在日常工作中，需要进行高压安全作业、故障码诊断、部件更换与竣工检验等工作。' },
-    { t: '售后服务顾问', co: '吉利湖州授权服务商', cat: '售后服务', sub: '汽车服务 · 售后/客服 · 售后/客服', chips: ['汽车服务', '售后/客服'], req: 80, city: '杭州', sal: '4—7K', lake: 0, cross: 1,
+    { t: '售后服务顾问', co: '吉利湖州授权服务商', cat: '售后服务', sub: '汽车服务 · 售后/客服 · 售后/客服', chips: ['汽车服务', '售后/客服'], req: 80, city: '杭州', sal: '4—7K', exp: '不限经验', lake: 0, cross: 1,
       d: '售后服务顾问负责进店客户的接待、工单开具与交车说明。该职位的核心目标是把技术结论翻译为客户听得懂的服务方案。在日常工作中，需要进行环车检查、维修报价、进度沟通与回访记录等工作。' }
   ];
   var ROAM_SORTS = [['all', '全部岗位'], ['match', '匹配度最高'], ['lake', '环太湖'], ['cross', '跨行业']];
@@ -2869,7 +2871,7 @@
     var hero = mk('div', 'rm-hero', '', C);
     var ht = mk('div', 'rm-htitle', '', hero);
     T('', { flow: 1, s: 28, lh: 36.4, w: 900, runs: [['AI ', mix2(P.dk[0], P.dk[1])], ['智能', '#009A44'], [' 岗位检索', mix2(P.dk[0], P.dk[1])]] }, ht);
-    T('按关键词、地区与薪资检索高职起点可投岗位', { flow: 1, s: 16, lh: 19, w: 400, c: 'sub4', ls: .64, al: 'center' }, ht);
+    T('按关键词、地区、薪资与经验检索高职起点可投岗位', { flow: 1, s: 16, lh: 19, w: 400, c: 'sub4', ls: .64, al: 'center' }, ht);
     var sb = mk('div', 'rm-sbar', '', hero);
     var sin = mk('div', 'rm-sin', '', sb);
     img('kb-ic-search', 0, 0, 20, 20, sin);
@@ -2882,7 +2884,7 @@
     var fm = mk('div', 'rm-form', '', hero);
     [['岗位地区', 'rmregion', ['不限地区', '湖州', '杭州', '嘉兴', '绍兴']],
      ['岗位薪资', 'rmsalary', ['不限薪资', '5K 以下', '5—8K', '8—12K', '12K 以上']],
-     ['岗位薪资', 'rmsalary2', ['不限薪资', '5K 以下', '5—8K', '8—12K', '12K 以上']]].forEach(function (f) {
+     ['经验要求', 'rmexp', ['不限经验', '应届可投', '1年以内', '1—3年']]].forEach(function (f) {
       var lb = mk('div', 'rm-label', '', fm);
       T(f[0], { flow: 1, s: 14, lh: 16.8, w: 400, c: 'sub4' }, lb);
       var dd = mk('div', 'rm-dd', '', lb);
@@ -2892,9 +2894,7 @@
       sel.value = (st().rmFilter || {})[f[1]] || f[2][0];
       sel.addEventListener('change', function () {
         st().rmFilter = st().rmFilter || {};
-        st().rmFilter[f[1] === 'rmsalary2' ? 'rmsalary' : f[1]] = sel.value;
-        /* 稿面双薪资筛选共享同一状态：两 select 显示值同步 */
-        if (f[1] === 'rmsalary' || f[1] === 'rmsalary2') document.querySelectorAll('.rm-select[data-act="rmsalary"],.rm-select[data-act="rmsalary2"]').forEach(function (o) { o.value = sel.value; });
+        st().rmFilter[f[1]] = sel.value;
         save(); renderJobs();
       });
       img('rm-ar-down', 0, 0, 14, 14, dd, 'rm-dd-ar', 'position:absolute;left:auto;right:12px;top:12px');
@@ -2925,7 +2925,7 @@
       var fl = st().rmFilter || {};
       var arr = ROAM_JOBS.filter(function (j) {
         if (q && (j.t + j.sub + j.d + (j.co || '')).indexOf(q) < 0) return false;
-        if (fl.rmcat && fl.rmcat !== '不限类别' && j.cat !== fl.rmcat) return false;
+        if (fl.rmexp && fl.rmexp !== '不限经验' && j.exp !== fl.rmexp) return false;
         if (fl.rmregion && fl.rmregion !== '不限地区' && j.city !== fl.rmregion) return false;
         var sal = fl.rmsalary || '不限薪资';
         if (sal !== '不限薪资') {
@@ -2974,7 +2974,7 @@
       if (a === 'cvtab') { st().cvTab = t.getAttribute('data-v'); save(); cvSync(); return true; }
       if (a === 'rmsearch') { renderJobs(); toast(inp.value.trim() ? '已检索：' + inp.value.trim() : '已按当前筛选刷新岗位', 'info'); return true; }
       if (a === 'rmassist') { window.go('chat'); render('conv', '环太湖有哪些适合我的岗位？'); return true; }
-      if (a === 'rmregion' || a === 'rmsalary' || a === 'rmcat') {
+      if (a === 'rmregion' || a === 'rmsalary' || a === 'rmexp') {
         st().rmFilter = st().rmFilter || {};
         st().rmFilter[a] = t.value;
         save(); renderJobs(); return true;
@@ -2984,7 +2984,7 @@
         var nm = t.getAttribute('data-n');
         var j = ROAM_JOBS.filter(function (x) { return x.t === nm; })[0] || {};
         openDrawer({ icon: 'target', tone: '', title: nm, sub: '岗位对照 · 高职起点',
-          body: '<div class="jd-meta"><span class="chip chip-g">' + (j.chips || []).join('</span><span class="chip chip-g">') + '</span><span class="chip">' + (j.co || '') + '</span><span class="chip">' + (j.city || '') + '</span><span class="chip">' + (j.sal || '') + '</span></div>' +
+          body: '<div class="jd-meta"><span class="chip chip-g">' + (j.chips || []).join('</span><span class="chip chip-g">') + '</span><span class="chip">' + (j.co || '') + '</span><span class="chip">' + (j.city || '') + '</span><span class="chip">' + (j.sal || '') + '</span><span class="chip">' + (j.exp || '') + '</span></div>' +
             '<h4 class="jd-h">对照结论</h4><p class="jd-duty">该岗位核心要求与你的实训 / 证书经历匹配度较高（' + (j.req || 0) + ' 项要求可结合已有经历准备），建议补齐「PLC 编程调试」与「检验记录规范」两项后投递。</p>' +
             '<h4 class="jd-h">岗位描述</h4><p class="jd-duty">' + (j.d || '') + '</p>',
           foot: '<button class="btn btn-o" data-dclose>关闭</button><button class="btn btn-p" data-paceact="settarget" data-n="' + nm + '">设为目标岗位</button>' });
