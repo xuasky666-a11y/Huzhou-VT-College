@@ -574,3 +574,9 @@
 - **修正（用户勾选「经验要求」）**：第三筛选改 `['经验要求','rmexp',['不限经验','应届可投','1年以内','1—3年']]`；ROAM_JOBS 13 卡补 exp 字段（应届可投 3/不限经验 3/1年以内 4/1—3年 3，四桶均非空）；renderJobs 按 exp 精确桶过滤（与地区/薪资正交）；删除 rmsalary2  remap 与双 select 同步、删除不可达 rmcat 残留逻辑；副标改「按关键词、地区、薪资与经验检索高职起点可投岗位」；岗位对照抽屉 jd-meta 增 exp chip 使筛选维度可查验。
 - **几何不变**：标签与默认值均四字换四字（岗位薪资→经验要求、不限薪资→不限经验），筛选行几何与稿面逐像素不变，仅第三槽字形与副标字数（+2）为经批准的语义差异。
 - **验收**：v68check 第三筛选断言改 rmexp（应届可投=3 卡/1—3年=3 卡/不串薪资/抽屉 meta 含经验档）；fontcheck 九档；单文件重打包同步。
+## 35. v78 AI知识库四处走查修复 + 三统计 Count-Up（12-11，用户报障）
+
+- **报障**：①左上搜索卡背景色"又消失"；②个人文件三统计数字要 UI Kit 数字滚动；③标题栏中间装饰线稿面没有；④上传/新建文件夹按钮与横纵切换还原不足（"感觉没做截屏比对"）。
+- **根因与修复**：①v57 `figRads` 仿射中心映射错（2×2 盒 origin:0 0 + 平移 h0 → 渐变中心甩出卡外整层不可见）；改 origin:1px 1px、平移 h0−1，搜索卡三层径向恢复；o 按活稿 @2x 干净点逐层光栅标定 .26/.10/.04（稿面 fill.opacity .42/.22/.10，Figma 渐变插值空间≠CSS sRGB）；图谱卡补活稿三层径向 GRAPH_RAD（首层旋转/剪切 handles 走仿射）o=.037/.103/.079。②三统计值节点 MO 档打 data-odo/data-si，enterMotion `today||kb` 复用 studyRollSetup（Count-Up：1.4s easeOutCubic、6s 重滚、IO 视口暂停、120ms 错峰），锚点泛化为 .d2d-sum 或首个 data-odo；静帧/capture 纯文本终值。③稿面 I84:5491;19:2690 线 fill visible=false → 删 kb-rule 节点与 CSS。④新建文件夹=绿底+白 .88 合成 #E0F3E9 无描边、文字纯绿 #009A44（黑 .7 层 visible=false）；切换/筛选=gold+白 .90+黑 .02 且**黑层在上**（CSS background-image 首层为顶，旧序致底色浅 4~7/通道，chip/zebra 同根因一并修正）；未选中格 r0/选中格 r6；list/grid/filter 切图为 16×16 实例盒 @2x，旧按 12×12 矢量盒装配二次缩小 → 改 16×16 @实例原点(7,7)/(7,7)/(10,10)；选中胶囊 h33@277.5。
+- **整页 1px 垂直偏移**：活稿内容原点 y=87（旧 margin 76 落 88）→ buildKb margin 75；热图"全字形边缘红"即此偏移，回正后分区 mean 7.93→2.26。
+- **验收**：活稿 lastModified 12-10 重取 tree+@2x 参照 `_d2d/v78ref/`；v78diff 四分区 sim search 99.12 / graph 99.32 / head 99.30 / stats 99.49（残差=±1 device 字形量化地板+切图 AA，±2 device 平移搜索最优 0,0 证实无剩余位移）；并排目视 search/head/stats 全过；MO 抽帧 t250[17,7,0]→t700[34,23,8]→t2300[37,27,10]；v46verify 交互全过、v68check 40 项 FAILS 0；fontcheck 九档 0；单文件 26997KB。

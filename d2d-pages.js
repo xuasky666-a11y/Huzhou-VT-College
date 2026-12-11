@@ -388,8 +388,8 @@
     if (!MO) return;
     moClean(true);   /* 入场编排不清流式回答计时器（conv 的打字机刚在 buildConv 启动） */
     S.app.classList.add('mo');
-    /* v45：学情 Count-Up 须在 moClean 之后登记；遮罩存在时延迟到引导关闭再播 */
-    if (page === 'today') studyRollSetup(S);
+    /* v45：学情 Count-Up 须在 moClean 之后登记；遮罩存在时延迟到引导关闭再播；v78：kb 三统计同复用 */
+    if (page === 'today' || page === 'kb') studyRollSetup(S); else studyRollStop(true);
     if (page === 'path') { var mp = S.body.querySelector('.tp-map'); if (mp) pathMotion(mp, st().ptView || 'gate'); }
     else if (page === 'career') { var pn = S.body.querySelector('.cm-pan'); if (pn) careerMotion(pn); }
     [].forEach.call(S.side.querySelectorAll('.d2d-nav'), function (n, i) { n.style.setProperty('--i', i); });
@@ -1027,7 +1027,8 @@
   }
   function studyRollSetup(S) {
     studyRollStop(false);
-    var sum = S.body.querySelector('.d2d-sum'); if (!sum) return;
+    /* v78：锚点泛化——首页学情容器或任一 data-odo 值节点（kb 统计卡） */
+    var sum = S.body.querySelector('.d2d-sum') || S.body.querySelector('[data-odo]'); if (!sum) return;
     var items = [].slice.call(S.body.querySelectorAll('[data-odo]')).map(function (vr) {
       var raw = vr.getAttribute('data-odo');
       var vt = vr.firstElementChild;
@@ -2179,7 +2180,8 @@
     { type: 'folder', name: '毕业设计_证据包', desc: '', st: 1, date: '2026-07-22 15:36:09', size: '322.5 MB' }
   ];
   function buildKb(S) {
-    S.body.style.margin = '76px 24px 24px';
+    /* v78：活稿内容原点 y=87（顶栏带 87），旧 76 margin 落 88 致整页 1px 垂直偏移 */
+    S.body.style.margin = '75px 24px 24px';
     var H = CAP ? 1254 : Math.max(1254, S.scr.clientHeight - 100);
     S.body.style.height = H + 'px';
     var card = box('kb-card', 0, 0, 1616, H, S.body);
@@ -2205,6 +2207,7 @@
     });
     /* ---- 右上：文件知识图谱卡 ---- */
     var a2 = box('kb-graphcard', 876, 20, 720, 226, card);
+    figRads(a2, 720, 226, GRAPH_RAD);
     T('文件知识图谱', { x: 30, y: 24, s: 20, lh: 26, w: 700, c: 'dk' }, a2);
     var ac = box('kb-arrowc', 159, 25, 24, 24, a2);
     img('kb-ic-arrow13', 6.5, 5.5, 13, 13, ac);
@@ -2243,11 +2246,12 @@
     T('个人文件', { x: 48, y: 279.5, s: 22, lh: 26.4, w: 900, f: 's', c: 'dk' }, card);
     var pills = [['个人云盘', 164, 88, 1], ['对话上传', 264, 88, 0], ['对话 AI 生成', 364, 108, 0], ['灵感', 484, 60, 0]];
     pills.forEach(function (p, pi) {
-      var pl = box('kb-pill' + (p[3] ? ' on' : ''), p[1], 277, p[2], 34, card);
+      /* v78：稿面选中项 h33@277.5、未选中 h34@277 */
+      var pl = box('kb-pill' + (p[3] ? ' on' : ''), p[1], p[3] ? 277.5 : 277, p[2], p[3] ? 33 : 34, card);
       pl.setAttribute('data-act', 'kbpill'); pl.setAttribute('data-i', pi);
       T(p[0], { x: 16, y: 8, s: 14, lh: 18, w: p[3] ? 700 : 400, col: p[3] ? '#FFFFFF' : '#494759' }, pl);
     });
-    mk('i', 'kb-rule', 'left:544px;top:293.5px;width:647px;height:1px', card);
+    /* v78：稿面 I84:5491;19:2690 装饰线 fill visible=false → 不装配 */
     var up = box('kb-btn-green', 1211, 276, 110, 36, card);
     up.setAttribute('data-act', 'kbupload');
     img('kb-ic-upload', 18, 11.3, 12, 12.7, up);
@@ -2255,17 +2259,19 @@
     var nf = box('kb-btn-white', 1337, 276, 123, 36, card);
     nf.setAttribute('data-act', 'kbnew');
     img('kb-ic-newfolder', 17.3, 12, 13.3, 12, nf);
-    T('新建文件夹', { x: 38, y: 8, s: 14, lh: 20, w: 500, c: 'dk' }, nf);
+    /* v78：稿面文字 fills=绿渐变 op1 + 黑 op.7(visible:false) → 纯绿 #009A44，非深色 */
+    T('新建文件夹', { x: 38, y: 8, s: 14, lh: 20, w: 500, col: '#009A44' }, nf);
     var vt = box('kb-vtoggle', 1480, 276, 68, 36, card);
     var v1 = box('kb-vcell on', 3, 3, 30, 30, vt);
     v1.setAttribute('data-act', 'kbview'); v1.setAttribute('data-v', 'list');
-    img('kb-ic-list', 9, 9, 12, 12, v1);
+    /* v78：切图为 16×16 实例盒 @2x，须按实例盒装配（旧按 12×12 矢量盒二次缩小致图标偏小） */
+    img('kb-ic-list', 7, 7, 16, 16, v1);
     var v2 = box('kb-vcell', 35, 3, 30, 30, vt);
     v2.setAttribute('data-act', 'kbview'); v2.setAttribute('data-v', 'grid');
-    img('kb-ic-grid', 9, 9, 12, 12, v2);
+    img('kb-ic-grid', 7, 7, 16, 16, v2);
     var ft = box('kb-filter', 1560, 276, 36, 36, card);
     ft.setAttribute('data-act', 'kbfilter');
-    img('kb-ic-filter', 11.6, 13.2, 12.3, 11, ft);
+    img('kb-ic-filter', 10, 10, 16, 16, ft);
     /* ---- 三统计卡 ---- */
     var stats = [
       ['kb-ill-folder', '全部文件', '较上周 ↑10%', '37', 20],
@@ -2277,8 +2283,10 @@
       img(st[0], 36, 24, 80, 80, sc);
       T(st[1], { x: 152, y: 32.5, s: 20, lh: 24, w: 700, c: 'dk' }, sc);
       T(st[2], { x: i === 2 ? 228 : (i === 1 ? 248 : 247), y: 34.5, s: 14, lh: 20, w: 400, col: '#166349' }, sc);
-      T(st[3], { x: 152, y: 64.5, s: 24, lh: 31, w: 700, f: 's', col: '#0C1F1A', ls: 1 }, sc);
-      T('个', { x: 190, y: 74.5, s: 13, lh: 21, w: 400, col: '#93A198' }, sc);
+      /* v78：三统计数字接 UI Kit Count-Up（MO 档打标记，enterMotion 登记；静帧=纯文本终值） */
+      var vn = T(st[3], { x: 152, y: 64.5, s: 24, lh: 31, w: 700, f: 's', col: '#0C1F1A', ls: 1 }, sc);
+      if (MO) { vn.setAttribute('data-odo', st[3]); vn.setAttribute('data-si', i); }
+      T('个', { x: 190, y: 74.5, s: 13, lh: 20.8, w: 400, col: '#93A198' }, sc);
       if (i === 2) {
         var vb = box('kb-btn-soft', 379, 45.5, 97, 37, sc);
         T('去查看', { x: 16, y: 8, s: 15, lh: 21, w: 500, col: '#009A44' }, vb);
@@ -2593,11 +2601,19 @@
       d: '售后服务顾问负责进店客户的接待、工单开具与交车说明。该职位的核心目标是把技术结论翻译为客户听得懂的服务方案。在日常工作中，需要进行环车检查、维修报价、进度沟通与回访记录等工作。' }
   ];
   var ROAM_SORTS = [['all', '全部岗位'], ['match', '匹配度最高'], ['lake', '环太湖'], ['cross', '跨行业']];
-  /* v57：Figma 径向渐变仿射精确复现（handles→matrix），替代 CSS 近似 */
+  /* v57：Figma 径向渐变仿射精确复现（handles→matrix），替代 CSS 近似
+     v78：o 为光栅标定值（活稿 @2x 干净点逐层最小二乘 .26/.10/.04，稿面 fill.opacity .42/.22/.10；
+     Figma 渐变插值空间与 CSS sRGB 不同所致）；几何 handles 仍取稿面真值 */
   var FIG_RAD = [
-    { o: .42, h: [[.1054697, 0], [.1054697, 1], [-3.0455862, 0]], s: [[255, 179, 0, 1, 0], [255, 255, 255, 0, .3197058]] },
-    { o: .22, h: [[.5667873, 0], [.5667873, 1], [-1.3387, 0]], s: [[219, 212, 0, 1, 0], [255, 255, 255, 0, .2130043]] },
-    { o: .10, h: [[.9455631, 0], [.9455631, 1], [-1.7496545, 0]], s: [[0, 154, 68, 1, 0], [255, 255, 255, 0, .2130043]] }
+    { o: .26, h: [[.1054697, 0], [.1054697, 1], [-3.0455862, 0]], s: [[255, 179, 0, 1, 0], [255, 255, 255, 0, .3197058]] },
+    { o: .10, h: [[.5667873, 0], [.5667873, 1], [-1.3387, 0]], s: [[219, 212, 0, 1, 0], [255, 255, 255, 0, .2130043]] },
+    { o: .04, h: [[.9455631, 0], [.9455631, 1], [-1.7496545, 0]], s: [[0, 154, 68, 1, 0], [255, 255, 255, 0, .2130043]] }
+  ];
+  /* v78：图谱卡 82:5319 活稿三层径向（首层为旋转/剪切 handles，CSS 径向无法表达，走 figRads 仿射）；o 光栅标定 ×1.168 回归 */
+  var GRAPH_RAD = [
+    { o: .037, h: [[.1425817, 0], [.1985186, .9700166], [-2.9139949, 1.7889674]], s: [[255, 179, 0, 1, 0], [255, 255, 255, 0, .6079479]] },
+    { o: .103, h: [[.5667873, 0], [.5667873, 1], [-1.3387, 0]], s: [[219, 212, 0, 1, 0], [255, 255, 255, 0, .3700567]] },
+    { o: .079, h: [[.9455631, 0], [.9455631, 1], [-1.7496545, 0]], s: [[0, 255, 113, 1, 0], [255, 255, 255, 0, .3462959]] }
   ];
   function figLin(par, W, H, f) {
     var d = mk('i', 'd2d-grad', '', par);
@@ -2608,14 +2624,16 @@
     d.style.cssText = 'position:absolute;left:-1px;top:-2px;width:3px;height:4px;transform-origin:1px 2px;pointer-events:none;' +
       'transform:matrix(' + ax + ',' + ay + ',' + bx + ',' + by + ',' + (f.h[0][0] * W) + ',' + (f.h[0][1] * H) + ');background:linear-gradient(to right,' + st + ')';
   }
-  function figRads(par, W, H) {
-    FIG_RAD.forEach(function (f) {
+  function figRads(par, W, H, table) {
+    (table || FIG_RAD).forEach(function (f) {
       var d = mk('i', 'd2d-grad', '', par);
       var ax = (f.h[2][0] - f.h[0][0]) * W, ay = (f.h[2][1] - f.h[0][1]) * H;
       var bx = (f.h[1][0] - f.h[0][0]) * W, by = (f.h[1][1] - f.h[0][1]) * H;
       var st = f.s.map(function (c) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + c[3] + ') ' + (c[4] * 100) + '%'; }).join(',');
-      d.style.cssText = 'position:absolute;left:0;top:0;width:2px;height:2px;transform-origin:0 0;pointer-events:none;opacity:' + f.o +
-        ';transform:matrix(' + ax + ',' + ay + ',' + bx + ',' + by + ',' + (f.h[0][0] * W) + ',' + (f.h[0][1] * H) + ');background:radial-gradient(circle closest-side,' + st + ')';
+      /* v78 修正：2×2 盒中心(1,1)须映射到 handles 原点 h0；origin 取盒中心、平移减 1，
+         旧 origin:0 0 + 平移 h0 会把渐变中心甩出卡外 → 背景光晕整层不可见（kb 搜索卡"背景色消失"根因） */
+      d.style.cssText = 'position:absolute;left:0;top:0;width:2px;height:2px;transform-origin:1px 1px;pointer-events:none;opacity:' + f.o +
+        ';transform:matrix(' + ax + ',' + ay + ',' + bx + ',' + by + ',' + (f.h[0][0] * W - 1) + ',' + (f.h[0][1] * H - 1) + ');background:radial-gradient(circle closest-side,' + st + ')';
     });
   }
   function cvTab() { return st().cvTab || 'map'; }
